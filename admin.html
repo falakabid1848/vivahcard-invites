@@ -544,14 +544,37 @@ dz.addEventListener('drop', (e) => {
 });
 fi.addEventListener('change', () => { if (fi.files[0]) handleFile(fi.files[0]); });
 
+function normalizeSvgFontsAndHeader(svgText) {
+  let clean = svgText
+    .replace(/<\?xml[\s\S]*?\?>/gi, '')
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+    .trim();
+  const fontMap = [
+    [/CormorantUpright[^\s;"')]*/gi, "'Cormorant Upright', 'Cormorant Garamond', Georgia, serif"],
+    [/CormorantSC[^\s;"')]*/gi, "'Cormorant SC', 'Cinzel', Georgia, serif"],
+    [/CormorantGaramond[^\s;"')]*/gi, "'Cormorant Garamond', Georgia, serif"],
+    [/QuillineScript[^\s;"')]*/gi, "'Alex Brush', 'Great Vibes', cursive"],
+    [/GreatVibes[^\s;"')]*/gi, "'Great Vibes', cursive"],
+    [/AlexBrush[^\s;"')]*/gi, "'Alex Brush', cursive"],
+    [/PlayfairDisplay[^\s;"')]*/gi, "'Playfair Display', Georgia, serif"],
+    [/Cinzel[^\s;"')]*/gi, "'Cinzel', Georgia, serif"]
+  ];
+  fontMap.forEach(([re, rep]) => { clean = clean.replace(re, rep); });
+  return clean;
+}
+
 function wrapSvgAsEditableHtml(svgText, title) {
   const safeTitle = escapeHtml(title || 'Wedding Invitation');
+  const cleanSvg = normalizeSvgFontsAndHeader(svgText);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0" />
 <title>${safeTitle}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Amiri&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cormorant+SC:wght@300;400;600&family=Cormorant+Upright:wght@300;400;600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{min-height:100%;background:#1a0f12;display:flex;align-items:center;justify-content:center;padding:0}
@@ -561,7 +584,7 @@ function wrapSvgAsEditableHtml(svgText, title) {
 </head>
 <body data-vivah-svg="1">
   <div class="vivah-svg-wrap">
-    ${svgText}
+    ${cleanSvg}
   </div>
 </body>
 </html>`;
