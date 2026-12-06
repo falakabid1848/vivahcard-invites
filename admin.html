@@ -24,7 +24,7 @@
     min-height: 100vh;
     padding: 28px 18px 60px;
   }
-  .wrap { max-width: 960px; margin: 0 auto; }
+  .wrap { max-width: 980px; margin: 0 auto; }
   header {
     display: flex;
     align-items: center;
@@ -65,7 +65,7 @@
     border: 2px dashed rgba(122,15,31,0.35);
     background: #fffafa;
     border-radius: 16px;
-    padding: 22px 16px;
+    padding: 20px 16px;
     text-align: center;
     cursor: pointer;
     transition: background .2s, border-color .2s;
@@ -75,12 +75,16 @@
   .dropzone strong { display: block; color: var(--maroon); font-size: 14px; margin-bottom: 4px; }
   .dropzone span { font-size: 12px; color: var(--muted); }
   label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
-  input[type="text"], input[type="password"], textarea {
+  input[type="text"], input[type="password"], input[type="file"], textarea {
     width: 100%; padding: 10px 12px; border-radius: 12px;
     border: 1px solid var(--border); font-size: 14px; font-family: inherit;
     background: #fff; color: var(--text);
   }
-  textarea { min-height: 110px; font-family: ui-monospace, monospace; font-size: 12px; resize: vertical; }
+  textarea { min-height: 100px; font-family: ui-monospace, monospace; font-size: 12px; resize: vertical; }
+  .cover-preview {
+    width: 100%; max-height: 140px; object-fit: cover; border-radius: 12px;
+    margin-top: 8px; border: 1px solid var(--border); display: none;
+  }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     padding: 10px 16px; border-radius: 999px; border: none; cursor: pointer;
@@ -90,15 +94,21 @@
   .btn-primary:hover { background: var(--wine); }
   .btn-outline { background: transparent; color: var(--maroon); border: 1px solid rgba(122,15,31,0.35); padding: 7px 13px; font-size: 12px; }
   .btn-danger { background: transparent; color: #b3261e; border: 1px solid rgba(179,38,30,0.3); padding: 7px 12px; font-size: 12px; }
-  .list { display: flex; flex-direction: column; gap: 12px; }
+  .list { display: flex; flex-direction: column; gap: 14px; }
   .item {
     border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     background: #fffdfb;
+  }
+  .item-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .item-cover {
+    width: 100%; max-height: 140px; object-fit: cover; border-radius: 12px;
+    margin-bottom: 10px; border: 1px solid var(--border);
   }
   .item-info h3 { font-size: 15px; color: var(--wine); margin-bottom: 3px; }
   .item-info p { font-size: 12px; color: var(--muted); word-break: break-all; }
-  .item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .item-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .empty { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
   .toast {
     position: fixed; bottom: 20px; right: 20px; background: var(--wine); color: #fff;
@@ -114,7 +124,7 @@
       <div class="badge">✦</div>
       <div>
         <h1>VivahCard Web Admin</h1>
-        <p class="sub">Free public HTML wedding card hosting via GitHub Pages</p>
+        <p class="sub">Free public HTML wedding card &amp; cover photo hosting via GitHub Pages</p>
       </div>
     </div>
     <span class="pill" id="statusPill">Public Cloud Mode</span>
@@ -126,7 +136,7 @@
         <h2>GitHub Pages Settings</h2>
         <p class="desc">Saved only in your browser. Used to publish public <code>https://username.github.io/repo/cards/slug.html</code> links.</p>
         <label for="ghOwner">GitHub Username</label>
-        <input type="text" id="ghOwner" placeholder="e.g. yourname" />
+        <input type="text" id="ghOwner" placeholder="e.g. falakabid1848" />
         <label for="ghRepo">Repository Name</label>
         <input type="text" id="ghRepo" placeholder="e.g. vivahcard-invites" />
         <label for="ghToken">Personal Access Token (Contents: Read &amp; Write)</label>
@@ -136,12 +146,15 @@
 
       <div class="card">
         <h2>Upload &amp; Publish HTML</h2>
-        <p class="desc">Drop a standalone <code>.html</code> wedding card or paste HTML code to get a permanent public URL.</p>
+        <p class="desc">Drop a standalone <code>.html</code> wedding card, optionally add a Cover Photo, and publish a permanent public URL.</p>
         <div class="dropzone" id="dropzone">
           <strong>Click or Drop .html file here</strong>
           <span>Supports embedded images, fonts &amp; audio</span>
           <input type="file" id="fileInput" accept=".html,.htm,text/html" hidden />
         </div>
+        <label for="newCoverInput">Cover Photo (Optional)</label>
+        <input type="file" id="newCoverInput" accept="image/*" />
+        <img id="newCoverPreview" class="cover-preview" alt="New cover preview" />
         <label for="slugInput">Unique URL Slug</label>
         <input type="text" id="slugInput" placeholder="e.g. suvaid-meharban" />
         <label for="rawHtml">Or Paste HTML Code</label>
@@ -152,17 +165,20 @@
 
     <div class="card">
       <h2>Published Public Cards (<span id="count">0</span>)</h2>
-      <p class="desc">Anyone with the link can open these cards in their browser from anywhere.</p>
+      <p class="desc">Add, change, or delete cover photos on existing cards, copy links, or delete cards.</p>
       <div class="list" id="list">
         <div class="empty">Connect GitHub Pages on the left to view and publish public wedding cards.</div>
       </div>
     </div>
   </div>
 </div>
+<input type="file" id="existingCoverInput" accept="image/*" hidden />
 <div class="toast" id="toast"></div>
 <script>
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = 'vivahcard_gh_cfg_v1';
+let pendingNewCoverFile = null;
+let targetExistingCard = null;
 
 function showToast(msg) {
   const t = $('toast');
@@ -193,46 +209,128 @@ function toBase64Utf8(str) {
   return btoa(bin);
 }
 
+function arrayBufferToBase64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
 function escapeHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function stripCoverFromHtml(html) {
+  return html
+    .replace(/<!--VIVAH_COVER_START-->[\s\S]*?<!--VIVAH_COVER_END-->\s*/g, '')
+    .replace(/<meta\s+property="og:image"[^>]*>\s*/gi, '');
+}
+
+function injectCoverIntoHtml(html, imageUrl) {
+  const clean = stripCoverFromHtml(html);
+  const metaTag = `<meta property="og:image" content="${imageUrl}" />`;
+  const banner = `<!--VIVAH_COVER_START--><div id="vivah-cover-banner" style="width:100%;max-width:430px;margin:0 auto;overflow:hidden;"><img src="${imageUrl}" alt="Cover" style="display:block;width:100%;max-height:260px;object-fit:cover;" /></div><!--VIVAH_COVER_END-->`;
+  const withMeta = /<\/head>/i.test(clean)
+    ? clean.replace(/<\/head>/i, `${metaTag}\n</head>`)
+    : `${metaTag}\n${clean}`;
+  return /<body[^>]*>/i.test(withMeta)
+    ? withMeta.replace(/(<body[^>]*>)/i, `$1\n${banner}`)
+    : `${banner}\n${withMeta}`;
+}
+
+async function ghGet(path) {
+  const cfg = getCfg();
+  return fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`, {
+    headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
+  });
+}
+
+async function ghPut(path, base64Content, message, sha = null) {
+  const cfg = getCfg();
+  if (!sha) {
+    const check = await ghGet(path);
+    if (check.ok) {
+      const existing = await check.json();
+      sha = existing.sha;
+    }
+  }
+  return fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`, {
+    method: 'PUT',
+    headers: {
+      'Authorization': `Bearer ${cfg.token}`,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ message, content: base64Content, ...(sha ? { sha } : {}) })
+  });
+}
+
+async function ghDelete(path, sha, message) {
+  const cfg = getCfg();
+  return fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`, {
+    method: 'DELETE',
+    headers: {
+      'Authorization': `Bearer ${cfg.token}`,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ message, sha })
+  });
 }
 
 async function loadPublishedCards() {
   const cfg = getCfg();
   if (!cfg.owner || !cfg.repo || !cfg.token) return;
   $('statusPill').textContent = `Connected: ${cfg.owner}/${cfg.repo}`;
-  const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/cards`, {
-    headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
-  });
+
+  const [cardsRes, coversRes] = await Promise.all([ghGet('cards'), ghGet('covers')]);
   const list = $('list');
-  if (res.status === 404) {
+  if (cardsRes.status === 404) {
     $('count').textContent = '0';
     list.innerHTML = '<div class="empty">No published cards yet. Upload an HTML file on the left!</div>';
     return;
   }
-  if (!res.ok) {
+  if (!cardsRes.ok) {
     list.innerHTML = '<div class="empty">Could not load repository. Check your username, repo, and token.</div>';
     return;
   }
-  const files = (await res.json()).filter(f => f.name.endsWith('.html'));
+
+  const coverMap = {};
+  if (coversRes.ok) {
+    const coverFiles = await coversRes.json();
+    coverFiles.forEach(c => {
+      const slug = c.name.replace(/\.[^.]+$/, '');
+      coverMap[slug] = c;
+    });
+  }
+
+  const files = (await cardsRes.json()).filter(f => f.name.endsWith('.html'));
   $('count').textContent = files.length;
   if (!files.length) {
     list.innerHTML = '<div class="empty">No published cards yet. Upload an HTML file on the left!</div>';
     return;
   }
-  const baseUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/cards`;
+  const baseUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}`;
   list.innerHTML = files.map(f => {
-    const publicUrl = `${baseUrl}/${encodeURIComponent(f.name)}`;
+    const slug = f.name.replace(/\.html$/, '');
+    const publicUrl = `${baseUrl}/cards/${encodeURIComponent(f.name)}`;
+    const cover = coverMap[slug];
+    const coverUrl = cover ? `${baseUrl}/covers/${encodeURIComponent(cover.name)}?v=${encodeURIComponent(cover.sha.slice(0,6))}` : '';
     return `
       <div class="item">
-        <div class="item-info">
-          <h3>${escapeHtml(f.name.replace(/\.html$/,''))}</h3>
-          <p>${escapeHtml(publicUrl)}</p>
+        ${coverUrl ? `<img class="item-cover" src="${coverUrl}" alt="Cover photo" />` : ''}
+        <div class="item-top">
+          <div class="item-info">
+            <h3>${escapeHtml(slug)}</h3>
+            <p>${escapeHtml(publicUrl)}</p>
+          </div>
         </div>
         <div class="item-actions">
           <a class="btn btn-outline" href="${publicUrl}" target="_blank" rel="noopener">Open</a>
           <button class="btn btn-outline" onclick="copyUrl('${escapeHtml(publicUrl)}')">Copy Link</button>
-          <button class="btn btn-danger" onclick="deleteCard('${escapeHtml(f.path)}','${escapeHtml(f.sha)}')">Delete</button>
+          <button class="btn btn-outline" onclick="pickCoverFor('${escapeHtml(slug)}','${escapeHtml(f.path)}')">${cover ? 'Change Cover' : 'Add Cover'}</button>
+          ${cover ? `<button class="btn btn-danger" onclick="deleteCover('${escapeHtml(slug)}','${escapeHtml(f.path)}','${escapeHtml(cover.path)}','${escapeHtml(cover.sha)}')">Delete Cover</button>` : ''}
+          <button class="btn btn-danger" onclick="deleteCard('${escapeHtml(f.path)}','${escapeHtml(f.sha)}','${cover ? escapeHtml(cover.path) : ''}','${cover ? escapeHtml(cover.sha) : ''}')">Delete Card</button>
         </div>
       </div>
     `;
@@ -244,20 +342,67 @@ window.copyUrl = (url) => {
   showToast('Public URL copied!');
 };
 
-window.deleteCard = async (path, sha) => {
+window.pickCoverFor = (slug, cardPath) => {
+  targetExistingCard = { slug, cardPath };
+  $('existingCoverInput').click();
+};
+
+$('existingCoverInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file || !targetExistingCard) return;
+  const { slug, cardPath } = targetExistingCard;
+  targetExistingCard = null;
+  await uploadAndAttachCover(slug, cardPath, file);
+});
+
+async function uploadAndAttachCover(slug, cardPath, file) {
   const cfg = getCfg();
-  const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`, {
-    method: 'DELETE',
-    headers: {
-      'Authorization': `Bearer ${cfg.token}`,
-      'Accept': 'application/vnd.github+json',
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ message: `Delete ${path}`, sha })
-  });
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const coverPath = `covers/${slug}.${ext}`;
+  const buf = await file.arrayBuffer();
+  showToast('Uploading cover photo...');
+  const putCov = await ghPut(coverPath, arrayBufferToBase64(buf), `Upload cover for ${slug}`);
+  if (!putCov.ok) {
+    showToast('Cover upload failed.');
+    return;
+  }
+  const cardRes = await ghGet(cardPath);
+  if (!cardRes.ok) return;
+  const cardData = await cardRes.json();
+  const decodedHtml = decodeURIComponent(escape(atob(cardData.content.replace(/\n/g, ''))));
+  const coverUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${coverPath}`;
+  const updatedHtml = injectCoverIntoHtml(decodedHtml, coverUrl);
+  const putCard = await ghPut(cardPath, toBase64Utf8(updatedHtml), `Attach cover to ${slug}`, cardData.sha);
+  if (putCard.ok) {
+    showToast('Cover photo attached!');
+    await loadPublishedCards();
+  } else {
+    showToast('Failed to update card HTML.');
+  }
+}
+
+window.deleteCover = async (slug, cardPath, coverPath, coverSha) => {
+  await ghDelete(coverPath, coverSha, `Delete cover for ${slug}`);
+  const cardRes = await ghGet(cardPath);
+  if (cardRes.ok) {
+    const cardData = await cardRes.json();
+    const decodedHtml = decodeURIComponent(escape(atob(cardData.content.replace(/\n/g, ''))));
+    const cleanedHtml = stripCoverFromHtml(decodedHtml);
+    await ghPut(cardPath, toBase64Utf8(cleanedHtml), `Remove cover from ${slug}`, cardData.sha);
+  }
+  showToast('Cover photo deleted.');
+  await loadPublishedCards();
+};
+
+window.deleteCard = async (path, sha, coverPath, coverSha) => {
+  const res = await ghDelete(path, sha, `Delete ${path}`);
+  if (coverPath && coverSha) {
+    await ghDelete(coverPath, coverSha, `Delete cover ${coverPath}`);
+  }
   if (res.ok) {
-    showToast('Deleted from GitHub Pages.');
-    loadPublishedCards();
+    showToast('Card deleted from GitHub Pages.');
+    await loadPublishedCards();
   } else {
     showToast('Delete failed.');
   }
@@ -274,37 +419,28 @@ async function publishHtml(slug, html) {
     return;
   }
   const safeSlug = (slug || 'invite-' + Date.now()).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
-  const path = `cards/${safeSlug}.html`;
-  const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`;
+  const cardPath = `cards/${safeSlug}.html`;
 
-  let sha = null;
-  const check = await fetch(apiUrl, {
-    headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
-  });
-  if (check.ok) {
-    const existing = await check.json();
-    sha = existing.sha;
+  let finalHtml = html;
+  if (pendingNewCoverFile) {
+    const ext = (pendingNewCoverFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const coverPath = `covers/${safeSlug}.${ext}`;
+    const buf = await pendingNewCoverFile.arrayBuffer();
+    const covRes = await ghPut(coverPath, arrayBufferToBase64(buf), `Upload cover for ${safeSlug}`);
+    if (covRes.ok) {
+      const coverUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${coverPath}`;
+      finalHtml = injectCoverIntoHtml(finalHtml, coverUrl);
+    }
   }
 
-  const body = {
-    message: `Publish ${safeSlug}.html`,
-    content: toBase64Utf8(html),
-    ...(sha ? { sha } : {})
-  };
-  const res = await fetch(apiUrl, {
-    method: 'PUT',
-    headers: {
-      'Authorization': `Bearer ${cfg.token}`,
-      'Accept': 'application/vnd.github+json',
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(body)
-  });
-
+  const res = await ghPut(cardPath, toBase64Utf8(finalHtml), `Publish ${safeSlug}.html`);
   if (res.ok) {
-    const publicUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${path}`;
+    const publicUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${cardPath}`;
     $('slugInput').value = '';
     $('rawHtml').value = '';
+    $('newCoverInput').value = '';
+    $('newCoverPreview').style.display = 'none';
+    pendingNewCoverFile = null;
     showToast('Published! Link: ' + publicUrl);
     await loadPublishedCards();
   } else {
@@ -322,6 +458,21 @@ $('saveGhBtn').addEventListener('click', () => {
   saveCfg(cfg);
   showToast('GitHub Pages settings saved!');
   loadPublishedCards();
+});
+
+$('newCoverInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  pendingNewCoverFile = file || null;
+  if (file) {
+    const r = new FileReader();
+    r.onload = () => {
+      $('newCoverPreview').src = r.result;
+      $('newCoverPreview').style.display = 'block';
+    };
+    r.readAsDataURL(file);
+  } else {
+    $('newCoverPreview').style.display = 'none';
+  }
 });
 
 const dz = $('dropzone');
