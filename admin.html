@@ -560,6 +560,20 @@ function normalizeSvgFontsAndHeader(svgText) {
     [/['"]?Cinzel[^;'"]*['"]?/gi, "'Cinzel', Georgia, serif"]
   ];
   fontMap.forEach(([re, rep]) => { clean = clean.replace(re, rep); });
+
+  const vbMatch = clean.match(/viewBox=["']\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)\s*["']/i);
+  if (vbMatch) {
+    const cx = (parseFloat(vbMatch[1]) / 2).toFixed(3);
+    clean = clean.replace(/<text\b([^>]*)>([\s\S]*?)<\/text>/gi, (full, attrs, inner) => {
+      const mMatch = attrs.match(/transform=["']matrix\(\s*1\s+0\s+0\s+([\d.-]+)\s+([\d.-]+)\s+([\d.-]+)\s*\)["']/i);
+      if (!mMatch) return full;
+      const newAttrs = attrs
+        .replace(/transform=["'][^"']*["']/i, `transform="matrix(1 0 0 ${mMatch[1]} ${cx} ${mMatch[3]})"`)
+        .replace(/\s*text-anchor=["'][^"']*["']/gi, '') + ' text-anchor="middle"';
+      const newInner = inner.replace(/(<tspan\b[^>]*?)\bx=["'][^"']*["']/gi, '$1x="0"');
+      return `<text${newAttrs}>${newInner}</text>`;
+    });
+  }
   return clean;
 }
 
