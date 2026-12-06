@@ -550,14 +550,14 @@ function normalizeSvgFontsAndHeader(svgText) {
     .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
     .trim();
   const fontMap = [
-    [/CormorantUpright[^\s;"')]*/gi, "'Cormorant Upright', 'Cormorant Garamond', Georgia, serif"],
-    [/CormorantSC[^\s;"')]*/gi, "'Cormorant SC', 'Cinzel', Georgia, serif"],
-    [/CormorantGaramond[^\s;"')]*/gi, "'Cormorant Garamond', Georgia, serif"],
-    [/QuillineScript[^\s;"')]*/gi, "'Alex Brush', 'Great Vibes', cursive"],
-    [/GreatVibes[^\s;"')]*/gi, "'Great Vibes', cursive"],
-    [/AlexBrush[^\s;"')]*/gi, "'Alex Brush', cursive"],
-    [/PlayfairDisplay[^\s;"')]*/gi, "'Playfair Display', Georgia, serif"],
-    [/Cinzel[^\s;"')]*/gi, "'Cinzel', Georgia, serif"]
+    [/['"]?CormorantUpright[^;'"]*['"]?/gi, "'Cormorant Upright', 'Cormorant Garamond', Georgia, serif"],
+    [/['"]?CormorantSC[^;'"]*['"]?/gi, "'Cormorant SC', 'Cinzel', Georgia, serif"],
+    [/['"]?CormorantGaramond[^;'"]*['"]?/gi, "'Cormorant Garamond', Georgia, serif"],
+    [/['"]?QuillineScript[^;'"]*['"]?/gi, "'Alex Brush', 'Great Vibes', cursive"],
+    [/['"]?GreatVibes[^;'"]*['"]?/gi, "'Great Vibes', cursive"],
+    [/['"]?AlexBrush[^;'"]*['"]?/gi, "'Alex Brush', cursive"],
+    [/['"]?PlayfairDisplay[^;'"]*['"]?/gi, "'Playfair Display', Georgia, serif"],
+    [/['"]?Cinzel[^;'"]*['"]?/gi, "'Cinzel', Georgia, serif"]
   ];
   fontMap.forEach(([re, rep]) => { clean = clean.replace(re, rep); });
   return clean;
