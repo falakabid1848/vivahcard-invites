@@ -154,12 +154,12 @@
       </div>
 
       <div class="card">
-        <h2>Upload &amp; Publish HTML</h2>
-        <p class="desc">Drop a standalone <code>.html</code> wedding card, optionally add a Cover Photo, and publish a permanent public URL.</p>
+        <h2>Upload &amp; Publish HTML / Vector (.svg)</h2>
+        <p class="desc">Drop a standalone <code>.html</code> or editable <code>.svg</code> vector wedding card, optionally add a Cover Photo, and publish a permanent public URL.</p>
         <div class="dropzone" id="dropzone">
-          <strong>Click or Drop .html file here</strong>
-          <span>Supports embedded images, fonts &amp; audio</span>
-          <input type="file" id="fileInput" accept=".html,.htm,text/html" hidden />
+          <strong>Click or Drop .html or .svg vector file here</strong>
+          <span>Supports HTML cards &amp; editable SVG vector cards</span>
+          <input type="file" id="fileInput" accept=".html,.htm,.svg,text/html,image/svg+xml" hidden />
         </div>
         <label for="newCoverInput">Cover Photo (Optional)</label>
         <input type="file" id="newCoverInput" accept="image/*" />
@@ -544,14 +544,44 @@ dz.addEventListener('drop', (e) => {
 });
 fi.addEventListener('change', () => { if (fi.files[0]) handleFile(fi.files[0]); });
 
+function wrapSvgAsEditableHtml(svgText, title) {
+  const safeTitle = escapeHtml(title || 'Wedding Invitation');
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0" />
+<title>${safeTitle}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%;background:#1a0f12;display:flex;align-items:center;justify-content:center;padding:0}
+  .vivah-svg-wrap{width:100%;max-width:520px;margin:0 auto}
+  .vivah-svg-wrap svg{display:block;width:100%;height:auto}
+</style>
+</head>
+<body data-vivah-svg="1">
+  <div class="vivah-svg-wrap">
+    ${svgText}
+  </div>
+</body>
+</html>`;
+}
+
 function handleFile(file) {
+  const baseName = file.name.replace(/\.[^.]+$/, '');
   if (!$('slugInput').value) {
-    $('slugInput').value = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+    $('slugInput').value = baseName.toLowerCase().replace(/[^a-z0-9-]+/g, '-');
   }
   const reader = new FileReader();
   reader.onload = () => {
-    $('rawHtml').value = reader.result;
-    showToast('Loaded ' + file.name + ' — click Publish Public HTML Link');
+    let content = reader.result || '';
+    if (file.name.toLowerCase().endsWith('.svg') || /^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(content)) {
+      content = wrapSvgAsEditableHtml(content, baseName);
+      showToast('Converted vector .svg to editable card — click Publish Public HTML Link');
+    } else {
+      showToast('Loaded ' + file.name + ' — click Publish Public HTML Link');
+    }
+    $('rawHtml').value = content;
   };
   reader.readAsText(file);
 }
