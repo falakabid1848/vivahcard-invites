@@ -570,7 +570,7 @@ function normalizeSvgFontsAndHeader(svgText) {
       const newAttrs = attrs
         .replace(/transform=["'][^"']*["']/i, `transform="matrix(1 0 0 ${mMatch[1]} ${cx} ${mMatch[3]})"`)
         .replace(/\s*text-anchor=["'][^"']*["']/gi, '') + ' text-anchor="middle"';
-      const newInner = inner.replace(/(<tspan\b[^>]*?)\bx=["'][^"']*["']/gi, '$1x="0"');
+      const newInner = inner.replace(/<tspan\b([^>]*)>/gi, (_, ta) => '<tspan x="0"' + ta.replace(/\s*\bx=["'][^"']*["']/gi, '') + '>');
       return `<text${newAttrs}>${newInner}</text>`;
     });
   }
