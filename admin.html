@@ -183,8 +183,8 @@
       </div>
 
       <div class="card" style="margin-top:18px;">
-        <h2>Home Screen Custom Ad Banner</h2>
-        <p class="desc">Upload a promotional banner image to display on the app Home Screen.</p>
+        <h2>Home Screen Ad Banners (<span id="adCount">0</span>)</h2>
+        <p class="desc">Upload one or more promotional banner images (recommended 1200×450 px) to cycle on the app Home Screen.</p>
         <label for="adBannerInput">Banner Image (.jpg, .png, .webp)</label>
         <input type="file" id="adBannerInput" accept="image/*" />
         <img id="adBannerPreview" class="cover-preview" alt="Ad banner preview" />
@@ -192,10 +192,8 @@
         <input type="text" id="adTitleInput" placeholder="e.g. Festive Season Offer — Custom Invites" />
         <label for="adLinkInput">Click Action URL (Optional)</label>
         <input type="text" id="adLinkInput" placeholder="https://..." />
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-          <button class="btn btn-primary" id="publishAdBtn" style="flex:1;">Publish Ad Banner</button>
-          <button class="btn btn-danger" id="removeAdBtn">Remove Ad</button>
-        </div>
+        <button class="btn btn-primary" id="publishAdBtn" style="margin-top:10px;">Add Ad Banner</button>
+        <div class="list" id="adBannerList" style="margin-top:14px;"></div>
       </div>
     </div>
 
@@ -697,22 +695,77 @@ $('adBannerInput').addEventListener('change', (e) => {
   }
 });
 
-async function loadAdBanner() {
+let currentAdBanners = [];
+
+async function fetchCurrentAdBanners() {
   const cfg = getCfg();
+  const base = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}`;
   try {
-    const res = await fetch(`https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/ads/banner.json?t=${Date.now()}`);
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data.title) $('adTitleInput').value = data.title;
-    if (data.linkUrl) $('adLinkInput').value = data.linkUrl;
-    if (data.enabled && data.imageUrl) {
-      $('adBannerPreview').src = data.imageUrl + '?t=' + Date.now();
-      $('adBannerPreview').style.display = 'block';
-    } else {
-      $('adBannerPreview').style.display = 'none';
+    const res = await fetch(`${base}/ads/banners.json?t=${Date.now()}`);
+    if (res.ok) {
+      const arr = await res.json();
+      if (Array.isArray(arr)) return arr.filter(b => b && b.enabled !== false && b.imageUrl);
     }
   } catch {}
+  try {
+    const res = await fetch(`${base}/ads/banner.json?t=${Date.now()}`);
+    if (res.ok) {
+      const b = await res.json();
+      if (b && b.enabled && b.imageUrl) {
+        return [{ id: 'legacy-1', imageUrl: b.imageUrl, title: b.title || '', linkUrl: b.linkUrl || '', enabled: true, updatedAt: b.updatedAt || Date.now() }];
+      }
+    }
+  } catch {}
+  return [];
 }
+
+function renderAdBannerList() {
+  const container = $('adBannerList');
+  $('adCount').textContent = currentAdBanners.length;
+  if (!currentAdBanners.length) {
+    container.innerHTML = '<div class="empty">No ad banners active. Add one above!</div>';
+    return;
+  }
+  container.innerHTML = currentAdBanners.map((b, idx) => `
+    <div class="item">
+      <img class="item-cover" src="${escapeHtml(b.imageUrl)}" alt="Ad banner ${idx + 1}" />
+      <div class="item-top">
+        <div class="item-info">
+          <h3>Banner #${idx + 1}${b.title ? ' — ' + escapeHtml(b.title) : ''}</h3>
+          <p>${escapeHtml(b.linkUrl || 'No click URL')}</p>
+        </div>
+        <button class="btn btn-danger" onclick="deleteAdBanner('${escapeHtml(b.id || '')}', ${idx})">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function loadAdBanners() {
+  currentAdBanners = await fetchCurrentAdBanners();
+  renderAdBannerList();
+}
+
+window.deleteAdBanner = async (id, idx) => {
+  const cfg = getCfg();
+  if (!cfg.token) {
+    showToast('Connect your GitHub Token first.');
+    return;
+  }
+  const updated = currentAdBanners.filter((b, i) => (id ? b.id !== id : i !== idx));
+  let sha = null;
+  const existing = await ghGet('ads/banners.json');
+  if (existing.ok) {
+    try { sha = (await existing.json()).sha; } catch {}
+  }
+  const putJson = await ghPut('ads/banners.json', toBase64Utf8(JSON.stringify(updated, null, 2)), 'Delete home screen ad banner', sha);
+  if (putJson.ok) {
+    currentAdBanners = updated;
+    renderAdBannerList();
+    showToast('Ad banner deleted.');
+  } else {
+    showToast('Failed to delete ad banner.');
+  }
+};
 
 $('publishAdBtn').addEventListener('click', async () => {
   const cfg = getCfg();
@@ -720,61 +773,53 @@ $('publishAdBtn').addEventListener('click', async () => {
     showToast('Connect your GitHub Token first.');
     return;
   }
-  let imageUrl = '';
-  if (selectedAdFile) {
-    const ext = (selectedAdFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const imgPath = `ads/banner.${ext}`;
-    showToast('Uploading ad banner image...');
-    const buf = await selectedAdFile.arrayBuffer();
-    const putImg = await ghPut(imgPath, arrayBufferToBase64(buf), 'Upload home screen ad banner');
-    if (!putImg.ok) {
-      showToast('Failed to upload banner image.');
-      return;
-    }
-    imageUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${imgPath}?t=${Date.now()}`;
-  } else if ($('adBannerPreview').src && $('adBannerPreview').style.display !== 'none') {
-    imageUrl = $('adBannerPreview').src;
-  } else {
+  if (!selectedAdFile) {
     showToast('Please select a banner image first.');
     return;
   }
-  const payload = {
+  const id = 'banner-' + Date.now();
+  const ext = (selectedAdFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const imgPath = `ads/${id}.${ext}`;
+  showToast('Uploading ad banner image...');
+  const buf = await selectedAdFile.arrayBuffer();
+  const putImg = await ghPut(imgPath, arrayBufferToBase64(buf), `Upload ad banner ${id}`);
+  if (!putImg.ok) {
+    showToast('Failed to upload banner image.');
+    return;
+  }
+  const imageUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${imgPath}`;
+  const newBanner = {
+    id,
     enabled: true,
     imageUrl,
     title: $('adTitleInput').value.trim(),
     linkUrl: $('adLinkInput').value.trim(),
     updatedAt: Date.now()
   };
-  const putJson = await ghPut('ads/banner.json', toBase64Utf8(JSON.stringify(payload, null, 2)), 'Publish home screen ad banner');
-  if (putJson.ok) {
-    selectedAdFile = null;
-    showToast('Ad banner published!');
-  } else {
-    showToast('Failed to publish ad banner config.');
+  const updated = [newBanner, ...currentAdBanners];
+  let sha = null;
+  const existing = await ghGet('ads/banners.json');
+  if (existing.ok) {
+    try { sha = (await existing.json()).sha; } catch {}
   }
-});
-
-$('removeAdBtn').addEventListener('click', async () => {
-  const cfg = getCfg();
-  if (!cfg.token) {
-    showToast('Connect your GitHub Token first.');
-    return;
-  }
-  const payload = { enabled: false, imageUrl: '', title: '', linkUrl: '', updatedAt: Date.now() };
-  const putJson = await ghPut('ads/banner.json', toBase64Utf8(JSON.stringify(payload, null, 2)), 'Remove home screen ad banner');
+  const putJson = await ghPut('ads/banners.json', toBase64Utf8(JSON.stringify(updated, null, 2)), `Add ad banner ${id}`, sha);
   if (putJson.ok) {
+    currentAdBanners = updated;
+    renderAdBannerList();
     selectedAdFile = null;
     $('adBannerInput').value = '';
+    $('adTitleInput').value = '';
+    $('adLinkInput').value = '';
     $('adBannerPreview').style.display = 'none';
-    showToast('Ad banner removed.');
+    showToast('Ad banner added!');
   } else {
-    showToast('Failed to remove ad banner.');
+    showToast('Failed to save ad banners list.');
   }
 });
 
 loadCfgInputs();
 loadPublishedCards();
-loadAdBanner();
+loadAdBanners();
 </script>
 </body>
 </html>
