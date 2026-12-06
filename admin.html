@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VivahCard — Public Web Admin Panel</title>
+<style>
+  :root {
+    --bg: #fdf9f6;
+    --card: #ffffff;
+    --maroon: #7a0f1f;
+    --wine: #4a0a16;
+    --gold: #b68938;
+    --blush: #fbe9ec;
+    --text: #2b1318;
+    --muted: #6b4c52;
+    --border: #e6d2ce;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 28px 18px 60px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--blush); color: var(--maroon);
+    display: grid; place-items: center; font-size: 20px; font-weight: 700;
+    border: 1px solid rgba(122,15,31,0.2);
+  }
+  h1 { font-family: Georgia, serif; font-size: 24px; color: var(--wine); }
+  .sub { font-size: 13px; color: var(--muted); }
+  .pill {
+    background: var(--blush); color: var(--maroon);
+    padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    border: 1px solid rgba(122,15,31,0.2);
+  }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  @media (min-width: 780px) { .grid { grid-template-columns: 380px 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(74,10,22,0.05);
+    margin-bottom: 18px;
+  }
+  .card h2 { font-family: Georgia, serif; font-size: 18px; margin-bottom: 6px; color: var(--wine); }
+  .card p.desc { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.45; }
+  .dropzone {
+    border: 2px dashed rgba(122,15,31,0.35);
+    background: #fffafa;
+    border-radius: 16px;
+    padding: 22px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+    margin-bottom: 12px;
+  }
+  .dropzone.drag { background: var(--blush); border-color: var(--maroon); }
+  .dropzone strong { display: block; color: var(--maroon); font-size: 14px; margin-bottom: 4px; }
+  .dropzone span { font-size: 12px; color: var(--muted); }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+  input[type="text"], input[type="password"], textarea {
+    width: 100%; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--border); font-size: 14px; font-family: inherit;
+    background: #fff; color: var(--text);
+  }
+  textarea { min-height: 110px; font-family: ui-monospace, monospace; font-size: 12px; resize: vertical; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 16px; border-radius: 999px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 600; text-decoration: none;
+  }
+  .btn-primary { background: var(--maroon); color: #fff; width: 100%; margin-top: 12px; }
+  .btn-primary:hover { background: var(--wine); }
+  .btn-outline { background: transparent; color: var(--maroon); border: 1px solid rgba(122,15,31,0.35); padding: 7px 13px; font-size: 12px; }
+  .btn-danger { background: transparent; color: #b3261e; border: 1px solid rgba(179,38,30,0.3); padding: 7px 12px; font-size: 12px; }
+  .list { display: flex; flex-direction: column; gap: 12px; }
+  .item {
+    border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: #fffdfb;
+  }
+  .item-info h3 { font-size: 15px; color: var(--wine); margin-bottom: 3px; }
+  .item-info p { font-size: 12px; color: var(--muted); word-break: break-all; }
+  .item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .empty { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--wine); color: #fff;
+    padding: 12px 18px; border-radius: 12px; font-size: 13px; box-shadow: 0 10px 26px rgba(0,0,0,0.25);
+    display: none; z-index: 50;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="badge">✦</div>
+      <div>
+        <h1>VivahCard Web Admin</h1>
+        <p class="sub">Free public HTML wedding card hosting via GitHub Pages</p>
+      </div>
+    </div>
+    <span class="pill" id="statusPill">Public Cloud Mode</span>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>GitHub Pages Settings</h2>
+        <p class="desc">Saved only in your browser. Used to publish public <code>https://username.github.io/repo/cards/slug.html</code> links.</p>
+        <label for="ghOwner">GitHub Username</label>
+        <input type="text" id="ghOwner" placeholder="e.g. yourname" />
+        <label for="ghRepo">Repository Name</label>
+        <input type="text" id="ghRepo" placeholder="e.g. vivahcard-invites" />
+        <label for="ghToken">Personal Access Token (Contents: Read &amp; Write)</label>
+        <input type="password" id="ghToken" placeholder="github_pat_..." />
+        <button class="btn btn-primary" id="saveGhBtn">Connect GitHub Pages</button>
+      </div>
+
+      <div class="card">
+        <h2>Upload &amp; Publish HTML</h2>
+        <p class="desc">Drop a standalone <code>.html</code> wedding card or paste HTML code to get a permanent public URL.</p>
+        <div class="dropzone" id="dropzone">
+          <strong>Click or Drop .html file here</strong>
+          <span>Supports embedded images, fonts &amp; audio</span>
+          <input type="file" id="fileInput" accept=".html,.htm,text/html" hidden />
+        </div>
+        <label for="slugInput">Unique URL Slug</label>
+        <input type="text" id="slugInput" placeholder="e.g. suvaid-meharban" />
+        <label for="rawHtml">Or Paste HTML Code</label>
+        <textarea id="rawHtml" placeholder="<!DOCTYPE html>..."></textarea>
+        <button class="btn btn-primary" id="uploadBtn">Publish Public HTML Link</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Published Public Cards (<span id="count">0</span>)</h2>
+      <p class="desc">Anyone with the link can open these cards in their browser from anywhere.</p>
+      <div class="list" id="list">
+        <div class="empty">Connect GitHub Pages on the left to view and publish public wedding cards.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = 'vivahcard_gh_cfg_v1';
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3500);
+}
+
+function getCfg() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+}
+
+function saveCfg(cfg) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+}
+
+function loadCfgInputs() {
+  const cfg = getCfg();
+  if (cfg.owner) $('ghOwner').value = cfg.owner;
+  if (cfg.repo) $('ghRepo').value = cfg.repo;
+  if (cfg.token) $('ghToken').value = cfg.token;
+}
+
+function toBase64Utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function loadPublishedCards() {
+  const cfg = getCfg();
+  if (!cfg.owner || !cfg.repo || !cfg.token) return;
+  $('statusPill').textContent = `Connected: ${cfg.owner}/${cfg.repo}`;
+  const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/cards`, {
+    headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
+  });
+  const list = $('list');
+  if (res.status === 404) {
+    $('count').textContent = '0';
+    list.innerHTML = '<div class="empty">No published cards yet. Upload an HTML file on the left!</div>';
+    return;
+  }
+  if (!res.ok) {
+    list.innerHTML = '<div class="empty">Could not load repository. Check your username, repo, and token.</div>';
+    return;
+  }
+  const files = (await res.json()).filter(f => f.name.endsWith('.html'));
+  $('count').textContent = files.length;
+  if (!files.length) {
+    list.innerHTML = '<div class="empty">No published cards yet. Upload an HTML file on the left!</div>';
+    return;
+  }
+  const baseUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/cards`;
+  list.innerHTML = files.map(f => {
+    const publicUrl = `${baseUrl}/${encodeURIComponent(f.name)}`;
+    return `
+      <div class="item">
+        <div class="item-info">
+          <h3>${escapeHtml(f.name.replace(/\.html$/,''))}</h3>
+          <p>${escapeHtml(publicUrl)}</p>
+        </div>
+        <div class="item-actions">
+          <a class="btn btn-outline" href="${publicUrl}" target="_blank" rel="noopener">Open</a>
+          <button class="btn btn-outline" onclick="copyUrl('${escapeHtml(publicUrl)}')">Copy Link</button>
+          <button class="btn btn-danger" onclick="deleteCard('${escapeHtml(f.path)}','${escapeHtml(f.sha)}')">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.copyUrl = (url) => {
+  navigator.clipboard.writeText(url);
+  showToast('Public URL copied!');
+};
+
+window.deleteCard = async (path, sha) => {
+  const cfg = getCfg();
+  const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`, {
+    method: 'DELETE',
+    headers: {
+      'Authorization': `Bearer ${cfg.token}`,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ message: `Delete ${path}`, sha })
+  });
+  if (res.ok) {
+    showToast('Deleted from GitHub Pages.');
+    loadPublishedCards();
+  } else {
+    showToast('Delete failed.');
+  }
+};
+
+async function publishHtml(slug, html) {
+  const cfg = getCfg();
+  if (!cfg.owner || !cfg.repo || !cfg.token) {
+    showToast('Please connect GitHub Pages settings first.');
+    return;
+  }
+  if (!html.trim()) {
+    showToast('Please select an HTML file or paste HTML code.');
+    return;
+  }
+  const safeSlug = (slug || 'invite-' + Date.now()).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
+  const path = `cards/${safeSlug}.html`;
+  const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`;
+
+  let sha = null;
+  const check = await fetch(apiUrl, {
+    headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
+  });
+  if (check.ok) {
+    const existing = await check.json();
+    sha = existing.sha;
+  }
+
+  const body = {
+    message: `Publish ${safeSlug}.html`,
+    content: toBase64Utf8(html),
+    ...(sha ? { sha } : {})
+  };
+  const res = await fetch(apiUrl, {
+    method: 'PUT',
+    headers: {
+      'Authorization': `Bearer ${cfg.token}`,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(body)
+  });
+
+  if (res.ok) {
+    const publicUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${path}`;
+    $('slugInput').value = '';
+    $('rawHtml').value = '';
+    showToast('Published! Link: ' + publicUrl);
+    await loadPublishedCards();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    showToast('Publish failed: ' + (err.message || res.status));
+  }
+}
+
+$('saveGhBtn').addEventListener('click', () => {
+  const cfg = {
+    owner: $('ghOwner').value.trim(),
+    repo: $('ghRepo').value.trim(),
+    token: $('ghToken').value.trim()
+  };
+  saveCfg(cfg);
+  showToast('GitHub Pages settings saved!');
+  loadPublishedCards();
+});
+
+const dz = $('dropzone');
+const fi = $('fileInput');
+dz.addEventListener('click', () => fi.click());
+dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', (e) => {
+  e.preventDefault(); dz.classList.remove('drag');
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+fi.addEventListener('change', () => { if (fi.files[0]) handleFile(fi.files[0]); });
+
+function handleFile(file) {
+  if (!$('slugInput').value) {
+    $('slugInput').value = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    $('rawHtml').value = reader.result;
+    showToast('Loaded ' + file.name + ' — click Publish Public HTML Link');
+  };
+  reader.readAsText(file);
+}
+
+$('uploadBtn').addEventListener('click', () => {
+  publishHtml($('slugInput').value, $('rawHtml').value);
+});
+
+loadCfgInputs();
+loadPublishedCards();
+</script>
+</body>
+</html>
