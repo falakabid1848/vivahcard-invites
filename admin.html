@@ -164,6 +164,17 @@
         <label for="newCoverInput">Cover Photo (Optional)</label>
         <input type="file" id="newCoverInput" accept="image/*" />
         <img id="newCoverPreview" class="cover-preview" alt="New cover preview" />
+        <label for="categorySelect">Category</label>
+        <select id="categorySelect" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:13px;background:#fff;margin-bottom:8px;">
+          <option value="Wedding">Wedding</option>
+          <option value="Engagement">Engagement</option>
+          <option value="Birthday">Birthday</option>
+          <option value="House Warming">House Warming</option>
+          <option value="Reception">Reception</option>
+          <option value="Anniversary">Anniversary</option>
+          <option value="Baby Shower">Baby Shower</option>
+          <option value="Other">Other</option>
+        </select>
         <label for="slugInput">Unique URL Slug</label>
         <input type="text" id="slugInput" placeholder="e.g. suvaid-meharban" />
         <label for="rawHtml">Or Paste HTML Code</label>
@@ -314,7 +325,7 @@ async function loadPublishedCards() {
   if (!cfg.owner || !cfg.repo || !cfg.token) return;
   $('statusPill').textContent = `Connected: ${cfg.owner}/${cfg.repo}`;
 
-  const [cardsRes, coversRes, featRes] = await Promise.all([ghGet('cards'), ghGet('covers'), ghGet('featured.json')]);
+  const [cardsRes, coversRes, featRes, catRes] = await Promise.all([ghGet('cards'), ghGet('covers'), ghGet('featured.json'), ghGet('categories.json')]);
   const list = $('list');
   if (cardsRes.status === 404) {
     $('count').textContent = '0';
@@ -333,6 +344,15 @@ async function loadPublishedCards() {
       featuredList = JSON.parse(decodeURIComponent(escape(atob(fd.content.replace(/\n/g, '')))));
     } catch {}
   }
+
+  let categoryMap = {};
+  if (catRes && catRes.ok) {
+    try {
+      const cd = await catRes.json();
+      categoryMap = JSON.parse(decodeURIComponent(escape(atob(cd.content.replace(/\n/g, '')))));
+    } catch {}
+  }
+  const ALL_CATEGORIES = ['Wedding', 'Engagement', 'Birthday', 'House Warming', 'Reception', 'Anniversary', 'Baby Shower', 'Other'];
 
   const coverMap = {};
   if (coversRes.ok) {
@@ -362,6 +382,8 @@ async function loadPublishedCards() {
     const publicUrl = `${baseUrl}/cards/${encodeURIComponent(f.name)}`;
     const cover = coverMap[slug];
     const isFeat = featuredList.includes(slug);
+    const cat = categoryMap[slug] || 'Wedding';
+    const catOptions = ALL_CATEGORIES.map(c => `<option value="${c}" ${c === cat ? 'selected' : ''}>${c}</option>`).join('');
     const coverUrl = cover ? `${baseUrl}/covers/${encodeURIComponent(cover.name)}?v=${encodeURIComponent(cover.sha.slice(0,6))}` : '';
     return `
       <div class="item" style="${isFeat ? 'border-color:#b68938;background:#fffbf3;' : ''}">
@@ -371,6 +393,7 @@ async function loadPublishedCards() {
             <h3>${isFeat ? '★ ' : ''}${escapeHtml(slug)}</h3>
             <p>${escapeHtml(publicUrl)}</p>
           </div>
+          <select onchange="setCardCategory('${escapeHtml(slug)}', this.value)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:12px;background:#fff;">${catOptions}</select>
         </div>
         <div class="item-actions">
           <button class="btn btn-outline" onclick="toggleFeature('${escapeHtml(slug)}')">${isFeat ? '★ Unfeature' : '☆ Feature (Top)'}</button>
@@ -383,6 +406,26 @@ async function loadPublishedCards() {
       </div>
     `;
   }).join('');
+}
+
+window.setCardCategory = async (slug, category) => {
+  await saveCategory(slug, category);
+  showToast(`Category updated to ${category}`);
+};
+
+async function saveCategory(slug, category) {
+  let map = {};
+  let sha = null;
+  const getCat = await ghGet('categories.json');
+  if (getCat.ok) {
+    try {
+      const data = await getCat.json();
+      sha = data.sha;
+      map = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, '')))));
+    } catch {}
+  }
+  map[slug] = category || 'Wedding';
+  await ghPut('categories.json', toBase64Utf8(JSON.stringify(map, null, 2)), `Set category for ${slug} to ${map[slug]}`, sha);
 }
 
 window.toggleFeature = async (slug) => {
@@ -504,6 +547,7 @@ async function publishHtml(slug, html) {
 
   const res = await ghPut(cardPath, toBase64Utf8(finalHtml), `Publish ${safeSlug}.html`);
   if (res.ok) {
+    await saveCategory(safeSlug, $('categorySelect').value);
     const publicUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${cardPath}`;
     $('slugInput').value = '';
     $('rawHtml').value = '';
