@@ -283,7 +283,7 @@ async function loadPublishedCards() {
   if (!cfg.owner || !cfg.repo || !cfg.token) return;
   $('statusPill').textContent = `Connected: ${cfg.owner}/${cfg.repo}`;
 
-  const [cardsRes, coversRes] = await Promise.all([ghGet('cards'), ghGet('covers')]);
+  const [cardsRes, coversRes, featRes] = await Promise.all([ghGet('cards'), ghGet('covers'), ghGet('featured.json')]);
   const list = $('list');
   if (cardsRes.status === 404) {
     $('count').textContent = '0';
@@ -293,6 +293,14 @@ async function loadPublishedCards() {
   if (!cardsRes.ok) {
     list.innerHTML = '<div class="empty">Could not load repository. Check your username, repo, and token.</div>';
     return;
+  }
+
+  let featuredList = [];
+  if (featRes.ok) {
+    try {
+      const fd = await featRes.json();
+      featuredList = JSON.parse(decodeURIComponent(escape(atob(fd.content.replace(/\n/g, '')))));
+    } catch {}
   }
 
   const coverMap = {};
@@ -305,6 +313,13 @@ async function loadPublishedCards() {
   }
 
   const files = (await cardsRes.json()).filter(f => f.name.endsWith('.html'));
+  files.sort((a, b) => {
+    const sa = a.name.replace(/\.html$/, '');
+    const sb = b.name.replace(/\.html$/, '');
+    const fa = featuredList.includes(sa) ? 1 : 0;
+    const fb = featuredList.includes(sb) ? 1 : 0;
+    return fb - fa || sa.localeCompare(sb);
+  });
   $('count').textContent = files.length;
   if (!files.length) {
     list.innerHTML = '<div class="empty">No published cards yet. Upload an HTML file on the left!</div>';
@@ -315,17 +330,19 @@ async function loadPublishedCards() {
     const slug = f.name.replace(/\.html$/, '');
     const publicUrl = `${baseUrl}/cards/${encodeURIComponent(f.name)}`;
     const cover = coverMap[slug];
+    const isFeat = featuredList.includes(slug);
     const coverUrl = cover ? `${baseUrl}/covers/${encodeURIComponent(cover.name)}?v=${encodeURIComponent(cover.sha.slice(0,6))}` : '';
     return `
-      <div class="item">
+      <div class="item" style="${isFeat ? 'border-color:#b68938;background:#fffbf3;' : ''}">
         ${coverUrl ? `<img class="item-cover" src="${coverUrl}" alt="Cover photo" />` : ''}
         <div class="item-top">
           <div class="item-info">
-            <h3>${escapeHtml(slug)}</h3>
+            <h3>${isFeat ? '★ ' : ''}${escapeHtml(slug)}</h3>
             <p>${escapeHtml(publicUrl)}</p>
           </div>
         </div>
         <div class="item-actions">
+          <button class="btn btn-outline" onclick="toggleFeature('${escapeHtml(slug)}')">${isFeat ? '★ Unfeature' : '☆ Feature (Top)'}</button>
           <a class="btn btn-outline" href="${publicUrl}" target="_blank" rel="noopener">Open</a>
           <button class="btn btn-outline" onclick="copyUrl('${escapeHtml(publicUrl)}')">Copy Link</button>
           <button class="btn btn-outline" onclick="pickCoverFor('${escapeHtml(slug)}','${escapeHtml(f.path)}')">${cover ? 'Change Cover' : 'Add Cover'}</button>
@@ -336,6 +353,27 @@ async function loadPublishedCards() {
     `;
   }).join('');
 }
+
+window.toggleFeature = async (slug) => {
+  const res = await ghGet('featured.json');
+  let list = [];
+  let sha = null;
+  if (res.ok) {
+    const d = await res.json();
+    sha = d.sha;
+    try { list = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, ''))))); } catch {}
+  }
+  if (list.includes(slug)) {
+    list = list.filter(s => s !== slug);
+  } else {
+    list = [slug, ...list];
+  }
+  const put = await ghPut('featured.json', toBase64Utf8(JSON.stringify(list)), `Update featured list`, sha);
+  if (put.ok) {
+    showToast('Updated featured order!');
+    await loadPublishedCards();
+  }
+};
 
 window.copyUrl = (url) => {
   navigator.clipboard.writeText(url);
