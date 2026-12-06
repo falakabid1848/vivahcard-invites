@@ -132,16 +132,25 @@
 
   <div class="grid">
     <div>
-      <div class="card">
+      <div class="card" id="ghSettingsCard">
         <h2>GitHub Pages Settings</h2>
-        <p class="desc">Saved only in your browser. Used to publish public <code>https://username.github.io/repo/cards/slug.html</code> links.</p>
+        <p class="desc">Pre-configured for <strong>falakabid1848/vivahcard-invites</strong>. Enter your token once per browser (stored locally; GitHub revokes tokens if saved inside public HTML).</p>
         <label for="ghOwner">GitHub Username</label>
-        <input type="text" id="ghOwner" placeholder="e.g. falakabid1848" />
+        <input type="text" id="ghOwner" value="falakabid1848" />
         <label for="ghRepo">Repository Name</label>
-        <input type="text" id="ghRepo" placeholder="e.g. vivahcard-invites" />
+        <input type="text" id="ghRepo" value="vivahcard-invites" />
         <label for="ghToken">Personal Access Token (Contents: Read &amp; Write)</label>
         <input type="password" id="ghToken" placeholder="github_pat_..." />
         <button class="btn btn-primary" id="saveGhBtn">Connect GitHub Pages</button>
+      </div>
+      <div class="card" id="ghConnectedCard" style="display:none;padding:14px 18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong style="color:var(--wine);font-size:14px;">Connected to GitHub Pages</strong>
+            <div style="font-size:12px;color:var(--muted);" id="ghConnectedLabel">falakabid1848/vivahcard-invites</div>
+          </div>
+          <button class="btn btn-outline" id="editGhBtn">Settings</button>
+        </div>
       </div>
 
       <div class="card">
@@ -197,10 +206,20 @@ function saveCfg(cfg) {
 
 function loadCfgInputs() {
   const cfg = getCfg();
-  if (cfg.owner) $('ghOwner').value = cfg.owner;
-  if (cfg.repo) $('ghRepo').value = cfg.repo;
-  if (cfg.token) $('ghToken').value = cfg.token;
+  $('ghOwner').value = cfg.owner || 'falakabid1848';
+  $('ghRepo').value = cfg.repo || 'vivahcard-invites';
+  if (cfg.token) {
+    $('ghToken').value = cfg.token;
+    $('ghSettingsCard').style.display = 'none';
+    $('ghConnectedCard').style.display = 'block';
+    $('ghConnectedLabel').textContent = `${$('ghOwner').value}/${$('ghRepo').value}`;
+  }
 }
+
+$('editGhBtn').addEventListener('click', () => {
+  $('ghSettingsCard').style.display = 'block';
+  $('ghConnectedCard').style.display = 'none';
+});
 
 function toBase64Utf8(str) {
   const bytes = new TextEncoder().encode(str);
@@ -494,6 +513,11 @@ $('saveGhBtn').addEventListener('click', () => {
     token: $('ghToken').value.trim()
   };
   saveCfg(cfg);
+  if (cfg.token) {
+    $('ghSettingsCard').style.display = 'none';
+    $('ghConnectedCard').style.display = 'block';
+    $('ghConnectedLabel').textContent = `${cfg.owner}/${cfg.repo}`;
+  }
   showToast('GitHub Pages settings saved!');
   loadPublishedCards();
 });
