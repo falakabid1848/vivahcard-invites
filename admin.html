@@ -170,6 +170,22 @@
         <textarea id="rawHtml" placeholder="<!DOCTYPE html>..."></textarea>
         <button class="btn btn-primary" id="uploadBtn">Publish Public HTML Link</button>
       </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>Home Screen Custom Ad Banner</h2>
+        <p class="desc">Upload a promotional banner image to display on the app Home Screen.</p>
+        <label for="adBannerInput">Banner Image (.jpg, .png, .webp)</label>
+        <input type="file" id="adBannerInput" accept="image/*" />
+        <img id="adBannerPreview" class="cover-preview" alt="Ad banner preview" />
+        <label for="adTitleInput">Banner Headline (Optional)</label>
+        <input type="text" id="adTitleInput" placeholder="e.g. Festive Season Offer — Custom Invites" />
+        <label for="adLinkInput">Click Action URL (Optional)</label>
+        <input type="text" id="adLinkInput" placeholder="https://..." />
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="publishAdBtn" style="flex:1;">Publish Ad Banner</button>
+          <button class="btn btn-danger" id="removeAdBtn">Remove Ad</button>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -627,8 +643,94 @@ $('uploadBtn').addEventListener('click', () => {
   publishHtml($('slugInput').value, $('rawHtml').value);
 });
 
+let selectedAdFile = null;
+$('adBannerInput').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  selectedAdFile = f || null;
+  if (f) {
+    $('adBannerPreview').src = URL.createObjectURL(f);
+    $('adBannerPreview').style.display = 'block';
+  }
+});
+
+async function loadAdBanner() {
+  const cfg = getCfg();
+  try {
+    const res = await fetch(`https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/ads/banner.json?t=${Date.now()}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.title) $('adTitleInput').value = data.title;
+    if (data.linkUrl) $('adLinkInput').value = data.linkUrl;
+    if (data.enabled && data.imageUrl) {
+      $('adBannerPreview').src = data.imageUrl + '?t=' + Date.now();
+      $('adBannerPreview').style.display = 'block';
+    } else {
+      $('adBannerPreview').style.display = 'none';
+    }
+  } catch {}
+}
+
+$('publishAdBtn').addEventListener('click', async () => {
+  const cfg = getCfg();
+  if (!cfg.token) {
+    showToast('Connect your GitHub Token first.');
+    return;
+  }
+  let imageUrl = '';
+  if (selectedAdFile) {
+    const ext = (selectedAdFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const imgPath = `ads/banner.${ext}`;
+    showToast('Uploading ad banner image...');
+    const buf = await selectedAdFile.arrayBuffer();
+    const putImg = await ghPut(imgPath, arrayBufferToBase64(buf), 'Upload home screen ad banner');
+    if (!putImg.ok) {
+      showToast('Failed to upload banner image.');
+      return;
+    }
+    imageUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${imgPath}?t=${Date.now()}`;
+  } else if ($('adBannerPreview').src && $('adBannerPreview').style.display !== 'none') {
+    imageUrl = $('adBannerPreview').src;
+  } else {
+    showToast('Please select a banner image first.');
+    return;
+  }
+  const payload = {
+    enabled: true,
+    imageUrl,
+    title: $('adTitleInput').value.trim(),
+    linkUrl: $('adLinkInput').value.trim(),
+    updatedAt: Date.now()
+  };
+  const putJson = await ghPut('ads/banner.json', toBase64Utf8(JSON.stringify(payload, null, 2)), 'Publish home screen ad banner');
+  if (putJson.ok) {
+    selectedAdFile = null;
+    showToast('Ad banner published!');
+  } else {
+    showToast('Failed to publish ad banner config.');
+  }
+});
+
+$('removeAdBtn').addEventListener('click', async () => {
+  const cfg = getCfg();
+  if (!cfg.token) {
+    showToast('Connect your GitHub Token first.');
+    return;
+  }
+  const payload = { enabled: false, imageUrl: '', title: '', linkUrl: '', updatedAt: Date.now() };
+  const putJson = await ghPut('ads/banner.json', toBase64Utf8(JSON.stringify(payload, null, 2)), 'Remove home screen ad banner');
+  if (putJson.ok) {
+    selectedAdFile = null;
+    $('adBannerInput').value = '';
+    $('adBannerPreview').style.display = 'none';
+    showToast('Ad banner removed.');
+  } else {
+    showToast('Failed to remove ad banner.');
+  }
+});
+
 loadCfgInputs();
 loadPublishedCards();
+loadAdBanner();
 </script>
 </body>
 </html>
