@@ -195,6 +195,24 @@
         <button class="btn btn-primary" id="publishAdBtn" style="margin-top:10px;">Add Ad Banner</button>
         <div class="list" id="adBannerList" style="margin-top:14px;"></div>
       </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>App Force Update Control</h2>
+        <p class="desc">Require users below a minimum app versionCode to update from Google Play before using the app.</p>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:8px;">
+          <input type="checkbox" id="forceUpdateEnabled" style="width:auto;margin:0;" />
+          <span>Enable Force Update</span>
+        </label>
+        <label for="minVersionCodeInput">Minimum Required Version Code</label>
+        <input type="number" id="minVersionCodeInput" min="1" value="1" />
+        <label for="updateTitleInput">Update Dialog Title</label>
+        <input type="text" id="updateTitleInput" value="Update Required" />
+        <label for="updateMessageInput">Update Message</label>
+        <input type="text" id="updateMessageInput" value="A new version of VivahCard is available with new templates and improvements. Please update to continue." />
+        <label for="playStoreUrlInput">Google Play Store URL</label>
+        <input type="text" id="playStoreUrlInput" value="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" />
+        <button class="btn btn-primary" id="saveForceUpdateBtn" style="margin-top:10px;">Save Force Update Config</button>
+      </div>
     </div>
 
     <div class="card">
@@ -817,9 +835,51 @@ $('publishAdBtn').addEventListener('click', async () => {
   }
 });
 
+async function loadForceUpdateConfig() {
+  const cfg = getCfg();
+  try {
+    const res = await fetch(`https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/app_config.json?t=${Date.now()}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    $('forceUpdateEnabled').checked = !!data.forceUpdateEnabled;
+    if (data.minVersionCode) $('minVersionCodeInput').value = data.minVersionCode;
+    if (data.title) $('updateTitleInput').value = data.title;
+    if (data.message) $('updateMessageInput').value = data.message;
+    if (data.playStoreUrl) $('playStoreUrlInput').value = data.playStoreUrl;
+  } catch {}
+}
+
+$('saveForceUpdateBtn').addEventListener('click', async () => {
+  const cfg = getCfg();
+  if (!cfg.token) {
+    showToast('Connect your GitHub Token first.');
+    return;
+  }
+  const payload = {
+    forceUpdateEnabled: $('forceUpdateEnabled').checked,
+    minVersionCode: parseInt($('minVersionCodeInput').value || '1', 10) || 1,
+    title: $('updateTitleInput').value.trim() || 'Update Required',
+    message: $('updateMessageInput').value.trim() || 'Please update VivahCard to the latest version.',
+    playStoreUrl: $('playStoreUrlInput').value.trim() || 'https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite',
+    updatedAt: Date.now()
+  };
+  let sha = null;
+  const existing = await ghGet('app_config.json');
+  if (existing.ok) {
+    try { sha = (await existing.json()).sha; } catch {}
+  }
+  const putJson = await ghPut('app_config.json', toBase64Utf8(JSON.stringify(payload, null, 2)), 'Update force update config', sha);
+  if (putJson.ok) {
+    showToast('Force Update config saved!');
+  } else {
+    showToast('Failed to save Force Update config.');
+  }
+});
+
 loadCfgInputs();
 loadPublishedCards();
 loadAdBanners();
+loadForceUpdateConfig();
 </script>
 </body>
 </html>
