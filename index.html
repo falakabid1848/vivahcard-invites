@@ -283,6 +283,66 @@
   </div>
 </div>
 
+<!-- Generate Link / Payment Gate Modal -->
+<div class="modal" id="payGateModal" style="z-index:200;">
+  <div class="modal-box" style="max-width:540px;max-height:92vh;overflow-y:auto;">
+    <div class="modal-head">
+      <h2>Get Your Custom Invitation Link</h2>
+      <button class="pill-btn" id="closePayGateBtn">✕ Close</button>
+    </div>
+    <div style="padding:18px;display:flex;flex-direction:column;gap:14px;">
+      <!-- Option 1: Free on Android App -->
+      <div style="background:#fdf8f3;border:1.5px solid #e6d8cc;border-radius:16px;padding:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <span style="font-weight:800;font-size:15px;color:#6a1b2e;">📱 Generate Free Link Using Android App</span>
+          <span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;">FREE</span>
+        </div>
+        <p style="font-size:12.5px;color:#555;line-height:1.45;margin-bottom:12px;">
+          Create and share unlimited custom wedding invitation links &amp; PDFs for free in the VivahCard Android app.
+        </p>
+        <a id="payPlayStoreBtn" href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener" class="btn primary" style="display:block;width:100%;padding:11px 14px;border-radius:12px;">
+          ▶ Download from Google Play Store
+        </a>
+      </div>
+
+      <!-- Option 2: Paid UPI QR -->
+      <div style="background:#fff;border:1.5px solid #d4af37;border-radius:16px;padding:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <span style="font-weight:800;font-size:15px;color:#6a1b2e;">⚡ Instant Website Link via UPI</span>
+          <span id="payPriceBadge" style="background:#6a1b2e;color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;">₹299</span>
+        </div>
+        <div id="payQrWrap" style="text-align:center;background:#faf6f0;border:1px solid #e6d8cc;border-radius:12px;padding:12px;margin-bottom:12px;">
+          <img id="payQrImg" alt="UPI QR Code" style="width:180px;height:180px;border-radius:10px;background:#fff;padding:6px;border:1px solid #e6d8cc;" />
+          <div id="payUpiText" style="font-size:12px;font-weight:700;color:#4a0e19;margin-top:8px;"></div>
+          <div style="font-size:11px;color:#666;margin-top:2px;">Scan with GPay, PhonePe, Paytm or any UPI app to pay ₹<span id="payAmtLabel">299</span></div>
+        </div>
+        <div id="payFormFields" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="field" style="margin:0;">
+            <label>Transaction ID / UTR Number *</label>
+            <input id="payTxId" type="text" placeholder="e.g. 412345678901" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Transferred Account Holder Name *</label>
+            <input id="payHolderName" type="text" placeholder="Name on your bank / UPI account" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>WhatsApp Number (to receive link) *</label>
+            <input id="payWhatsapp" type="tel" placeholder="e.g. 9876543210" />
+          </div>
+          <div id="payErrorMsg" style="display:none;color:#b91c1c;font-size:12px;font-weight:700;"></div>
+          <button class="btn primary" id="btnSubmitPayment" style="width:100%;padding:11px 14px;border-radius:12px;">
+            Submit Payment Details
+          </button>
+        </div>
+        <div id="paySuccessBox" style="display:none;background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:14px;text-align:center;">
+          <div style="font-weight:800;color:#166534;font-size:14px;margin-bottom:4px;">✅ Payment Details Submitted!</div>
+          <div id="paySuccessText" style="font-size:12.5px;color:#14532d;line-height:1.45;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Preview & Customizer Modal -->
 <div class="modal" id="editorModal">
   <div class="modal-box">
@@ -311,6 +371,33 @@ let activeTab = 'link';
 let activeCategory = 'All';
 let searchQuery = '';
 let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
+
+let siteUpiId = '';
+let siteUpiPayee = 'VivahCard';
+let sitePriceInr = 299;
+let sitePlayUrl = 'https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite';
+let pendingCustomUrl = '';
+
+async function loadSitePaymentConfig() {
+  const urls = [
+    `${BASE}/app_config.json?t=${Date.now()}`,
+    `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/app_config.json?t=${Date.now()}`
+  ];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u);
+      if (r.ok) {
+        const d = await r.json();
+        if (typeof d.upiId === 'string') siteUpiId = d.upiId.trim();
+        if (d.upiPayeeName) siteUpiPayee = d.upiPayeeName.trim();
+        if (typeof d.upiPriceInr === 'number' && d.upiPriceInr > 0) sitePriceInr = d.upiPriceInr;
+        if (d.playStoreUrl) sitePlayUrl = d.playStoreUrl.trim();
+        break;
+      }
+    } catch {}
+  }
+}
+loadSitePaymentConfig();
 
 let currentRawHtml = '';
 let currentCard = null;
@@ -596,11 +683,8 @@ function buildEditorFields() {
       if (currentMuteMusic) p.set('m', '1');
       if (currentIncludeRsvp) p.set('r', '1');
       if (currentRemoveWatermark) p.set('w', '1');
-      const finalUrl = `${BASE}/view.html?${p.toString()}`;
-      $('customUrlOutput').value = finalUrl;
-      $('btnOpenCustomUrl').href = finalUrl;
-      $('customUrlBox').style.display = 'block';
-      $('btnGenCustomUrl').textContent = 'Update Custom URL';
+      pendingCustomUrl = `${BASE}/view.html?${p.toString()}`;
+      openPayGateModal();
     });
     $('btnCopyCustomUrl').addEventListener('click', () => {
       const val = $('customUrlOutput').value;
@@ -707,6 +791,98 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     activeTab = btn.dataset.tab;
     renderGrid();
   });
+});
+
+const PAY_TOPIC = 'vivahcard_pay_8633936066750748';
+
+async function openPayGateModal() {
+  await loadSitePaymentConfig();
+  $('payPlayStoreBtn').href = sitePlayUrl;
+  $('payPriceBadge').textContent = `₹${sitePriceInr}`;
+  $('payAmtLabel').textContent = sitePriceInr;
+  $('payErrorMsg').style.display = 'none';
+  $('paySuccessBox').style.display = 'none';
+  $('payFormFields').style.display = 'flex';
+  $('btnSubmitPayment').disabled = false;
+  $('btnSubmitPayment').textContent = 'Submit Payment Details';
+
+  if (siteUpiId) {
+    const note = `VivahCard ${currentCard ? currentCard.slug : 'Invite'}`;
+    const upiUri = `upi://pay?pa=${encodeURIComponent(siteUpiId)}&pn=${encodeURIComponent(siteUpiPayee)}&am=${encodeURIComponent(sitePriceInr)}&cu=INR&tn=${encodeURIComponent(note)}`;
+    $('payQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
+    $('payQrImg').style.display = 'inline-block';
+    $('payUpiText').textContent = `UPI ID: ${siteUpiId}`;
+  } else {
+    $('payQrImg').style.display = 'none';
+    $('payUpiText').textContent = 'UPI ID not configured yet in Admin Panel.';
+  }
+  $('payGateModal').classList.add('open');
+}
+
+$('closePayGateBtn').addEventListener('click', () => {
+  $('payGateModal').classList.remove('open');
+});
+$('payGateModal').addEventListener('click', (e) => {
+  if (e.target === $('payGateModal')) $('payGateModal').classList.remove('open');
+});
+
+$('btnSubmitPayment').addEventListener('click', async () => {
+  const txId = $('payTxId').value.trim();
+  const holderName = $('payHolderName').value.trim();
+  const whatsapp = $('payWhatsapp').value.trim();
+  const errEl = $('payErrorMsg');
+  errEl.style.display = 'none';
+
+  if (!txId || txId.length < 6) {
+    errEl.textContent = 'Please enter a valid Transaction ID / UTR number.';
+    errEl.style.display = 'block';
+    return;
+  }
+  if (!holderName || holderName.length < 2) {
+    errEl.textContent = 'Please enter the transferred account holder name.';
+    errEl.style.display = 'block';
+    return;
+  }
+  const waDigits = whatsapp.replace(/\D/g, '');
+  if (waDigits.length < 10) {
+    errEl.textContent = 'Please enter a valid 10-digit WhatsApp number.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  $('btnSubmitPayment').disabled = true;
+  $('btnSubmitPayment').textContent = 'Submitting...';
+
+  const record = {
+    id: 'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+    slug: currentCard ? currentCard.slug : '',
+    customUrl: pendingCustomUrl,
+    txId,
+    holderName,
+    whatsapp,
+    amount: sitePriceInr,
+    createdAt: Date.now(),
+    status: 'pending'
+  };
+
+  try {
+    const res = await fetch(`https://ntfy.sh/${PAY_TOPIC}`, {
+      method: 'POST',
+      body: JSON.stringify(record)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    $('payFormFields').style.display = 'none';
+    $('paySuccessText').innerHTML = `Your Transaction ID (<strong>${escapeHtml(txId)}</strong>) has been recorded.<br/>Once verified, your custom invitation link will be sent to WhatsApp <strong>${escapeHtml(whatsapp)}</strong>.`;
+    $('paySuccessBox').style.display = 'block';
+    $('payTxId').value = '';
+    $('payHolderName').value = '';
+    $('payWhatsapp').value = '';
+  } catch (e) {
+    errEl.textContent = 'Could not submit payment details. Please check your internet connection and try again.';
+    errEl.style.display = 'block';
+    $('btnSubmitPayment').disabled = false;
+    $('btnSubmitPayment').textContent = 'Submit Payment Details';
+  }
 });
 
 renderCategories();

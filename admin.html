@@ -229,13 +229,40 @@
         <input type="number" id="adCooldownInput" min="0" max="60" value="10" />
         <button class="btn btn-primary" id="saveAdControllerBtn" style="margin-top:10px;">Save Ad Controller</button>
       </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>Website UPI Payment Settings (₹299)</h2>
+        <p class="desc">Configure your UPI ID and payee name for website custom link payments (₹299).</p>
+        <label for="upiIdInput">Your UPI ID (VPA)</label>
+        <input type="text" id="upiIdInput" placeholder="e.g. yourname@okicici or 9876543210@ybl" />
+        <label for="upiPayeeInput">Payee / Business Name</label>
+        <input type="text" id="upiPayeeInput" value="VivahCard" placeholder="e.g. VivahCard" />
+        <label for="upiPriceInput">Website Link Price (₹ INR)</label>
+        <input type="number" id="upiPriceInput" min="1" max="9999" value="299" />
+        <button class="btn btn-primary" id="saveUpiSettingsBtn" style="margin-top:10px;">Save UPI Settings</button>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>Published Public Cards (<span id="count">0</span>)</h2>
-      <p class="desc">Add, change, or delete cover photos on existing cards, copy links, or delete cards.</p>
-      <div class="list" id="list">
-        <div class="empty">Connect GitHub Pages on the left to view and publish public wedding cards.</div>
+    <div>
+      <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin-bottom:4px;">Website Payment Requests (<span id="payCount">0</span>)</h2>
+            <p class="desc" style="margin-bottom:0;">Verify ₹299 UPI payments and send the custom invitation link to the customer's WhatsApp.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="refreshPaymentsBtn">Refresh &amp; Sync</button>
+        </div>
+        <div class="list" id="paymentsList" style="margin-top:12px;">
+          <div class="empty">Loading payment requests...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Published Public Cards (<span id="count">0</span>)</h2>
+        <p class="desc">Add, change, or delete cover photos on existing cards, copy links, or delete cards.</p>
+        <div class="list" id="list">
+          <div class="empty">Connect GitHub Pages on the left to view and publish public wedding cards.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -909,6 +936,9 @@ async function loadForceUpdateConfig() {
     if (data.playStoreUrl) $('playStoreUrlInput').value = data.playStoreUrl;
     if (typeof data.requiredVideoAds === 'number') $('requiredVideoAdsInput').value = data.requiredVideoAds;
     if (typeof data.adCooldownSeconds === 'number') $('adCooldownInput').value = data.adCooldownSeconds;
+    if (typeof data.upiId === 'string') $('upiIdInput').value = data.upiId;
+    if (data.upiPayeeName) $('upiPayeeInput').value = data.upiPayeeName;
+    if (typeof data.upiPriceInr === 'number') $('upiPriceInput').value = data.upiPriceInr;
   } catch {}
 }
 
@@ -920,6 +950,7 @@ async function saveAppConfig(statusMsg) {
   }
   const reqAds = Math.max(0, Math.min(10, parseInt($('requiredVideoAdsInput').value || '5', 10) || 0));
   const cooldown = Math.max(0, Math.min(60, parseInt($('adCooldownInput').value || '10', 10) || 0));
+  const upiPrice = Math.max(1, parseInt($('upiPriceInput').value || '299', 10) || 299);
   const payload = {
     forceUpdateEnabled: $('forceUpdateEnabled').checked,
     minVersionCode: parseInt($('minVersionCodeInput').value || '1', 10) || 1,
@@ -928,6 +959,9 @@ async function saveAppConfig(statusMsg) {
     playStoreUrl: $('playStoreUrlInput').value.trim() || 'https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite',
     requiredVideoAds: reqAds,
     adCooldownSeconds: cooldown,
+    upiId: $('upiIdInput').value.trim(),
+    upiPayeeName: $('upiPayeeInput').value.trim() || 'VivahCard',
+    upiPriceInr: upiPrice,
     updatedAt: Date.now()
   };
   let sha = null;
@@ -945,11 +979,202 @@ async function saveAppConfig(statusMsg) {
 
 $('saveForceUpdateBtn').addEventListener('click', () => saveAppConfig('Force Update config saved'));
 $('saveAdControllerBtn').addEventListener('click', () => saveAppConfig('Ad Controller settings saved'));
+$('saveUpiSettingsBtn').addEventListener('click', () => saveAppConfig('UPI Payment settings saved'));
+
+// ── Website Payment Requests (ntfy.sh + GitHub payments.json) ─────────────────
+const PAY_TOPIC = 'vivahcard_pay_8633936066750748';
+let paymentRecords = [];
+let paymentsSha = null;
+
+function normalizeWaNumber(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.length === 10) return '91' + digits;
+  return digits;
+}
+
+async function savePaymentsJson(records, msg) {
+  const cfg = getCfg();
+  if (!cfg.token) return false;
+  let sha = paymentsSha;
+  if (!sha) {
+    const existing = await ghGet('payments.json');
+    if (existing.ok) {
+      try { sha = (await existing.json()).sha; } catch {}
+    }
+  }
+  const res = await ghPut('payments.json', toBase64Utf8(JSON.stringify(records, null, 2)), msg, sha);
+  if (res.ok) {
+    try {
+      const d = await res.json();
+      paymentsSha = d.content && d.content.sha ? d.content.sha : null;
+    } catch { paymentsSha = null; }
+    return true;
+  }
+  return false;
+}
+
+function renderPaymentsList() {
+  const listEl = $('paymentsList');
+  const visible = paymentRecords.filter(r => !r.deleted).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  $('payCount').textContent = visible.length;
+  if (!visible.length) {
+    listEl.innerHTML = '<div class="empty">No website payment requests yet.</div>';
+    return;
+  }
+  listEl.innerHTML = '';
+  visible.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'card-row';
+    row.style.alignItems = 'flex-start';
+    const isVerified = item.status === 'verified';
+    const badgeColor = isVerified ? '#16a34a' : '#d97706';
+    const badgeBg = isVerified ? 'rgba(22,163,74,0.12)' : 'rgba(217,119,6,0.12)';
+    const dt = item.createdAt ? new Date(item.createdAt).toLocaleString() : '—';
+    const info = document.createElement('div');
+    info.style.flex = '1';
+    info.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+        <span style="font-weight:700;color:#4a0e19;font-size:14px;">${escapeHtml(item.holderName || 'Customer')}</span>
+        <span style="background:${badgeBg};color:${badgeColor};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;">${isVerified ? 'Verified' : 'Pending'}</span>
+        <span style="font-size:12px;font-weight:700;color:var(--maroon);">₹${escapeHtml(String(item.amount || 299))}</span>
+      </div>
+      <div style="font-size:12px;color:#555;line-height:1.5;">
+        <div><strong>UTR / Txn ID:</strong> <code>${escapeHtml(item.txId || '')}</code></div>
+        <div><strong>WhatsApp:</strong> ${escapeHtml(item.whatsapp || '')} &nbsp;|&nbsp; <strong>Template:</strong> ${escapeHtml(item.slug || '')}</div>
+        <div style="color:#888;font-size:11px;">${escapeHtml(dt)}</div>
+      </div>
+    `;
+    const actions = document.createElement('div');
+    actions.style.display = 'flex';
+    actions.style.gap = '6px';
+    actions.style.flexWrap = 'wrap';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'btn btn-outline btn-sm';
+    copyBtn.textContent = 'Copy Link';
+    copyBtn.onclick = async () => {
+      try { await navigator.clipboard.writeText(item.customUrl || ''); showToast('Custom invitation link copied!'); } catch {}
+    };
+
+    const openBtn = document.createElement('a');
+    openBtn.className = 'btn btn-outline btn-sm';
+    openBtn.textContent = 'Open';
+    openBtn.href = item.customUrl || '#';
+    openBtn.target = '_blank';
+    openBtn.rel = 'noopener';
+    openBtn.style.textDecoration = 'none';
+
+    const verifyWaBtn = document.createElement('button');
+    verifyWaBtn.className = 'btn btn-primary btn-sm';
+    verifyWaBtn.textContent = isVerified ? 'Resend WhatsApp' : 'Verify & Send WhatsApp';
+    verifyWaBtn.onclick = async () => {
+      const waDigits = normalizeWaNumber(item.whatsapp);
+      if (!waDigits) {
+        showToast('Invalid WhatsApp number.');
+        return;
+      }
+      if (item.status !== 'verified') {
+        item.status = 'verified';
+        item.verifiedAt = Date.now();
+        await savePaymentsJson(paymentRecords, `Verify payment ${item.txId || item.id}`);
+        renderPaymentsList();
+      }
+      const msg = `Namaste ${item.holderName || ''}! Your VivahCard payment (Txn: ${item.txId || ''}) is verified. Here is your custom wedding invitation link:\n\n${item.customUrl || ''}`;
+      window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    };
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'btn btn-danger btn-sm';
+    delBtn.textContent = 'Delete';
+    delBtn.onclick = async () => {
+      if (!confirm('Delete this payment request?')) return;
+      item.deleted = true;
+      await savePaymentsJson(paymentRecords, `Delete payment ${item.txId || item.id}`);
+      renderPaymentsList();
+      showToast('Payment request deleted.');
+    };
+
+    actions.append(copyBtn, openBtn, verifyWaBtn, delBtn);
+    row.append(info, actions);
+    listEl.appendChild(row);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function loadPaymentRequests() {
+  const cfg = getCfg();
+  let ghRecords = [];
+  paymentsSha = null;
+  if (cfg.token) {
+    try {
+      const res = await ghGet('payments.json');
+      if (res.ok) {
+        const d = await res.json();
+        paymentsSha = d.sha;
+        ghRecords = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, '')))));
+        if (!Array.isArray(ghRecords)) ghRecords = [];
+      }
+    } catch {}
+  } else if (cfg.owner && cfg.repo) {
+    try {
+      const res = await fetch(`https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/payments.json?t=${Date.now()}`);
+      if (res.ok) {
+        const parsed = await res.json();
+        if (Array.isArray(parsed)) ghRecords = parsed;
+      }
+    } catch {}
+  }
+
+  let ntfyRecords = [];
+  try {
+    const res = await fetch(`https://ntfy.sh/${PAY_TOPIC}/json?poll=1&since=all`);
+    if (res.ok) {
+      const text = await res.text();
+      text.split('\n').forEach(line => {
+        if (!line.trim()) return;
+        try {
+          const ev = JSON.parse(line);
+          if (ev.event === 'message' && ev.message) {
+            const p = JSON.parse(ev.message);
+            if (p && p.txId && p.whatsapp) ntfyRecords.push(p);
+          }
+        } catch {}
+      });
+    }
+  } catch {}
+
+  const byKey = new Map();
+  ghRecords.forEach(r => { if (r && (r.id || r.txId)) byKey.set(r.id || r.txId, r); });
+  let addedNew = false;
+  ntfyRecords.forEach(r => {
+    const k = r.id || r.txId;
+    if (!byKey.has(k)) {
+      byKey.set(k, { ...r, status: r.status || 'pending' });
+      addedNew = true;
+    }
+  });
+  paymentRecords = Array.from(byKey.values());
+  renderPaymentsList();
+
+  if (addedNew && cfg.token) {
+    await savePaymentsJson(paymentRecords, 'Sync new website payment requests');
+  }
+}
+
+$('refreshPaymentsBtn').addEventListener('click', () => {
+  loadPaymentRequests();
+  showToast('Refreshing payment requests...');
+});
 
 loadCfgInputs();
 loadPublishedCards();
 loadAdBanners();
 loadForceUpdateConfig();
+loadPaymentRequests();
 </script>
 </body>
 </html>
