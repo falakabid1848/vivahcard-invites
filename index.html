@@ -585,10 +585,7 @@ function buildEditorFields() {
     $('chkRsvp').addEventListener('change', (e) => { currentIncludeRsvp = e.target.checked; updatePreviewFrame(); });
     $('chkWatermark').addEventListener('change', (e) => { currentRemoveWatermark = e.target.checked; updatePreviewFrame(); });
 
-    $('btnGenCustomUrl').addEventListener('click', async () => {
-      const btn = $('btnGenCustomUrl');
-      btn.disabled = true;
-      btn.textContent = 'Generating Short URL...';
+    $('btnGenCustomUrl').addEventListener('click', () => {
       const p = new URLSearchParams({ tpl: currentCard.slug });
       if ($('edGroom') && $('edGroom').value.trim()) p.set('g', $('edGroom').value.trim());
       if ($('edBride') && $('edBride').value.trim()) p.set('b', $('edBride').value.trim());
@@ -599,20 +596,11 @@ function buildEditorFields() {
       if (currentMuteMusic) p.set('m', '1');
       if (currentIncludeRsvp) p.set('r', '1');
       if (currentRemoveWatermark) p.set('w', '1');
-      const longUrl = `${BASE}/view.html?${p.toString()}`;
-      let finalUrl = longUrl;
-      try {
-        const sr = await fetch(`https://da.gd/s?url=${encodeURIComponent(longUrl)}`);
-        if (sr.ok) {
-          const shortTxt = (await sr.text()).trim();
-          if (shortTxt.startsWith('https://da.gd/')) finalUrl = shortTxt;
-        }
-      } catch {}
+      const finalUrl = `${BASE}/view.html?${p.toString()}`;
       $('customUrlOutput').value = finalUrl;
       $('btnOpenCustomUrl').href = finalUrl;
       $('customUrlBox').style.display = 'block';
-      btn.disabled = false;
-      btn.textContent = 'Regenerate Custom URL';
+      $('btnGenCustomUrl').textContent = 'Update Custom URL';
     });
     $('btnCopyCustomUrl').addEventListener('click', () => {
       const val = $('customUrlOutput').value;
