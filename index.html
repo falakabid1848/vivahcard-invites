@@ -234,9 +234,41 @@
   }
   .modal-head h2 { font-size: 16px; font-weight: 700; }
   .modal-body {
-    flex: 1; display: grid; grid-template-columns: 1fr; overflow: hidden;
+    flex: 1; display: grid; grid-template-columns: 1fr; overflow: hidden; min-height: 0;
+  }
+  .mobile-mode-bar {
+    display: flex; gap: 6px; padding: 8px 12px; background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-mode-btn {
+    flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--muted); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .mobile-mode-btn.active {
+    background: var(--wine); color: #fff; border-color: var(--wine);
+    box-shadow: 0 3px 10px rgba(106,27,46,0.22);
+  }
+  @media (max-width: 819px) {
+    #editorModal { padding: 0; }
+    #editorModal .modal-box {
+      width: 100%; height: 100vh; height: 100dvh; max-height: 100dvh;
+      border-radius: 0; border: none;
+    }
+    #editorModal .modal-body { display: flex; flex-direction: column; height: 100%; }
+    #editorModal .preview-pane {
+      flex: 1; height: 100%; min-height: 0; padding: 0;
+    }
+    #editorModal .preview-pane iframe {
+      width: 100%; max-width: none; height: 100%; max-height: none;
+      border-radius: 0; box-shadow: none;
+    }
+    #editorModal .editor-pane { display: none; flex: 1; border-left: none; }
+    #editorModal .modal-body.edit-mode .preview-pane { display: none; }
+    #editorModal .modal-body.edit-mode .editor-pane { display: flex; }
   }
   @media (min-width: 820px) {
+    .mobile-mode-bar { display: none; }
     .modal-body { grid-template-columns: 1.1fr 0.9fr; }
   }
   .preview-pane {
@@ -484,7 +516,11 @@
       <h2 id="modalTitle">Customize Invitation</h2>
       <button class="pill-btn" id="closeModalBtn">✕ Close</button>
     </div>
-    <div class="modal-body">
+    <div class="mobile-mode-bar" id="mobileModeBar">
+      <button type="button" class="mobile-mode-btn active" id="btnMobPreview">👁️ Full Preview</button>
+      <button type="button" class="mobile-mode-btn" id="btnMobEdit">✏️ Customize &amp; Link</button>
+    </div>
+    <div class="modal-body" id="editorModalBody">
       <div class="preview-pane">
         <iframe id="previewFrame" title="Invitation Preview"></iframe>
       </div>
@@ -912,6 +948,20 @@ function updatePreviewFrame() {
 $('closeModalBtn').addEventListener('click', () => {
   $('editorModal').classList.remove('open');
   $('previewFrame').srcdoc = '';
+  $('editorModalBody').classList.remove('edit-mode');
+  $('btnMobPreview').classList.add('active');
+  $('btnMobEdit').classList.remove('active');
+});
+
+$('btnMobPreview').addEventListener('click', () => {
+  $('editorModalBody').classList.remove('edit-mode');
+  $('btnMobPreview').classList.add('active');
+  $('btnMobEdit').classList.remove('active');
+});
+$('btnMobEdit').addEventListener('click', () => {
+  $('editorModalBody').classList.add('edit-mode');
+  $('btnMobEdit').classList.add('active');
+  $('btnMobPreview').classList.remove('active');
 });
 
 $('searchInput').addEventListener('input', (e) => {
