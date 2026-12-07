@@ -1,0 +1,10 @@
+{
+  "forceUpdateEnabled": false,
+  "minVersionCode": 1,
+  "title": "Update Required",
+  "message": "A new version of VivahCard is available with new templates and improvements. Please update to continue.",
+  "playStoreUrl": "https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite",
+  "requiredVideoAds": 1,
+  "adCooldownSeconds": 10,
+  "updatedAt": 1796613847860
+}
