@@ -210,10 +210,13 @@
     .modal-body { grid-template-columns: 1.1fr 0.9fr; }
   }
   .preview-pane {
-    background: #1a0f12; position: relative; min-height: 300px;
+    background: #1a0f12; position: relative; min-height: 320px;
+    display: flex; align-items: center; justify-content: center; padding: 12px; overflow: hidden;
   }
   .preview-pane iframe {
-    width: 100%; height: 100%; border: 0; display: block;
+    width: 100%; max-width: 390px; height: 100%; max-height: 760px;
+    border: 0; display: block; border-radius: 16px; background: #fff;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.45);
   }
   .editor-pane {
     padding: 16px; overflow-y: auto; background: var(--surface);
@@ -545,8 +548,8 @@ function buildEditorFields() {
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkRsvp" /> Include Guest RSVP Form</label>
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkWatermark" /> Remove VivahCard Watermark</label>
       <div class="actions-bar">
-        <button class="btn primary" id="btnDownloadHtml">Download Web Card (.html)</button>
-        <button class="btn" id="btnShareWa">Share on WhatsApp</button>
+        <button class="btn primary" id="btnShareWa">Share on WhatsApp</button>
+        <a class="btn" href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener">Publish Custom Link in App</a>
       </div>
     `;
     ['edTitle','edGroom','edBride','edDate','edVenue'].forEach(id => $(id).addEventListener('input', updatePreviewFrame));
@@ -566,14 +569,7 @@ function buildEditorFields() {
     $('chkMute').addEventListener('change', (e) => { currentMuteMusic = e.target.checked; updatePreviewFrame(); });
     $('chkRsvp').addEventListener('change', (e) => { currentIncludeRsvp = e.target.checked; updatePreviewFrame(); });
     $('chkWatermark').addEventListener('change', (e) => { currentRemoveWatermark = e.target.checked; updatePreviewFrame(); });
-    $('btnDownloadHtml').addEventListener('click', () => {
-      const html = generateEditedHtml();
-      const blob = new Blob([html], { type: 'text/html' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${currentCard.slug}-custom.html`;
-      a.click();
-    });
+
     $('btnShareWa').addEventListener('click', () => {
       const msg = `You are cordially invited! View our invitation: ${currentCard.publicUrl}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
@@ -582,67 +578,76 @@ function buildEditorFields() {
 }
 
 function generateEditedHtml() {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(currentRawHtml, 'text/html');
-
+  let out = currentRawHtml;
   if (currentCard.isSvg) {
-    const texts = [...doc.querySelectorAll('svg text')];
+    const edits = [];
     $('editorPane').querySelectorAll('textarea[data-svg-idx]').forEach(ta => {
-      const el = texts[parseInt(ta.dataset.svgIdx, 10)];
-      if (!el) return;
-      const lines = ta.value.split('\n');
-      const tspans = [...el.querySelectorAll('tspan')];
-      if (tspans.length) {
-        tspans.forEach((sp, i) => { sp.textContent = lines[i] || ''; });
-      } else {
-        el.textContent = ta.value;
-      }
+      edits[parseInt(ta.dataset.svgIdx, 10)] = ta.value;
     });
-  } else {
-    const names = [...doc.querySelectorAll('h1.name, .name')];
-    if (names[0] && $('edGroom')) names[0].textContent = $('edGroom').value;
-    if (names[1] && $('edBride')) names[1].textContent = $('edBride').value;
-    const titleEl = doc.querySelector('.label, .kick');
-    if (titleEl && $('edTitle')) titleEl.textContent = $('edTitle').value;
-    const dateEl = doc.querySelector('.date-num, .date');
-    if (dateEl && $('edDate')) dateEl.textContent = $('edDate').value;
-    const venueEl = doc.querySelector('.venue, .place');
-    if (venueEl && $('edVenue')) venueEl.textContent = $('edVenue').value;
-
-    if (currentCustomPhoto) {
-      const img = doc.querySelector('img[id*="couple" i], img[class*="couple" i]') || doc.querySelector('img');
-      if (img) img.src = currentCustomPhoto;
-    }
-    if (currentMuteMusic) {
-      doc.querySelectorAll('audio').forEach(a => a.remove());
-    }
-    if (currentColorTheme) {
-      const palettes = {
-        maroon: ':root{--accent:#6a1b2e;--gold:#d4af37;}',
-        emerald: ':root{--accent:#0f5132;--gold:#d4af37;}',
-        navy: ':root{--accent:#1a2744;--gold:#cbd5e1;}'
-      };
-      if (palettes[currentColorTheme]) {
-        const st = doc.createElement('style');
-        st.textContent = palettes[currentColorTheme];
-        doc.head.appendChild(st);
+    let idx = 0;
+    out = out.replace(/(<text\b[^>]*>)([\s\S]*?)(<\/text>)/gi, (full, open, inner, close) => {
+      const val = edits[idx++];
+      if (val === undefined) return full;
+      const lines = val.split('\n');
+      if (/<tspan\b/i.test(inner)) {
+        let tIdx = 0;
+        const newInner = inner.replace(/(<tspan\b[^>]*>)([\s\S]*?)(<\/tspan>)/gi, (tf, to, ti, tc) => {
+          return to + escapeHtml(lines[tIdx++] || '') + tc;
+        });
+        return open + newInner + close;
       }
-    }
-    if (currentIncludeRsvp) {
-      const box = doc.createElement('div');
-      box.innerHTML = `<div style="max-width:480px;margin:18px auto;padding:16px;border-radius:14px;background:#fffaf5;border:1px solid #d4af37;text-align:center;font-family:sans-serif;"><h3 style="color:#6a1b2e;margin-bottom:8px;">RSVP &amp; Wishes</h3><input placeholder="Your Name" style="width:100%;padding:8px;margin-bottom:6px;border-radius:8px;border:1px solid #d4af37;" /><button onclick="this.nextElementSibling.style.display='block'" style="width:100%;padding:10px;border:none;border-radius:8px;background:#6a1b2e;color:#fff;font-weight:bold;">Send RSVP</button><div style="display:none;margin-top:6px;color:#2e7d32;font-size:12px;">Thank you! RSVP recorded.</div></div>`;
-      doc.body.appendChild(box);
-    }
-    if (!currentRemoveWatermark) {
-      const wm = doc.createElement('a');
-      wm.href = 'https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite';
-      wm.target = '_blank';
-      wm.textContent = '✦ Made with VivahCard • Get App';
-      wm.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(106,27,46,0.92);color:#fff;padding:6px 14px;border-radius:999px;font-family:sans-serif;font-size:11px;font-weight:600;text-decoration:none;border:1px solid rgba(212,175,55,0.75);';
-      doc.body.appendChild(wm);
+      return open + escapeHtml(val) + close;
+    });
+    return out;
+  }
+
+  const g = $('edGroom') ? escapeHtml($('edGroom').value) : '';
+  const b = $('edBride') ? escapeHtml($('edBride').value) : '';
+  const t = $('edTitle') ? escapeHtml($('edTitle').value) : '';
+  const d = $('edDate') ? escapeHtml($('edDate').value) : '';
+  const v = $('edVenue') ? escapeHtml($('edVenue').value) : '';
+
+  if (t) {
+    out = out.replace(/(<(?:div|p|span)[^>]*class="[^"]*(?:label|kick)[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/i, `$1${t}$3`);
+  }
+  let nameIdx = 0;
+  out = out.replace(/(<h1[^>]*class="[^"]*\bname\b[^"]*"[^>]*>)([\s\S]*?)(<\/h1>)/gi, (full, o, inner, c) => {
+    nameIdx++;
+    if (nameIdx === 1 && g) return o + g + c;
+    if (nameIdx === 2 && b) return o + b + c;
+    return full;
+  });
+  if (d) {
+    out = out.replace(/(<div[^>]*class="[^"]*\b(?:date-num|date)\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/i, `$1${d}$3`);
+  }
+  if (v) {
+    out = out.replace(/(<div[^>]*class="[^"]*\b(?:venue|place)\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/i, `$1${v}$3`);
+  }
+  if (currentCustomPhoto) {
+    out = out.replace(/(<img\b[^>]*\bsrc\s*=\s*["'])([^"']*)(["'])/i, `$1${currentCustomPhoto}$3`);
+  }
+  if (currentMuteMusic) {
+    out = out.replace(/<audio\b[\s\S]*?<\/audio>/gi, '');
+  }
+  if (currentColorTheme) {
+    const palettes = {
+      maroon: ':root{--accent:#6a1b2e;--gold:#d4af37;}',
+      emerald: ':root{--accent:#0f5132;--gold:#d4af37;}',
+      navy: ':root{--accent:#1a2744;--gold:#cbd5e1;}'
+    };
+    if (palettes[currentColorTheme]) {
+      out = out.replace(/<\/head>/i, `<style>${palettes[currentColorTheme]}</style></head>`);
     }
   }
-  return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+  if (currentIncludeRsvp) {
+    const rsvp = `<div style="max-width:480px;margin:18px auto;padding:16px;border-radius:14px;background:#fffaf5;border:1px solid #d4af37;text-align:center;font-family:sans-serif;"><h3 style="color:#6a1b2e;margin-bottom:8px;">RSVP &amp; Wishes</h3><input placeholder="Your Name" style="width:100%;padding:8px;margin-bottom:6px;border-radius:8px;border:1px solid #d4af37;" /><button onclick="this.nextElementSibling.style.display='block'" style="width:100%;padding:10px;border:none;border-radius:8px;background:#6a1b2e;color:#fff;font-weight:bold;">Send RSVP</button><div style="display:none;margin-top:6px;color:#2e7d32;font-size:12px;">Thank you! RSVP recorded.</div></div>`;
+    out = out.replace(/<\/body>/i, `${rsvp}</body>`);
+  }
+  if (!currentRemoveWatermark) {
+    const wm = `<a href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(106,27,46,0.92);color:#fff;padding:6px 14px;border-radius:999px;font-family:sans-serif;font-size:11px;font-weight:600;text-decoration:none;border:1px solid rgba(212,175,55,0.75);white-space:nowrap;">✦ Made with VivahCard • Get App</a>`;
+    out = out.replace(/<\/body>/i, `${wm}</body>`);
+  }
+  return out;
 }
 
 function updatePreviewFrame() {
