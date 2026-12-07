@@ -22,11 +22,22 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background: var(--bg);
+    background:
+      radial-gradient(circle at 12% 0%, rgba(200,155,60,0.12), transparent 36%),
+      radial-gradient(circle at 88% 8%, rgba(106,27,46,0.08), transparent 38%),
+      var(--bg);
     color: var(--text);
     min-height: 100vh;
   }
-  .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 16px; animation: fadeInPage 0.45s ease both; }
+
+  @keyframes fadeInPage { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes cardReveal { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes modalPopUp { from { opacity: 0; transform: translateY(18px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes shineSweep { 0% { left: -75%; } 45%, 100% { left: 130%; } }
+  @keyframes scanLine { 0%, 100% { top: 10px; opacity: 0.75; } 50% { top: calc(100% - 12px); opacity: 0.35; } }
+  @keyframes popBounce { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 
   /* Header */
   header {
@@ -48,14 +59,18 @@
   .brand p { font-size: 12px; color: var(--muted); }
   .header-actions { display: flex; align-items: center; gap: 8px; }
   .pill-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 15px; border-radius: 999px; font-size: 12px; font-weight: 600;
     text-decoration: none; cursor: pointer; border: 1px solid var(--border);
     background: var(--surface); color: var(--text);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
   }
+  .pill-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(43,29,32,0.08); }
   .pill-btn.primary {
-    background: var(--wine); color: #fff; border-color: var(--wine);
+    background: #111318; color: #fff; border-color: #111318;
+    box-shadow: 0 4px 14px rgba(17,19,24,0.18);
   }
+  .pill-btn.primary:hover { box-shadow: 0 6px 18px rgba(17,19,24,0.28); }
 
   /* Ad Carousel */
   .ad-carousel {
@@ -127,9 +142,12 @@
     flex: 0 0 auto; padding: 7px 14px; border-radius: 999px;
     font-size: 12px; font-weight: 600; cursor: pointer;
     background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    transition: all 0.2s ease;
   }
+  .chip:hover { border-color: var(--gold); color: var(--text); transform: translateY(-1px); }
   .chip.active {
-    background: var(--gold); color: #fff; border-color: var(--gold);
+    background: linear-gradient(135deg, #d4a644, #b78524); color: #fff; border-color: var(--gold);
+    box-shadow: 0 4px 12px rgba(200,155,60,0.3);
   }
 
   /* Grid */
@@ -144,12 +162,18 @@
     position: relative; aspect-ratio: 9 / 16; border-radius: 18px;
     overflow: hidden; background: var(--surface-soft);
     border: 1px solid var(--border); cursor: pointer;
-    box-shadow: 0 4px 14px rgba(43,29,32,0.06);
-    transition: transform 0.18s ease;
+    box-shadow: 0 6px 18px rgba(43,29,32,0.07);
+    transition: transform 0.28s cubic-bezier(0.22,1,0.36,1), box-shadow 0.28s ease, border-color 0.25s ease;
+    animation: cardReveal 0.45s cubic-bezier(0.22,1,0.36,1) both;
   }
-  .tpl-card:hover { transform: translateY(-2px); }
+  .tpl-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 28px rgba(106,27,46,0.16);
+    border-color: rgba(200,155,60,0.7);
+  }
   .tpl-card.featured { border: 2px solid var(--gold); }
-  .tpl-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tpl-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s cubic-bezier(0.22,1,0.36,1); }
+  .tpl-card:hover img { transform: scale(1.045); }
   .tpl-fallback {
     width: 100%; height: 100%; display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 16px; text-align: center;
@@ -192,14 +216,17 @@
 
   /* Modal Workspace */
   .modal {
-    position: fixed; inset: 0; background: rgba(20,10,13,0.72); z-index: 100;
-    display: none; align-items: center; justify-content: center; padding: 12px;
+    position: fixed; inset: 0; background: rgba(20,10,13,0.72);
+    backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+    z-index: 100; display: none; align-items: center; justify-content: center; padding: 12px;
   }
-  .modal.open { display: flex; }
+  .modal.open { display: flex; animation: modalFadeIn 0.22s ease both; }
   .modal-box {
     background: var(--bg); width: 100%; max-width: 1040px; height: 92vh;
-    border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;
-    border: 1px solid var(--border);
+    border-radius: 22px; overflow: hidden; display: flex; flex-direction: column;
+    border: 1px solid rgba(230,216,204,0.9);
+    box-shadow: 0 24px 60px rgba(15,6,9,0.42);
+    animation: modalPopUp 0.3s cubic-bezier(0.22,1,0.36,1) both;
   }
   .modal-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -227,13 +254,19 @@
   }
   .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
   .field input, .field textarea, .field select {
-    width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
-    font-family: inherit; font-size: 13px;
+    width: 100%; padding: 10px 12px; border-radius: 11px; border: 1.5px solid var(--border);
+    font-family: inherit; font-size: 13px; background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--wine); box-shadow: 0 0 0 3px rgba(106,27,46,0.12);
   }
   .theme-row { display: flex; gap: 6px; flex-wrap: wrap; }
   .theme-chip {
     padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
     border: 1px solid var(--border); background: var(--bg); cursor: pointer;
+    transition: all 0.18s ease;
   }
   .theme-chip.active { background: var(--wine); color: #fff; border-color: var(--wine); }
   .actions-bar {
@@ -244,8 +277,79 @@
     flex: 1; min-width: 140px; padding: 11px 14px; border-radius: 12px;
     border: 1px solid var(--border); font-weight: 700; font-size: 13px; cursor: pointer;
     background: var(--surface); color: var(--text); text-align: center; text-decoration: none;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
   }
-  .btn.primary { background: var(--wine); color: #fff; border-color: var(--wine); }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(43,29,32,0.1); }
+  .btn:active { transform: scale(0.98); }
+  .btn.primary {
+    background: linear-gradient(135deg, #7b1e32, #530e1f); color: #fff; border-color: var(--wine);
+    box-shadow: 0 6px 16px rgba(106,27,46,0.25);
+  }
+  .btn.primary:hover { box-shadow: 0 8px 22px rgba(106,27,46,0.34); }
+
+  /* Authentic Google Play Store Badge Button */
+  .playstore-btn {
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+    width: 100%; padding: 11px 20px; border-radius: 14px;
+    background: linear-gradient(180deg, #1b1e24 0%, #0b0d10 100%);
+    color: #fff; text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: 0 8px 22px rgba(11,13,16,0.28), inset 0 1px 0 rgba(255,255,255,0.14);
+    transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s ease;
+  }
+  .playstore-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(11,13,16,0.38), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .playstore-btn:active { transform: scale(0.985); }
+  .playstore-btn::after {
+    content: ""; position: absolute; top: 0; left: -75%; width: 45%; height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.18), transparent);
+    transform: skewX(-22deg);
+    animation: shineSweep 3.8s infinite;
+  }
+  .playstore-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.08; }
+  .playstore-sub { font-size: 9.5px; font-weight: 600; letter-spacing: 0.9px; text-transform: uppercase; color: #d1d5db; }
+  .playstore-main { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; color: #fff; }
+
+  /* Payment Modal Enhancements */
+  .or-divider {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.8px; text-transform: uppercase;
+  }
+  .or-divider::before, .or-divider::after {
+    content: ""; flex: 1; height: 1px; background: var(--border);
+  }
+  .qr-scanner-box {
+    position: relative; display: inline-block; padding: 10px; border-radius: 16px;
+    background: #fff; border: 1px solid var(--border);
+    box-shadow: 0 8px 20px rgba(43,29,32,0.08);
+  }
+  .qr-scanner-line {
+    position: absolute; left: 10px; right: 10px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    box-shadow: 0 0 8px rgba(200,155,60,0.7);
+    animation: scanLine 2.6s ease-in-out infinite; pointer-events: none;
+  }
+  .upi-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 10px; padding: 6px 12px; border-radius: 999px;
+    background: #fff; border: 1px solid var(--border);
+    font-size: 12px; font-weight: 700; color: var(--wine-dark);
+  }
+  .upi-copy-btn {
+    background: var(--surface-soft); border: 1px solid var(--border); border-radius: 999px;
+    padding: 3px 9px; font-size: 11px; font-weight: 700; color: var(--wine); cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .upi-copy-btn:hover { background: var(--wine); color: #fff; }
+  .success-check {
+    width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 8px;
+    background: #16a34a; color: #fff; display: grid; place-items: center;
+    font-size: 22px; font-weight: 800;
+    animation: popBounce 0.45s cubic-bezier(0.22,1,0.36,1) both;
+  }
 </style>
 </head>
 <body>
@@ -260,7 +364,15 @@
     </div>
     <div class="header-actions">
       <a class="pill-btn" href="privacy.html" target="_blank" rel="noopener">Privacy</a>
-      <a class="pill-btn primary" href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener">Get Android App</a>
+      <a class="pill-btn primary" href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M3.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l.1.1 9.3-9.3v-.2L3.7 2.2l-.1.1z"/>
+          <path fill="#34A853" d="M16.1 15.6l-3.1-3.1v-.2l3.1-3.1.1.1 3.7 2.1c1.1.6 1.1 1.6 0 2.2l-3.7 2.1-.1-.1z"/>
+          <path fill="#FBBC05" d="M16.2 15.5L13 12.3 3.6 21.7c.4.4 1 .4 1.7 0l10.9-6.2z"/>
+          <path fill="#EA4335" d="M16.2 8.5L5.3 2.3c-.7-.4-1.3-.4-1.7 0L13 11.7l3.2-3.2z"/>
+        </svg>
+        <span>Google Play</span>
+      </a>
     </div>
   </header>
 
@@ -285,36 +397,57 @@
 
 <!-- Generate Link / Payment Gate Modal -->
 <div class="modal" id="payGateModal" style="z-index:200;">
-  <div class="modal-box" style="max-width:540px;max-height:92vh;overflow-y:auto;">
+  <div class="modal-box" style="max-width:520px;height:auto;max-height:92vh;overflow-y:auto;">
     <div class="modal-head">
-      <h2>Get Your Custom Invitation Link</h2>
+      <div>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--wine-dark);">Get Your Custom Invitation Link</h2>
+      </div>
       <button class="pill-btn" id="closePayGateBtn">✕ Close</button>
     </div>
     <div style="padding:18px;display:flex;flex-direction:column;gap:14px;">
       <!-- Option 1: Free on Android App -->
-      <div style="background:#fdf8f3;border:1.5px solid #e6d8cc;border-radius:16px;padding:16px;">
+      <div style="background:linear-gradient(135deg,#fffaf3,#fdf2e4);border:1.5px solid #e6d8cc;border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(43,29,32,0.05);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-          <span style="font-weight:800;font-size:15px;color:#6a1b2e;">📱 Generate Free Link Using Android App</span>
-          <span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;">FREE</span>
+          <span style="font-weight:800;font-size:15px;color:#4d091d;">Generate Free Link Using Android App</span>
+          <span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:0.4px;">FREE</span>
         </div>
-        <p style="font-size:12.5px;color:#555;line-height:1.45;margin-bottom:12px;">
+        <p style="font-size:12.5px;color:#5c4b4e;line-height:1.45;margin-bottom:13px;">
           Create and share unlimited custom wedding invitation links &amp; PDFs for free in the VivahCard Android app.
         </p>
-        <a id="payPlayStoreBtn" href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener" class="btn primary" style="display:block;width:100%;padding:11px 14px;border-radius:12px;">
-          ▶ Download from Google Play Store
+        <a id="payPlayStoreBtn" href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener" class="playstore-btn">
+          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M3.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l.1.1 9.3-9.3v-.2L3.7 2.2l-.1.1z"/>
+            <path fill="#34A853" d="M16.1 15.6l-3.1-3.1v-.2l3.1-3.1.1.1 3.7 2.1c1.1.6 1.1 1.6 0 2.2l-3.7 2.1-.1-.1z"/>
+            <path fill="#FBBC05" d="M16.2 15.5L13 12.3 3.6 21.7c.4.4 1 .4 1.7 0l10.9-6.2z"/>
+            <path fill="#EA4335" d="M16.2 8.5L5.3 2.3c-.7-.4-1.3-.4-1.7 0L13 11.7l3.2-3.2z"/>
+          </svg>
+          <span class="playstore-text">
+            <span class="playstore-sub">GET IT ON</span>
+            <span class="playstore-main">Google Play</span>
+          </span>
         </a>
       </div>
 
+      <div class="or-divider">OR PAY INSTANTLY ON WEBSITE</div>
+
       <!-- Option 2: Paid UPI QR -->
-      <div style="background:#fff;border:1.5px solid #d4af37;border-radius:16px;padding:16px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-          <span style="font-weight:800;font-size:15px;color:#6a1b2e;">⚡ Instant Website Link via UPI</span>
-          <span id="payPriceBadge" style="background:#6a1b2e;color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;">₹299</span>
+      <div style="background:#fff;border:1.5px solid #d4af37;border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(200,155,60,0.12);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <span style="font-weight:800;font-size:15px;color:#4d091d;">Instant Website Link via UPI</span>
+          <span id="payPriceBadge" style="background:linear-gradient(135deg,#7b1e32,#4d091d);color:#fff;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;">₹299</span>
         </div>
-        <div id="payQrWrap" style="text-align:center;background:#faf6f0;border:1px solid #e6d8cc;border-radius:12px;padding:12px;margin-bottom:12px;">
-          <img id="payQrImg" alt="UPI QR Code" style="width:180px;height:180px;border-radius:10px;background:#fff;padding:6px;border:1px solid #e6d8cc;" />
-          <div id="payUpiText" style="font-size:12px;font-weight:700;color:#4a0e19;margin-top:8px;"></div>
-          <div style="font-size:11px;color:#666;margin-top:2px;">Scan with GPay, PhonePe, Paytm or any UPI app to pay ₹<span id="payAmtLabel">299</span></div>
+        <div id="payQrWrap" style="text-align:center;background:linear-gradient(180deg,#fcf8f2,#f7efe4);border:1px solid #e6d8cc;border-radius:14px;padding:14px;margin-bottom:13px;">
+          <div class="qr-scanner-box" id="payQrBox">
+            <div class="qr-scanner-line"></div>
+            <img id="payQrImg" alt="UPI QR Code" style="width:176px;height:176px;border-radius:8px;display:block;" />
+          </div>
+          <div style="display:flex;justify-content:center;">
+            <div class="upi-pill">
+              <span id="payUpiText"></span>
+              <button type="button" class="upi-copy-btn" id="copyUpiIdBtn" style="display:none;">Copy</button>
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:#6f5d60;margin-top:6px;">Scan with GPay, PhonePe, Paytm or any UPI app to pay <strong>₹<span id="payAmtLabel">299</span></strong></div>
         </div>
         <div id="payFormFields" style="display:flex;flex-direction:column;gap:10px;">
           <div class="field" style="margin:0;">
@@ -330,13 +463,14 @@
             <input id="payWhatsapp" type="tel" placeholder="e.g. 9876543210" />
           </div>
           <div id="payErrorMsg" style="display:none;color:#b91c1c;font-size:12px;font-weight:700;"></div>
-          <button class="btn primary" id="btnSubmitPayment" style="width:100%;padding:11px 14px;border-radius:12px;">
+          <button class="btn primary" id="btnSubmitPayment" style="width:100%;padding:12px 14px;border-radius:12px;">
             Submit Payment Details
           </button>
         </div>
-        <div id="paySuccessBox" style="display:none;background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:14px;text-align:center;">
-          <div style="font-weight:800;color:#166534;font-size:14px;margin-bottom:4px;">✅ Payment Details Submitted!</div>
-          <div id="paySuccessText" style="font-size:12.5px;color:#14532d;line-height:1.45;"></div>
+        <div id="paySuccessBox" style="display:none;background:#f0fdf4;border:1px solid #86efac;border-radius:14px;padding:16px;text-align:center;">
+          <div class="success-check">✓</div>
+          <div style="font-weight:800;color:#166534;font-size:15px;margin-bottom:4px;">Payment Details Submitted!</div>
+          <div id="paySuccessText" style="font-size:12.5px;color:#14532d;line-height:1.5;"></div>
         </div>
       </div>
     </div>
@@ -542,12 +676,13 @@ function renderGrid() {
     return;
   }
 
-  $('cardGrid').innerHTML = list.map(c => {
+  $('cardGrid').innerHTML = list.map((c, idx) => {
     const badgeClass = activeTab === 'video' ? 'badge-video' : c.isSvg ? 'badge-pdf' : 'badge-link';
     const badgeText = activeTab === 'video' ? 'VIDEO' : c.isSvg ? 'PDF' : 'LINK';
     const isFav = favorites.has(c.slug);
+    const delayMs = Math.min(idx * 40, 400);
     return `
-      <div class="tpl-card ${c.isFeatured ? 'featured' : ''}" data-slug="${escapeHtml(c.slug)}">
+      <div class="tpl-card ${c.isFeatured ? 'featured' : ''}" data-slug="${escapeHtml(c.slug)}" style="animation-delay:${delayMs}ms;">
         ${c.coverUrl ? `<img src="${escapeHtml(c.coverUrl)}" alt="${escapeHtml(c.title)}" loading="lazy" />` : `<div class="tpl-fallback">${escapeHtml(c.title)}</div>`}
         <span class="badge-type ${badgeClass}">${badgeText}</span>
         ${c.isFeatured ? `<span class="badge-star">★</span>` : ''}
@@ -810,14 +945,25 @@ async function openPayGateModal() {
     const note = `VivahCard ${currentCard ? currentCard.slug : 'Invite'}`;
     const upiUri = `upi://pay?pa=${encodeURIComponent(siteUpiId)}&pn=${encodeURIComponent(siteUpiPayee)}&am=${encodeURIComponent(sitePriceInr)}&cu=INR&tn=${encodeURIComponent(note)}`;
     $('payQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
-    $('payQrImg').style.display = 'inline-block';
+    $('payQrBox').style.display = 'inline-block';
     $('payUpiText').textContent = `UPI ID: ${siteUpiId}`;
+    $('copyUpiIdBtn').style.display = 'inline-block';
   } else {
-    $('payQrImg').style.display = 'none';
+    $('payQrBox').style.display = 'none';
     $('payUpiText').textContent = 'UPI ID not configured yet in Admin Panel.';
+    $('copyUpiIdBtn').style.display = 'none';
   }
   $('payGateModal').classList.add('open');
 }
+
+$('copyUpiIdBtn').addEventListener('click', async () => {
+  if (!siteUpiId) return;
+  try {
+    await navigator.clipboard.writeText(siteUpiId);
+    $('copyUpiIdBtn').textContent = 'Copied!';
+    setTimeout(() => { $('copyUpiIdBtn').textContent = 'Copy'; }, 1800);
+  } catch {}
+});
 
 $('closePayGateBtn').addEventListener('click', () => {
   $('payGateModal').classList.remove('open');
