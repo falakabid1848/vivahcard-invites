@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VivahCard Invitation</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #1a0f12; color: #f6e0a3; display: grid; place-items: center; min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="loading">Loading invitation...</div>
+<script>
+(async function() {
+  const params = new URLSearchParams(window.location.search);
+  const tpl = (params.get('tpl') || '').replace(/[^a-z0-9-]/gi, '');
+  if (!tpl) {
+    document.getElementById('loading').textContent = 'Invitation not found.';
+    return;
+  }
+  const base = 'https://falakabid1848.github.io/vivahcard-invites';
+  const rawBase = 'https://raw.githubusercontent.com/falakabid1848/vivahcard-invites/main';
+  let html = '';
+  try {
+    const r = await fetch(`${base}/cards/${encodeURIComponent(tpl)}.html?t=${Date.now()}`);
+    if (r.ok) html = await r.text();
+  } catch {}
+  if (!html) {
+    try {
+      const r2 = await fetch(`${rawBase}/cards/${encodeURIComponent(tpl)}.html`);
+      if (r2.ok) html = await r2.text();
+    } catch {}
+  }
+  if (!html) {
+    document.getElementById('loading').textContent = 'Could not load invitation.';
+    return;
+  }
+
+  const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const g = esc(params.get('g') || '');
+  const b = esc(params.get('b') || '');
+  const t = esc(params.get('t') || '');
+  const d = esc(params.get('d') || '');
+  const v = esc(params.get('v') || '');
+  const th = params.get('th') || '';
+  const mute = params.get('m') === '1';
+  const rsvp = params.get('r') === '1';
+  const noWm = params.get('w') === '1';
+
+  if (t) {
+    html = html.replace(/(<(?:div|p|span)[^>]*class="[^"]*(?:label|kick)[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/i, `$1${t}$3`);
+  }
+  let nameIdx = 0;
+  html = html.replace(/(<h1[^>]*class="[^"]*\bname\b[^"]*"[^>]*>)([\s\S]*?)(<\/h1>)/gi, (full, o, inner, c) => {
+    nameIdx++;
+    if (nameIdx === 1 && g) return o + g + c;
+    if (nameIdx === 2 && b) return o + b + c;
+    return full;
+  });
+  if (d) {
+    html = html.replace(/(<div[^>]*class="[^"]*\b(?:date-num|date)\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/i, `$1${d}$3`);
+  }
+  if (v) {
+    html = html.replace(/(<div[^>]*class="[^"]*\b(?:venue|place)\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/i, `$1${v}$3`);
+  }
+  if (mute) {
+    html = html.replace(/<audio\b[\s\S]*?<\/audio>/gi, '');
+  }
+  if (th) {
+    const palettes = {
+      maroon: ':root{--accent:#6a1b2e;--gold:#d4af37;}',
+      emerald: ':root{--accent:#0f5132;--gold:#d4af37;}',
+      navy: ':root{--accent:#1a2744;--gold:#cbd5e1;}'
+    };
+    if (palettes[th]) {
+      html = html.replace(/<\/head>/i, `<style>${palettes[th]}</style></head>`);
+    }
+  }
+  if (rsvp) {
+    const rsvpHtml = `<div style="max-width:480px;margin:18px auto;padding:16px;border-radius:14px;background:#fffaf5;border:1px solid #d4af37;text-align:center;font-family:sans-serif;"><h3 style="color:#6a1b2e;margin-bottom:8px;">RSVP &amp; Wishes</h3><input placeholder="Your Name" style="width:100%;padding:8px;margin-bottom:6px;border-radius:8px;border:1px solid #d4af37;box-sizing:border-box;" /><button onclick="this.nextElementSibling.style.display='block'" style="width:100%;padding:10px;border:none;border-radius:8px;background:#6a1b2e;color:#fff;font-weight:bold;cursor:pointer;">Send RSVP</button><div style="display:none;margin-top:6px;color:#2e7d32;font-size:12px;">Thank you! RSVP recorded.</div></div>`;
+    html = html.replace(/<\/body>/i, `${rsvpHtml}</body>`);
+  }
+  if (!noWm) {
+    const wm = `<a href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(106,27,46,0.92);color:#fff;padding:6px 14px;border-radius:999px;font-family:sans-serif;font-size:11px;font-weight:600;text-decoration:none;border:1px solid rgba(212,175,55,0.75);white-space:nowrap;">✦ Made with VivahCard • Get App</a>`;
+    html = html.replace(/<\/body>/i, `${wm}</body>`);
+  }
+
+  document.open();
+  document.write(html);
+  document.close();
+})();
+</script>
+</body>
+</html>
