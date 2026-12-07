@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VivahCard — Wedding &amp; Event Invitation Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf6f1;
+    --surface: #ffffff;
+    --surface-soft: #f5eee6;
+    --wine: #6a1b2e;
+    --wine-dark: #4d091d;
+    --gold: #c89b3c;
+    --text: #2b1d20;
+    --muted: #6f5d60;
+    --border: #e6d8cc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+
+  /* Header */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; padding: 8px 0 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, #7b1e32, #4d091d);
+    color: #f6e0a3; display: grid; place-items: center;
+    font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700;
+    border: 1px solid rgba(227,185,90,0.6);
+  }
+  .brand h1 {
+    font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 700;
+    color: var(--text); line-height: 1.05;
+  }
+  .brand p { font-size: 12px; color: var(--muted); }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .pill-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    text-decoration: none; cursor: pointer; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+  }
+  .pill-btn.primary {
+    background: var(--wine); color: #fff; border-color: var(--wine);
+  }
+
+  /* Ad Carousel */
+  .ad-carousel {
+    position: relative; width: 100%; height: 150px; border-radius: 18px;
+    overflow: hidden; border: 1px solid rgba(200,155,60,0.45);
+    margin-bottom: 14px; background: var(--surface-soft); display: none;
+  }
+  .ad-slide {
+    position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s ease;
+    cursor: pointer;
+  }
+  .ad-slide.active { opacity: 1; z-index: 1; }
+  .ad-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ad-tag {
+    position: absolute; top: 10px; right: 10px; z-index: 3;
+    background: rgba(0,0,0,0.68); color: #fff; font-size: 10px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .ad-dots {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    z-index: 3; display: flex; gap: 6px;
+  }
+  .ad-dot {
+    width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.5);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .ad-dot.active { width: 16px; background: #fff; }
+
+  /* Search */
+  .search-wrap {
+    position: relative; margin-bottom: 12px;
+  }
+  .search-input {
+    width: 100%; padding: 12px 18px 12px 42px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 14px; color: var(--text); outline: none;
+  }
+  .search-input:focus { border-color: var(--wine); }
+  .search-icon {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    color: var(--wine); font-size: 15px; pointer-events: none;
+  }
+
+  /* Minimal Underline Tabs */
+  .tabs {
+    display: flex; border-bottom: 1px solid var(--border); margin-bottom: 12px;
+  }
+  .tab-btn {
+    flex: 1; background: transparent; border: none; padding: 11px 8px;
+    font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer;
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tab-btn.active { color: var(--wine); font-weight: 700; }
+  .tab-btn.active::after {
+    content: ""; position: absolute; bottom: -1px; left: 18%; right: 18%;
+    height: 2.5px; background: var(--wine); border-radius: 999px;
+  }
+
+  /* Category Chips */
+  .chips {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; padding: 7px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+  .chip.active {
+    background: var(--gold); color: #fff; border-color: var(--gold);
+  }
+
+  /* Grid */
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 14px;
+  }
+  @media (min-width: 720px) {
+    .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+  }
+  .tpl-card {
+    position: relative; aspect-ratio: 9 / 16; border-radius: 18px;
+    overflow: hidden; background: var(--surface-soft);
+    border: 1px solid var(--border); cursor: pointer;
+    box-shadow: 0 4px 14px rgba(43,29,32,0.06);
+    transition: transform 0.18s ease;
+  }
+  .tpl-card:hover { transform: translateY(-2px); }
+  .tpl-card.featured { border: 2px solid var(--gold); }
+  .tpl-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tpl-fallback {
+    width: 100%; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 16px; text-align: center;
+    background: linear-gradient(180deg, #f8e8ee, #f2e4d8);
+    font-family: 'Cormorant Garamond', serif; font-size: 19px; font-weight: 700; color: var(--wine);
+  }
+  .badge-type {
+    position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; color: #fff; letter-spacing: 0.5px;
+  }
+  .badge-link { background: rgba(26,39,68,0.88); }
+  .badge-pdf { background: rgba(123,30,50,0.88); }
+  .badge-video { background: rgba(74,20,140,0.88); }
+  .badge-star {
+    position: absolute; top: 10px; right: 10px; background: var(--gold); color: #fff;
+    padding: 3px 7px; border-radius: 999px; font-size: 10px; font-weight: 700;
+  }
+  .tpl-overlay {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(transparent, rgba(26,15,18,0.88));
+    padding: 24px 44px 10px 10px; color: #fff;
+  }
+  .tpl-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tpl-cat { font-size: 10px; color: #f6e0a3; }
+  .fav-btn {
+    position: absolute; bottom: 10px; right: 10px; width: 32px; height: 32px;
+    border-radius: 50%; border: none; background: rgba(0,0,0,0.58); color: #fff;
+    cursor: pointer; display: grid; place-items: center; font-size: 15px;
+  }
+  .fav-btn.active { color: #ff5c7a; }
+
+  .empty {
+    grid-column: 1 / -1; text-align: center; padding: 48px 20px;
+    background: var(--surface); border-radius: 18px; border: 1px dashed var(--border);
+    color: var(--muted); font-size: 14px;
+  }
+
+  /* Modal Workspace */
+  .modal {
+    position: fixed; inset: 0; background: rgba(20,10,13,0.72); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 12px;
+  }
+  .modal.open { display: flex; }
+  .modal-box {
+    background: var(--bg); width: 100%; max-width: 1040px; height: 92vh;
+    border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;
+    border: 1px solid var(--border);
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px; background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .modal-head h2 { font-size: 16px; font-weight: 700; }
+  .modal-body {
+    flex: 1; display: grid; grid-template-columns: 1fr; overflow: hidden;
+  }
+  @media (min-width: 820px) {
+    .modal-body { grid-template-columns: 1.1fr 0.9fr; }
+  }
+  .preview-pane {
+    background: #1a0f12; position: relative; min-height: 300px;
+  }
+  .preview-pane iframe {
+    width: 100%; height: 100%; border: 0; display: block;
+  }
+  .editor-pane {
+    padding: 16px; overflow-y: auto; background: var(--surface);
+    border-left: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;
+  }
+  .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field textarea, .field select {
+    width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+    font-family: inherit; font-size: 13px;
+  }
+  .theme-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .theme-chip {
+    padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--bg); cursor: pointer;
+  }
+  .theme-chip.active { background: var(--wine); color: #fff; border-color: var(--wine); }
+  .actions-bar {
+    display: flex; gap: 8px; flex-wrap: wrap; padding-top: 8px;
+    border-top: 1px solid var(--border); margin-top: auto;
+  }
+  .btn {
+    flex: 1; min-width: 140px; padding: 11px 14px; border-radius: 12px;
+    border: 1px solid var(--border); font-weight: 700; font-size: 13px; cursor: pointer;
+    background: var(--surface); color: var(--text); text-align: center; text-decoration: none;
+  }
+  .btn.primary { background: var(--wine); color: #fff; border-color: var(--wine); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="brand-badge">V</div>
+      <div>
+        <h1>VivahCard</h1>
+        <p>Wedding &amp; Event Invitation Studio</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="pill-btn" href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+      <a class="pill-btn primary" href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener">Get Android App</a>
+    </div>
+  </header>
+
+  <div class="ad-carousel" id="adCarousel"></div>
+
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="searchInput" type="text" placeholder="Search wedding, birthday, house warming..." />
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="link" id="tabLink">🔗 Websites</button>
+    <button class="tab-btn" data-tab="pdf" id="tabPdf">📄 PDF</button>
+    <button class="tab-btn" data-tab="video" id="tabVideo">🎬 Video</button>
+  </div>
+
+  <div class="chips" id="categoryChips"></div>
+  <div class="grid" id="cardGrid">
+    <div class="empty">Loading latest templates...</div>
+  </div>
+</div>
+
+<!-- Preview & Customizer Modal -->
+<div class="modal" id="editorModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="modalTitle">Customize Invitation</h2>
+      <button class="pill-btn" id="closeModalBtn">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="preview-pane">
+        <iframe id="previewFrame" title="Invitation Preview"></iframe>
+      </div>
+      <div class="editor-pane" id="editorPane"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const OWNER = 'falakabid1848';
+const REPO = 'vivahcard-invites';
+const BASE = `https://${OWNER}.github.io/${REPO}`;
+const CATEGORIES = ['All', 'Favorites', 'Wedding', 'Engagement', 'Birthday', 'House Warming', 'Reception', 'Anniversary', 'Baby Shower', 'Other'];
+const FAV_KEY = 'vivahcard_web_favs_v1';
+
+let allCards = [];
+let activeTab = 'link';
+let activeCategory = 'All';
+let searchQuery = '';
+let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
+
+let currentRawHtml = '';
+let currentCard = null;
+let currentColorTheme = '';
+let currentCustomPhoto = '';
+let currentMuteMusic = false;
+let currentIncludeRsvp = false;
+let currentRemoveWatermark = false;
+
+const $ = (id) => document.getElementById(id);
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function fetchJsonSafe(url, fallback) {
+  try {
+    const r = await fetch(url);
+    if (r.ok) return await r.json();
+  } catch {}
+  return fallback;
+}
+
+async function loadAdBanners() {
+  let list = await fetchJsonSafe(`${BASE}/ads/banners.json?t=${Date.now()}`, null);
+  if (!Array.isArray(list)) {
+    const single = await fetchJsonSafe(`${BASE}/ads/banner.json?t=${Date.now()}`, null);
+    list = (single && single.enabled && single.imageUrl) ? [single] : [];
+  }
+  const active = list.filter(b => b && b.enabled !== false && b.imageUrl);
+  const el = $('adCarousel');
+  if (!active.length) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.innerHTML = active.map((b, i) => `
+    <div class="ad-slide ${i === 0 ? 'active' : ''}" data-link="${escapeHtml(b.linkUrl || '')}">
+      <img src="${escapeHtml(b.imageUrl)}" alt="${escapeHtml(b.title || 'Ad')}" />
+    </div>
+  `).join('') + `<span class="ad-tag">Ad</span>` +
+  (active.length > 1 ? `<div class="ad-dots">${active.map((_, i) => `<span class="ad-dot ${i === 0 ? 'active' : ''}" data-idx="${i}"></span>`).join('')}</div>` : '');
+
+  let idx = 0;
+  const slides = el.querySelectorAll('.ad-slide');
+  const dots = el.querySelectorAll('.ad-dot');
+  slides.forEach(s => s.addEventListener('click', () => {
+    if (s.dataset.link) window.open(s.dataset.link, '_blank', 'noopener');
+  }));
+  const show = (n) => {
+    idx = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  };
+  dots.forEach(d => d.addEventListener('click', (e) => { e.stopPropagation(); show(parseInt(d.dataset.idx, 10)); }));
+  if (active.length > 1) setInterval(() => show(idx + 1), 4000);
+}
+
+async function detectRemoteSvg(url) {
+  try {
+    const r = await fetch(url, { headers: { Range: 'bytes=0-1800' } });
+    if (!r.ok) return false;
+    const text = (await r.text()).slice(0, 1800);
+    return text.includes('data-vivah-svg="1"') || text.includes('.vivah-svg-wrap');
+  } catch { return false; }
+}
+
+async function loadCards() {
+  const [featuredList, categoryMap, typeMap, cardsArr, coversArr] = await Promise.all([
+    fetchJsonSafe(`${BASE}/featured.json?t=${Date.now()}`, []),
+    fetchJsonSafe(`${BASE}/categories.json?t=${Date.now()}`, {}),
+    fetchJsonSafe(`${BASE}/card_types.json?t=${Date.now()}`, {}),
+    fetchJsonSafe(`https://api.github.com/repos/${OWNER}/${REPO}/contents/cards`, []),
+    fetchJsonSafe(`https://api.github.com/repos/${OWNER}/${REPO}/contents/covers`, [])
+  ]);
+
+  const coverMap = {};
+  if (Array.isArray(coversArr)) {
+    coversArr.forEach(c => {
+      const slug = c.name.replace(/\.[^.]+$/, '');
+      coverMap[slug] = `${BASE}/covers/${encodeURIComponent(c.name)}`;
+    });
+  }
+
+  const htmlFiles = Array.isArray(cardsArr) ? cardsArr.filter(f => f.name && f.name.endsWith('.html')) : [];
+  allCards = await Promise.all(htmlFiles.map(async (f) => {
+    const slug = f.name.replace(/\.html$/, '');
+    const title = slug.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+    const publicUrl = `${BASE}/cards/${encodeURIComponent(f.name)}`;
+    const override = (typeMap[slug] || '').toLowerCase();
+    const isSvg = override === 'pdf' ? true : override === 'link' ? false : await detectRemoteSvg(publicUrl);
+    return {
+      slug,
+      title,
+      publicUrl,
+      coverUrl: coverMap[slug] || '',
+      isFeatured: Array.isArray(featuredList) && featuredList.includes(slug),
+      isSvg,
+      category: categoryMap[slug] || 'Wedding'
+    };
+  }));
+
+  allCards.sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0) || a.slug.localeCompare(b.slug));
+  updateTabCounts();
+  renderGrid();
+}
+
+function updateTabCounts() {
+  const webCount = allCards.filter(c => !c.isSvg).length;
+  const pdfCount = allCards.filter(c => c.isSvg).length;
+  $('tabLink').textContent = `🔗 Websites (${webCount})`;
+  $('tabPdf').textContent = `📄 PDF (${pdfCount})`;
+  $('tabVideo').textContent = `🎬 Video (${webCount})`;
+}
+
+function renderCategories() {
+  $('categoryChips').innerHTML = CATEGORIES.map(cat => `
+    <button class="chip ${activeCategory === cat ? 'active' : ''}" data-cat="${cat}">${cat}</button>
+  `).join('');
+  $('categoryChips').querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.cat;
+      renderCategories();
+      renderGrid();
+    });
+  });
+}
+
+function renderGrid() {
+  const q = searchQuery.trim().toLowerCase();
+  const list = allCards.filter(c => {
+    const tabMatch = activeTab === 'pdf' ? c.isSvg : !c.isSvg;
+    const catMatch = activeCategory === 'All' ? true : activeCategory === 'Favorites' ? favorites.has(c.slug) : c.category.toLowerCase() === activeCategory.toLowerCase();
+    const searchMatch = !q || c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q);
+    return tabMatch && catMatch && searchMatch;
+  });
+
+  if (!list.length) {
+    $('cardGrid').innerHTML = `<div class="empty">No templates found in this tab/category.</div>`;
+    return;
+  }
+
+  $('cardGrid').innerHTML = list.map(c => {
+    const badgeClass = activeTab === 'video' ? 'badge-video' : c.isSvg ? 'badge-pdf' : 'badge-link';
+    const badgeText = activeTab === 'video' ? 'VIDEO' : c.isSvg ? 'PDF' : 'LINK';
+    const isFav = favorites.has(c.slug);
+    return `
+      <div class="tpl-card ${c.isFeatured ? 'featured' : ''}" data-slug="${escapeHtml(c.slug)}">
+        ${c.coverUrl ? `<img src="${escapeHtml(c.coverUrl)}" alt="${escapeHtml(c.title)}" loading="lazy" />` : `<div class="tpl-fallback">${escapeHtml(c.title)}</div>`}
+        <span class="badge-type ${badgeClass}">${badgeText}</span>
+        ${c.isFeatured ? `<span class="badge-star">★</span>` : ''}
+        <div class="tpl-overlay">
+          <div class="tpl-title">${escapeHtml(c.title)}</div>
+          <div class="tpl-cat">${escapeHtml(c.category)}</div>
+        </div>
+        <button class="fav-btn ${isFav ? 'active' : ''}" data-fav="${escapeHtml(c.slug)}" title="Favorite">${isFav ? '♥' : '♡'}</button>
+      </div>
+    `;
+  }).join('');
+
+  $('cardGrid').querySelectorAll('.fav-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const s = btn.dataset.fav;
+      if (favorites.has(s)) favorites.delete(s); else favorites.add(s);
+      localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
+      renderGrid();
+    });
+  });
+
+  $('cardGrid').querySelectorAll('.tpl-card').forEach(el => {
+    el.addEventListener('click', () => {
+      const card = allCards.find(c => c.slug === el.dataset.slug);
+      if (card) openCustomizer(card);
+    });
+  });
+}
+
+async function openCustomizer(card) {
+  currentCard = card;
+  currentColorTheme = '';
+  currentCustomPhoto = '';
+  currentMuteMusic = false;
+  currentIncludeRsvp = false;
+  currentRemoveWatermark = false;
+  $('modalTitle').textContent = card.title;
+  $('editorPane').innerHTML = '<div style="padding:20px;color:#6f5d60;">Loading template...</div>';
+  $('editorModal').classList.add('open');
+
+  const res = await fetch(card.publicUrl + '?t=' + Date.now());
+  currentRawHtml = await res.text();
+  buildEditorFields();
+  updatePreviewFrame();
+}
+
+function buildEditorFields() {
+  const pane = $('editorPane');
+  if (currentCard.isSvg) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(currentRawHtml, 'text/html');
+    const texts = [...doc.querySelectorAll('svg text')];
+    pane.innerHTML = `<p style="font-size:12px;color:#6f5d60;">Edit any text on your vector card:</p>` +
+      texts.map((t, i) => {
+        const tspans = [...t.querySelectorAll('tspan')];
+        const val = tspans.length ? tspans.map(s => s.textContent.trim()).filter(Boolean).join('\n') : t.textContent.trim();
+        return `<div class="field"><label>Text ${i + 1}</label><textarea rows="${tspans.length > 1 ? 2 : 1}" data-svg-idx="${i}">${escapeHtml(val)}</textarea></div>`;
+      }).join('') +
+      `<label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-top:6px;"><input type="checkbox" id="chkWatermark" /> Remove VivahCard Watermark</label>
+       <div class="actions-bar">
+         <button class="btn primary" id="btnPrintPdf">Print / Save as PDF</button>
+       </div>`;
+    pane.querySelectorAll('textarea[data-svg-idx]').forEach(ta => ta.addEventListener('input', updatePreviewFrame));
+    $('chkWatermark').addEventListener('change', (e) => { currentRemoveWatermark = e.target.checked; updatePreviewFrame(); });
+    $('btnPrintPdf').addEventListener('click', () => {
+      const win = $('previewFrame').contentWindow;
+      if (win) { win.focus(); win.print(); }
+    });
+  } else {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(currentRawHtml, 'text/html');
+    const names = [...doc.querySelectorAll('h1.name, .name')].map(el => el.textContent.trim()).filter(Boolean);
+    const titleEl = doc.querySelector('.label, .kick');
+    const dateEl = doc.querySelector('.date-num, .date');
+    const venueEl = doc.querySelector('.venue, .place');
+    pane.innerHTML = `
+      <div class="field"><label>Title / Occasion</label><input id="edTitle" value="${escapeHtml(titleEl ? titleEl.textContent.trim() : 'Marriage Reception')}" /></div>
+      <div class="field"><label>Groom / First Name</label><input id="edGroom" value="${escapeHtml(names[0] || 'Suvaid')}" /></div>
+      <div class="field"><label>Bride / Second Name</label><input id="edBride" value="${escapeHtml(names[1] || 'Meharban')}" /></div>
+      <div class="field"><label>Date</label><input id="edDate" value="${escapeHtml(dateEl ? dateEl.textContent.trim() : '10 January 2027')}" /></div>
+      <div class="field"><label>Venue</label><input id="edVenue" value="${escapeHtml(venueEl ? venueEl.textContent.trim() : 'At Home')}" /></div>
+      <div class="field"><label>Color Theme</label>
+        <div class="theme-row">
+          <button class="theme-chip active" data-theme="">Original</button>
+          <button class="theme-chip" data-theme="maroon">Royal Maroon</button>
+          <button class="theme-chip" data-theme="emerald">Emerald Gold</button>
+          <button class="theme-chip" data-theme="navy">Navy Silver</button>
+        </div>
+      </div>
+      <div class="field"><label>Custom Photo (Optional)</label><input type="file" id="edPhoto" accept="image/*" /></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkMute" /> Mute Background Music</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkRsvp" /> Include Guest RSVP Form</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkWatermark" /> Remove VivahCard Watermark</label>
+      <div class="actions-bar">
+        <button class="btn primary" id="btnDownloadHtml">Download Web Card (.html)</button>
+        <button class="btn" id="btnShareWa">Share on WhatsApp</button>
+      </div>
+    `;
+    ['edTitle','edGroom','edBride','edDate','edVenue'].forEach(id => $(id).addEventListener('input', updatePreviewFrame));
+    pane.querySelectorAll('.theme-chip').forEach(ch => ch.addEventListener('click', () => {
+      pane.querySelectorAll('.theme-chip').forEach(x => x.classList.remove('active'));
+      ch.classList.add('active');
+      currentColorTheme = ch.dataset.theme;
+      updatePreviewFrame();
+    }));
+    $('edPhoto').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { currentCustomPhoto = r.result; updatePreviewFrame(); };
+      r.readAsDataURL(f);
+    });
+    $('chkMute').addEventListener('change', (e) => { currentMuteMusic = e.target.checked; updatePreviewFrame(); });
+    $('chkRsvp').addEventListener('change', (e) => { currentIncludeRsvp = e.target.checked; updatePreviewFrame(); });
+    $('chkWatermark').addEventListener('change', (e) => { currentRemoveWatermark = e.target.checked; updatePreviewFrame(); });
+    $('btnDownloadHtml').addEventListener('click', () => {
+      const html = generateEditedHtml();
+      const blob = new Blob([html], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentCard.slug}-custom.html`;
+      a.click();
+    });
+    $('btnShareWa').addEventListener('click', () => {
+      const msg = `You are cordially invited! View our invitation: ${currentCard.publicUrl}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    });
+  }
+}
+
+function generateEditedHtml() {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(currentRawHtml, 'text/html');
+
+  if (currentCard.isSvg) {
+    const texts = [...doc.querySelectorAll('svg text')];
+    $('editorPane').querySelectorAll('textarea[data-svg-idx]').forEach(ta => {
+      const el = texts[parseInt(ta.dataset.svgIdx, 10)];
+      if (!el) return;
+      const lines = ta.value.split('\n');
+      const tspans = [...el.querySelectorAll('tspan')];
+      if (tspans.length) {
+        tspans.forEach((sp, i) => { sp.textContent = lines[i] || ''; });
+      } else {
+        el.textContent = ta.value;
+      }
+    });
+  } else {
+    const names = [...doc.querySelectorAll('h1.name, .name')];
+    if (names[0] && $('edGroom')) names[0].textContent = $('edGroom').value;
+    if (names[1] && $('edBride')) names[1].textContent = $('edBride').value;
+    const titleEl = doc.querySelector('.label, .kick');
+    if (titleEl && $('edTitle')) titleEl.textContent = $('edTitle').value;
+    const dateEl = doc.querySelector('.date-num, .date');
+    if (dateEl && $('edDate')) dateEl.textContent = $('edDate').value;
+    const venueEl = doc.querySelector('.venue, .place');
+    if (venueEl && $('edVenue')) venueEl.textContent = $('edVenue').value;
+
+    if (currentCustomPhoto) {
+      const img = doc.querySelector('img[id*="couple" i], img[class*="couple" i]') || doc.querySelector('img');
+      if (img) img.src = currentCustomPhoto;
+    }
+    if (currentMuteMusic) {
+      doc.querySelectorAll('audio').forEach(a => a.remove());
+    }
+    if (currentColorTheme) {
+      const palettes = {
+        maroon: ':root{--accent:#6a1b2e;--gold:#d4af37;}',
+        emerald: ':root{--accent:#0f5132;--gold:#d4af37;}',
+        navy: ':root{--accent:#1a2744;--gold:#cbd5e1;}'
+      };
+      if (palettes[currentColorTheme]) {
+        const st = doc.createElement('style');
+        st.textContent = palettes[currentColorTheme];
+        doc.head.appendChild(st);
+      }
+    }
+    if (currentIncludeRsvp) {
+      const box = doc.createElement('div');
+      box.innerHTML = `<div style="max-width:480px;margin:18px auto;padding:16px;border-radius:14px;background:#fffaf5;border:1px solid #d4af37;text-align:center;font-family:sans-serif;"><h3 style="color:#6a1b2e;margin-bottom:8px;">RSVP &amp; Wishes</h3><input placeholder="Your Name" style="width:100%;padding:8px;margin-bottom:6px;border-radius:8px;border:1px solid #d4af37;" /><button onclick="this.nextElementSibling.style.display='block'" style="width:100%;padding:10px;border:none;border-radius:8px;background:#6a1b2e;color:#fff;font-weight:bold;">Send RSVP</button><div style="display:none;margin-top:6px;color:#2e7d32;font-size:12px;">Thank you! RSVP recorded.</div></div>`;
+      doc.body.appendChild(box);
+    }
+    if (!currentRemoveWatermark) {
+      const wm = doc.createElement('a');
+      wm.href = 'https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite';
+      wm.target = '_blank';
+      wm.textContent = '✦ Made with VivahCard • Get App';
+      wm.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(106,27,46,0.92);color:#fff;padding:6px 14px;border-radius:999px;font-family:sans-serif;font-size:11px;font-weight:600;text-decoration:none;border:1px solid rgba(212,175,55,0.75);';
+      doc.body.appendChild(wm);
+    }
+  }
+  return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+}
+
+function updatePreviewFrame() {
+  $('previewFrame').srcdoc = generateEditedHtml();
+}
+
+$('closeModalBtn').addEventListener('click', () => {
+  $('editorModal').classList.remove('open');
+  $('previewFrame').srcdoc = '';
+});
+
+$('searchInput').addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  renderGrid();
+});
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    renderGrid();
+  });
+});
+
+renderCategories();
+loadAdBanners();
+loadCards();
+</script>
+</body>
+</html>
