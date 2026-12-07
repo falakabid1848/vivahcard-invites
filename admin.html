@@ -213,6 +213,16 @@
         <input type="text" id="playStoreUrlInput" value="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" />
         <button class="btn btn-primary" id="saveForceUpdateBtn" style="margin-top:10px;">Save Force Update Config</button>
       </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>Video Ad Controller</h2>
+        <p class="desc">Control how many rewarded video ads users must watch (0 to disable) and the cooling period between ads for free PDF downloads &amp; public links.</p>
+        <label for="requiredVideoAdsInput">Number of Video Ads Required (0–10)</label>
+        <input type="number" id="requiredVideoAdsInput" min="0" max="10" value="5" />
+        <label for="adCooldownInput">Cooling Period Between Ads (seconds)</label>
+        <input type="number" id="adCooldownInput" min="0" max="60" value="10" />
+        <button class="btn btn-primary" id="saveAdControllerBtn" style="margin-top:10px;">Save Ad Controller</button>
+      </div>
     </div>
 
     <div class="card">
@@ -846,21 +856,27 @@ async function loadForceUpdateConfig() {
     if (data.title) $('updateTitleInput').value = data.title;
     if (data.message) $('updateMessageInput').value = data.message;
     if (data.playStoreUrl) $('playStoreUrlInput').value = data.playStoreUrl;
+    if (typeof data.requiredVideoAds === 'number') $('requiredVideoAdsInput').value = data.requiredVideoAds;
+    if (typeof data.adCooldownSeconds === 'number') $('adCooldownInput').value = data.adCooldownSeconds;
   } catch {}
 }
 
-$('saveForceUpdateBtn').addEventListener('click', async () => {
+async function saveAppConfig(statusMsg) {
   const cfg = getCfg();
   if (!cfg.token) {
     showToast('Connect your GitHub Token first.');
     return;
   }
+  const reqAds = Math.max(0, Math.min(10, parseInt($('requiredVideoAdsInput').value || '5', 10) || 0));
+  const cooldown = Math.max(0, Math.min(60, parseInt($('adCooldownInput').value || '10', 10) || 0));
   const payload = {
     forceUpdateEnabled: $('forceUpdateEnabled').checked,
     minVersionCode: parseInt($('minVersionCodeInput').value || '1', 10) || 1,
     title: $('updateTitleInput').value.trim() || 'Update Required',
     message: $('updateMessageInput').value.trim() || 'Please update VivahCard to the latest version.',
     playStoreUrl: $('playStoreUrlInput').value.trim() || 'https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite',
+    requiredVideoAds: reqAds,
+    adCooldownSeconds: cooldown,
     updatedAt: Date.now()
   };
   let sha = null;
@@ -868,13 +884,16 @@ $('saveForceUpdateBtn').addEventListener('click', async () => {
   if (existing.ok) {
     try { sha = (await existing.json()).sha; } catch {}
   }
-  const putJson = await ghPut('app_config.json', toBase64Utf8(JSON.stringify(payload, null, 2)), 'Update force update config', sha);
+  const putJson = await ghPut('app_config.json', toBase64Utf8(JSON.stringify(payload, null, 2)), statusMsg, sha);
   if (putJson.ok) {
-    showToast('Force Update config saved!');
+    showToast(statusMsg + '!');
   } else {
-    showToast('Failed to save Force Update config.');
+    showToast('Failed to save config.');
   }
-});
+}
+
+$('saveForceUpdateBtn').addEventListener('click', () => saveAppConfig('Force Update config saved'));
+$('saveAdControllerBtn').addEventListener('click', () => saveAppConfig('Ad Controller settings saved'));
 
 loadCfgInputs();
 loadPublishedCards();
