@@ -115,6 +115,41 @@
     padding: 12px 18px; border-radius: 12px; font-size: 13px; box-shadow: 0 10px 26px rgba(0,0,0,0.25);
     display: none; z-index: 50;
   }
+  /* Organized Admin Nav Tabs */
+  .admin-nav {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 8px; margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(122,15,31,0.05);
+    position: sticky; top: 10px; z-index: 30;
+  }
+  .nav-tab {
+    flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 10px 14px; border-radius: 11px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
+  }
+  .nav-tab:hover { background: var(--blush); color: var(--maroon); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, var(--wine), var(--maroon));
+    color: #fff; box-shadow: 0 4px 12px rgba(122,15,31,0.22);
+  }
+  .nav-badge {
+    background: rgba(122,15,31,0.12); color: var(--maroon);
+    padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  }
+  .nav-tab.active .nav-badge { background: rgba(255,255,255,0.22); color: #fff; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: tabFade 0.2s ease; }
+  @keyframes tabFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .panel-two-col { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+  @media (min-width: 820px) { .panel-two-col { grid-template-columns: 380px 1fr; } }
+  .panel-stack { display: grid; grid-template-columns: 1fr; gap: 18px; max-width: 860px; }
+  @media (min-width: 820px) { .panel-stack.two { grid-template-columns: 1fr 1fr; max-width: 100%; } }
+  .search-bar {
+    width: 100%; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border);
+    font-size: 13px; margin: 10px 0 4px; background: #fffdfb;
+  }
 </style>
 </head>
 <body>
@@ -127,32 +162,20 @@
         <p class="sub">Free public HTML wedding card &amp; cover photo hosting via GitHub Pages</p>
       </div>
     </div>
-    <span class="pill" id="statusPill">Public Cloud Mode</span>
+    <span class="pill" id="statusPill" style="cursor:pointer;" title="Go to App & GitHub Settings">Public Cloud Mode</span>
   </header>
 
-  <div class="grid">
-    <div>
-      <div class="card" id="ghSettingsCard">
-        <h2>GitHub Pages Settings</h2>
-        <p class="desc">Pre-configured for <strong>falakabid1848/vivahcard-invites</strong>. Enter your token once per browser (stored locally; GitHub revokes tokens if saved inside public HTML).</p>
-        <label for="ghOwner">GitHub Username</label>
-        <input type="text" id="ghOwner" value="falakabid1848" />
-        <label for="ghRepo">Repository Name</label>
-        <input type="text" id="ghRepo" value="vivahcard-invites" />
-        <label for="ghToken">Personal Access Token (Contents: Read &amp; Write)</label>
-        <input type="password" id="ghToken" placeholder="github_pat_..." />
-        <button class="btn btn-primary" id="saveGhBtn">Connect GitHub Pages</button>
-      </div>
-      <div class="card" id="ghConnectedCard" style="display:none;padding:14px 18px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div>
-            <strong style="color:var(--wine);font-size:14px;">Connected to GitHub Pages</strong>
-            <div style="font-size:12px;color:var(--muted);" id="ghConnectedLabel">falakabid1848/vivahcard-invites</div>
-          </div>
-          <button class="btn btn-outline" id="editGhBtn">Settings</button>
-        </div>
-      </div>
+  <nav class="admin-nav" id="adminNav">
+    <button type="button" class="nav-tab active" data-tab="cards">🎴 Cards <span class="nav-badge" id="navCardsCount">0</span></button>
+    <button type="button" class="nav-tab" data-tab="payments">💳 Payments <span class="nav-badge" id="navPayCount">0</span></button>
+    <button type="button" class="nav-tab" data-tab="music">🎵 Music <span class="nav-badge" id="navMusicCount">0</span></button>
+    <button type="button" class="nav-tab" data-tab="ads">📢 Ad Banners <span class="nav-badge" id="navAdsCount">0</span></button>
+    <button type="button" class="nav-tab" data-tab="settings">⚙️ App &amp; GitHub</button>
+  </nav>
 
+  <!-- TAB 1: CARDS -->
+  <div class="tab-panel active" data-panel="cards">
+    <div class="panel-two-col">
       <div class="card">
         <h2>Upload &amp; Publish HTML / Vector (.svg)</h2>
         <p class="desc">Drop a standalone <code>.html</code> or editable <code>.svg</code> vector wedding card, optionally add a Cover Photo, and publish a permanent public URL.</p>
@@ -188,9 +211,73 @@
         <button class="btn btn-primary" id="uploadBtn">Publish Public HTML Link</button>
       </div>
 
-      <div class="card" style="margin-top:18px;">
+      <div class="card">
+        <h2>Published Public Cards (<span id="count">0</span>)</h2>
+        <p class="desc">Search templates, manage cover photos, set categories/types, copy links, or delete cards.</p>
+        <input type="search" id="cardSearchInput" class="search-bar" placeholder="Search cards by name, slug, or category..." />
+        <div class="list" id="list">
+          <div class="empty">Connect GitHub Pages in App &amp; GitHub Settings to view and publish public wedding cards.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PAYMENTS -->
+  <div class="tab-panel" data-panel="payments">
+    <div class="panel-two-col">
+      <div class="card">
+        <h2>Website UPI Payment Settings</h2>
+        <p class="desc">Configure your UPI ID, payee name, and separate prices for Website Links, PDF Cards, and Video Invitations.</p>
+        <label for="upiIdInput">Your UPI ID (VPA)</label>
+        <input type="text" id="upiIdInput" placeholder="e.g. yourname@okicici or 9876543210@ybl" />
+        <label for="upiPayeeInput">Payee / Business Name</label>
+        <input type="text" id="upiPayeeInput" value="VivahCard" placeholder="e.g. VivahCard" />
+        <label for="upiPriceInput">Website Link Price (₹ INR)</label>
+        <input type="number" id="upiPriceInput" min="1" max="9999" value="299" />
+        <label for="upiPdfPriceInput">PDF Card Price (₹ INR)</label>
+        <input type="number" id="upiPdfPriceInput" min="1" max="9999" value="99" />
+        <label for="upiVideoPriceInput">Video Invitation Price (₹ INR)</label>
+        <input type="number" id="upiVideoPriceInput" min="1" max="9999" value="499" />
+        <button class="btn btn-primary" id="saveUpiSettingsBtn" style="margin-top:10px;">Save UPI Settings</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin-bottom:4px;">Website Payment Requests (<span id="payCount">0</span>)</h2>
+            <p class="desc" style="margin-bottom:0;">Verify UPI payments and auto-create a short branded link to send on WhatsApp.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="refreshPaymentsBtn">Refresh &amp; Sync</button>
+        </div>
+        <div class="list" id="paymentsList" style="margin-top:12px;">
+          <div class="empty">Loading payment requests...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: MUSIC -->
+  <div class="tab-panel" data-panel="music">
+    <div class="panel-stack">
+      <div class="card">
+        <h2>Background Music Library (<span id="musicCount">0</span>)</h2>
+        <p class="desc">Upload MP3/M4A/OGG tracks for users to select as background music on invitation cards (Website &amp; Android App).</p>
+        <label for="musicTitleInput">Track Title</label>
+        <input type="text" id="musicTitleInput" placeholder="e.g. Royal Shehnai, Romantic Flute..." />
+        <label for="musicFileInput">Audio File (.mp3, .m4a, .wav, .ogg)</label>
+        <input type="file" id="musicFileInput" accept="audio/*,.mp3,.m4a,.wav,.ogg" />
+        <button class="btn btn-primary" id="uploadMusicBtn" style="margin-top:10px;">Upload &amp; Add Music</button>
+        <div class="list" id="musicLibraryList" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: AD BANNERS -->
+  <div class="tab-panel" data-panel="ads">
+    <div class="panel-stack">
+      <div class="card">
         <h2>Home Screen Ad Banners (<span id="adCount">0</span>)</h2>
-        <p class="desc">Upload one or more promotional banner images (recommended 1200×450 px) to cycle on the app Home Screen.</p>
+        <p class="desc">Upload one or more promotional banner images (recommended 1200×450 px) to cycle on the app &amp; website Home Screen.</p>
         <label for="adBannerInput">Banner Image (.jpg, .png, .webp)</label>
         <input type="file" id="adBannerInput" accept="image/*" />
         <img id="adBannerPreview" class="cover-preview" alt="Ad banner preview" />
@@ -201,19 +288,46 @@
         <button class="btn btn-primary" id="publishAdBtn" style="margin-top:10px;">Add Ad Banner</button>
         <div class="list" id="adBannerList" style="margin-top:14px;"></div>
       </div>
+    </div>
+  </div>
 
-      <div class="card" style="margin-top:18px;">
-        <h2>Background Music Library (<span id="musicCount">0</span>)</h2>
-        <p class="desc">Upload MP3/M4A/OGG tracks for users to select as background music on invitation cards.</p>
-        <label for="musicTitleInput">Track Title</label>
-        <input type="text" id="musicTitleInput" placeholder="e.g. Royal Shehnai, Romantic Flute..." />
-        <label for="musicFileInput">Audio File (.mp3, .m4a, .wav, .ogg)</label>
-        <input type="file" id="musicFileInput" accept="audio/*,.mp3,.m4a,.wav,.ogg" />
-        <button class="btn btn-primary" id="uploadMusicBtn" style="margin-top:10px;">Upload &amp; Add Music</button>
-        <div class="list" id="musicLibraryList" style="margin-top:14px;"></div>
+  <!-- TAB 5: APP & GITHUB SETTINGS -->
+  <div class="tab-panel" data-panel="settings">
+    <div class="panel-stack two">
+      <div>
+        <div class="card" id="ghSettingsCard">
+          <h2>GitHub Pages Settings</h2>
+          <p class="desc">Pre-configured for <strong>falakabid1848/vivahcard-invites</strong>. Enter your token once per browser (stored locally; GitHub revokes tokens if saved inside public HTML).</p>
+          <label for="ghOwner">GitHub Username</label>
+          <input type="text" id="ghOwner" value="falakabid1848" />
+          <label for="ghRepo">Repository Name</label>
+          <input type="text" id="ghRepo" value="vivahcard-invites" />
+          <label for="ghToken">Personal Access Token (Contents: Read &amp; Write)</label>
+          <input type="password" id="ghToken" placeholder="github_pat_..." />
+          <button class="btn btn-primary" id="saveGhBtn">Connect GitHub Pages</button>
+        </div>
+        <div class="card" id="ghConnectedCard" style="display:none;padding:14px 18px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <strong style="color:var(--wine);font-size:14px;">Connected to GitHub Pages</strong>
+              <div style="font-size:12px;color:var(--muted);" id="ghConnectedLabel">falakabid1848/vivahcard-invites</div>
+            </div>
+            <button class="btn btn-outline" id="editGhBtn">Settings</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <h2>Video Ad Controller</h2>
+          <p class="desc">Control how many rewarded video ads users must watch (0 to disable) and the cooling period between ads for free PDF downloads &amp; public links.</p>
+          <label for="requiredVideoAdsInput">Number of Video Ads Required (0–10)</label>
+          <input type="number" id="requiredVideoAdsInput" min="0" max="10" value="5" />
+          <label for="adCooldownInput">Cooling Period Between Ads (seconds)</label>
+          <input type="number" id="adCooldownInput" min="0" max="60" value="10" />
+          <button class="btn btn-primary" id="saveAdControllerBtn" style="margin-top:10px;">Save Ad Controller</button>
+        </div>
       </div>
 
-      <div class="card" style="margin-top:18px;">
+      <div class="card">
         <h2>App Force Update Control</h2>
         <p class="desc">Require users below a minimum app versionCode to update from Google Play before using the app.</p>
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:8px;">
@@ -229,55 +343,6 @@
         <label for="playStoreUrlInput">Google Play Store URL</label>
         <input type="text" id="playStoreUrlInput" value="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" />
         <button class="btn btn-primary" id="saveForceUpdateBtn" style="margin-top:10px;">Save Force Update Config</button>
-      </div>
-
-      <div class="card" style="margin-top:18px;">
-        <h2>Video Ad Controller</h2>
-        <p class="desc">Control how many rewarded video ads users must watch (0 to disable) and the cooling period between ads for free PDF downloads &amp; public links.</p>
-        <label for="requiredVideoAdsInput">Number of Video Ads Required (0–10)</label>
-        <input type="number" id="requiredVideoAdsInput" min="0" max="10" value="5" />
-        <label for="adCooldownInput">Cooling Period Between Ads (seconds)</label>
-        <input type="number" id="adCooldownInput" min="0" max="60" value="10" />
-        <button class="btn btn-primary" id="saveAdControllerBtn" style="margin-top:10px;">Save Ad Controller</button>
-      </div>
-
-      <div class="card" style="margin-top:18px;">
-        <h2>Website UPI Payment Settings</h2>
-        <p class="desc">Configure your UPI ID, payee name, and separate prices for Website Links, PDF Cards, and Video Invitations.</p>
-        <label for="upiIdInput">Your UPI ID (VPA)</label>
-        <input type="text" id="upiIdInput" placeholder="e.g. yourname@okicici or 9876543210@ybl" />
-        <label for="upiPayeeInput">Payee / Business Name</label>
-        <input type="text" id="upiPayeeInput" value="VivahCard" placeholder="e.g. VivahCard" />
-        <label for="upiPriceInput">Website Link Price (₹ INR)</label>
-        <input type="number" id="upiPriceInput" min="1" max="9999" value="299" />
-        <label for="upiPdfPriceInput">PDF Card Price (₹ INR)</label>
-        <input type="number" id="upiPdfPriceInput" min="1" max="9999" value="99" />
-        <label for="upiVideoPriceInput">Video Invitation Price (₹ INR)</label>
-        <input type="number" id="upiVideoPriceInput" min="1" max="9999" value="499" />
-        <button class="btn btn-primary" id="saveUpiSettingsBtn" style="margin-top:10px;">Save UPI Settings</button>
-      </div>
-    </div>
-
-    <div>
-      <div class="card" style="margin-bottom:18px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-          <div>
-            <h2 style="margin-bottom:4px;">Website Payment Requests (<span id="payCount">0</span>)</h2>
-            <p class="desc" style="margin-bottom:0;">Verify ₹299 UPI payments and send the custom invitation link to the customer's WhatsApp.</p>
-          </div>
-          <button class="btn btn-outline btn-sm" id="refreshPaymentsBtn">Refresh &amp; Sync</button>
-        </div>
-        <div class="list" id="paymentsList" style="margin-top:12px;">
-          <div class="empty">Loading payment requests...</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Published Public Cards (<span id="count">0</span>)</h2>
-        <p class="desc">Add, change, or delete cover photos on existing cards, copy links, or delete cards.</p>
-        <div class="list" id="list">
-          <div class="empty">Connect GitHub Pages on the left to view and publish public wedding cards.</div>
-        </div>
       </div>
     </div>
   </div>
@@ -1370,6 +1435,41 @@ $('uploadMusicBtn').addEventListener('click', async () => {
     $('uploadMusicBtn').textContent = 'Upload & Add Music';
   }
 });
+
+function switchAdminTab(tabName) {
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === tabName));
+  try { sessionStorage.setItem('vivahcard_admin_tab', tabName); } catch {}
+}
+
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab));
+});
+$('statusPill').addEventListener('click', () => switchAdminTab('settings'));
+
+$('cardSearchInput').addEventListener('input', (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  $('list').querySelectorAll('.item').forEach(item => {
+    const txt = item.textContent.toLowerCase();
+    item.style.display = !q || txt.includes(q) ? '' : 'none';
+  });
+});
+
+setInterval(() => {
+  if ($('navCardsCount') && $('count')) $('navCardsCount').textContent = $('count').textContent;
+  if ($('navPayCount') && $('payCount')) $('navPayCount').textContent = $('payCount').textContent;
+  if ($('navMusicCount') && $('musicCount')) $('navMusicCount').textContent = $('musicCount').textContent;
+  if ($('navAdsCount') && $('adCount')) $('navAdsCount').textContent = $('adCount').textContent;
+}, 500);
+
+try {
+  const savedTab = sessionStorage.getItem('vivahcard_admin_tab');
+  if (savedTab && document.querySelector(`.nav-tab[data-tab="${savedTab}"]`)) {
+    switchAdminTab(savedTab);
+  } else if (!getCfg().token) {
+    switchAdminTab('settings');
+  }
+} catch {}
 
 loadCfgInputs();
 loadPublishedCards();
