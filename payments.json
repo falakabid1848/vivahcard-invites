@@ -59,7 +59,8 @@
     "amount": 1,
     "createdAt": 1796715140521,
     "status": "verified",
-    "verifiedAt": 1796715323779
+    "verifiedAt": 1796715323779,
+    "deleted": true
   },
   {
     "id": "pay_1796715433628_vitvp",
