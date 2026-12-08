@@ -71,7 +71,8 @@
     "whatsapp": "9567578485",
     "amount": 1,
     "createdAt": 1796715433628,
-    "status": "pending"
+    "status": "pending",
+    "deleted": true
   },
   {
     "id": "pay_1796716231279_vrajl",
