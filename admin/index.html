@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VivahCard — Public Web Admin Panel</title>
+<style>
+  :root {
+    --bg: #fdf9f6;
+    --card: #ffffff;
+    --maroon: #7a0f1f;
+    --wine: #4a0a16;
+    --gold: #b68938;
+    --blush: #fbe9ec;
+    --text: #2b1318;
+    --muted: #6b4c52;
+    --border: #e6d2ce;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 28px 18px 60px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--blush); color: var(--maroon);
+    display: grid; place-items: center; font-size: 20px; font-weight: 700;
+    border: 1px solid rgba(122,15,31,0.2);
+  }
+  h1 { font-family: Georgia, serif; font-size: 24px; color: var(--wine); }
+  .sub { font-size: 13px; color: var(--muted); }
+  .pill {
+    background: var(--blush); color: var(--maroon);
+    padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    border: 1px solid rgba(122,15,31,0.2);
+  }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  @media (min-width: 780px) { .grid { grid-template-columns: 380px 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(74,10,22,0.05);
+    margin-bottom: 18px;
+  }
+  .card h2 { font-family: Georgia, serif; font-size: 18px; margin-bottom: 6px; color: var(--wine); }
+  .card p.desc { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.45; }
+  .dropzone {
+    border: 2px dashed rgba(122,15,31,0.35);
+    background: #fffafa;
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+    margin-bottom: 12px;
+  }
+  .dropzone.drag { background: var(--blush); border-color: var(--maroon); }
+  .dropzone strong { display: block; color: var(--maroon); font-size: 14px; margin-bottom: 4px; }
+  .dropzone span { font-size: 12px; color: var(--muted); }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+  input[type="text"], input[type="password"], input[type="file"], textarea {
+    width: 100%; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--border); font-size: 14px; font-family: inherit;
+    background: #fff; color: var(--text);
+  }
+  textarea { min-height: 100px; font-family: ui-monospace, monospace; font-size: 12px; resize: vertical; }
+  .cover-preview {
+    width: 100%; max-height: 140px; object-fit: cover; border-radius: 12px;
+    margin-top: 8px; border: 1px solid var(--border); display: none;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 16px; border-radius: 999px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 600; text-decoration: none;
+  }
+  .btn-primary { background: var(--maroon); color: #fff; width: 100%; margin-top: 12px; }
+  .btn-primary:hover { background: var(--wine); }
+  .btn-outline { background: transparent; color: var(--maroon); border: 1px solid rgba(122,15,31,0.35); padding: 7px 13px; font-size: 12px; }
+  .btn-danger { background: transparent; color: #b3261e; border: 1px solid rgba(179,38,30,0.3); padding: 7px 12px; font-size: 12px; }
+  .list { display: flex; flex-direction: column; gap: 14px; }
+  .item {
+    border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px;
+    background: #fffdfb;
+  }
+  .item-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .item-cover {
+    width: 100%; max-height: 140px; object-fit: cover; border-radius: 12px;
+    margin-bottom: 10px; border: 1px solid var(--border);
+  }
+  .item-info h3 { font-size: 15px; color: var(--wine); margin-bottom: 3px; }
+  .item-info p { font-size: 12px; color: var(--muted); word-break: break-all; }
+  .item-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .empty { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--wine); color: #fff;
+    padding: 12px 18px; border-radius: 12px; font-size: 13px; box-shadow: 0 10px 26px rgba(0,0,0,0.25);
+    display: none; z-index: 50;
+  }
+  /* Organized Admin Nav Tabs */
+  .admin-nav {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 8px; margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(122,15,31,0.05);
+    position: sticky; top: 10px; z-index: 30;
+  }
+  .nav-tab {
+    flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 10px 14px; border-radius: 11px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
+  }
+  .nav-tab:hover { background: var(--blush); color: var(--maroon); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, var(--wine), var(--maroon));
+    color: #fff; box-shadow: 0 4px 12px rgba(122,15,31,0.22);
+  }
+  .nav-badge {
+    background: rgba(122,15,31,0.12); color: var(--maroon);
+    padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  }
+  .nav-tab.active .nav-badge { background: rgba(255,255,255,0.22); color: #fff; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: tabFade 0.2s ease; }
+  @keyframes tabFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .panel-two-col { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+  @media (min-width: 820px) { .panel-two-col { grid-template-columns: 380px 1fr; } }
+  .panel-stack { display: grid; grid-template-columns: 1fr; gap: 18px; max-width: 860px; }
+  @media (min-width: 820px) { .panel-stack.two { grid-template-columns: 1fr 1fr; max-width: 100%; } }
+  .search-bar {
+    width: 100%; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border);
+    font-size: 13px; margin: 10px 0 4px; background: #fffdfb;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="badge">✦</div>
+      <div>
+        <h1>VivahCard Web Admin</h1>
+        <p class="sub">Free public HTML wedding card &amp; cover photo hosting via GitHub Pages</p>
+      </div>
+    </div>
+    <span class="pill" id="statusPill" style="cursor:pointer;" title="Go to App & GitHub Settings">Public Cloud Mode</span>
+  </header>
+
+  <nav class="admin-nav" id="adminNav">
+    <button type="button" class="nav-tab active" data-tab="cards">🎴 Cards <span class="nav-badge" id="navCardsCount">0</span></button>
+    <button type="button" class="nav-tab" data-tab="payments">💳 Payments <span class="nav-badge" id="navPayCount">0</span></button>
+    <button type="button" class="nav-tab" data-tab="music">🎵 Music <span class="nav-badge" id="navMusicCount">0</span></button>
+    <button type="button" class="nav-tab" data-tab="ads">📢 Ad Banners <span class="nav-badge" id="navAdsCount">0</span></button>
+    <button type="button" class="nav-tab" data-tab="settings">⚙️ App &amp; GitHub</button>
+  </nav>
+
+  <!-- TAB 1: CARDS -->
+  <div class="tab-panel active" data-panel="cards">
+    <div class="panel-two-col">
+      <div class="card">
+        <h2>Upload &amp; Publish HTML / Vector (.svg)</h2>
+        <p class="desc">Drop a standalone <code>.html</code> or editable <code>.svg</code> vector wedding card, optionally add a Cover Photo, and publish a permanent public URL.</p>
+        <div class="dropzone" id="dropzone">
+          <strong>Click or Drop .html or .svg vector file here</strong>
+          <span>Supports HTML cards &amp; editable SVG vector cards</span>
+          <input type="file" id="fileInput" accept=".html,.htm,.svg,text/html,image/svg+xml" hidden />
+        </div>
+        <label for="newCoverInput">Cover Photo (Optional)</label>
+        <input type="file" id="newCoverInput" accept="image/*" />
+        <img id="newCoverPreview" class="cover-preview" alt="New cover preview" />
+        <label for="cardTypeSelect">Card Type (LINK or PDF)</label>
+        <select id="cardTypeSelect" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:13px;background:#fff;margin-bottom:8px;">
+          <option value="auto">Auto Detect (.html = LINK, .svg = PDF)</option>
+          <option value="link">LINK (Invitation Website)</option>
+          <option value="pdf">PDF (Invitation Card)</option>
+        </select>
+        <label for="categorySelect">Category</label>
+        <select id="categorySelect" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:13px;background:#fff;margin-bottom:8px;">
+          <option value="Wedding">Wedding</option>
+          <option value="Engagement">Engagement</option>
+          <option value="Birthday">Birthday</option>
+          <option value="House Warming">House Warming</option>
+          <option value="Reception">Reception</option>
+          <option value="Anniversary">Anniversary</option>
+          <option value="Baby Shower">Baby Shower</option>
+          <option value="Other">Other</option>
+        </select>
+        <label for="slugInput">Unique URL Slug</label>
+        <input type="text" id="slugInput" placeholder="e.g. suvaid-meharban" />
+        <label for="rawHtml">Or Paste HTML Code</label>
+        <textarea id="rawHtml" placeholder="<!DOCTYPE html>..."></textarea>
+        <button class="btn btn-primary" id="uploadBtn">Publish Public HTML Link</button>
+      </div>
+
+      <div class="card">
+        <h2>Published Public Cards (<span id="count">0</span>)</h2>
+        <p class="desc">Search templates, manage cover photos, set categories/types, copy links, or delete cards.</p>
+        <input type="search" id="cardSearchInput" class="search-bar" placeholder="Search cards by name, slug, or category..." />
+        <div class="list" id="list">
+          <div class="empty">Connect GitHub Pages in App &amp; GitHub Settings to view and publish public wedding cards.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PAYMENTS -->
+  <div class="tab-panel" data-panel="payments">
+    <div class="panel-two-col">
+      <div class="card">
+        <h2>Website UPI Payment Settings</h2>
+        <p class="desc">Configure your UPI ID, payee name, and separate prices for Website Links, PDF Cards, and Video Invitations.</p>
+        <label for="upiIdInput">Your UPI ID (VPA)</label>
+        <input type="text" id="upiIdInput" placeholder="e.g. yourname@okicici or 9876543210@ybl" />
+        <label for="upiPayeeInput">Payee / Business Name</label>
+        <input type="text" id="upiPayeeInput" value="VivahCard" placeholder="e.g. VivahCard" />
+        <label for="upiPriceInput">Website Link Price (₹ INR)</label>
+        <input type="number" id="upiPriceInput" min="1" max="9999" value="299" />
+        <label for="upiPdfPriceInput">PDF Card Price (₹ INR)</label>
+        <input type="number" id="upiPdfPriceInput" min="1" max="9999" value="99" />
+        <label for="upiVideoPriceInput">Video Invitation Price (₹ INR)</label>
+        <input type="number" id="upiVideoPriceInput" min="1" max="9999" value="499" />
+        <button class="btn btn-primary" id="saveUpiSettingsBtn" style="margin-top:10px;">Save UPI Settings</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin-bottom:4px;">Website Payment Requests (<span id="payCount">0</span>)</h2>
+            <p class="desc" style="margin-bottom:0;">Verify UPI payments and auto-create a short branded link to send on WhatsApp.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="refreshPaymentsBtn">Refresh &amp; Sync</button>
+        </div>
+        <div class="list" id="paymentsList" style="margin-top:12px;">
+          <div class="empty">Loading payment requests...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: MUSIC -->
+  <div class="tab-panel" data-panel="music">
+    <div class="panel-stack">
+      <div class="card">
+        <h2>Background Music Library (<span id="musicCount">0</span>)</h2>
+        <p class="desc">Upload MP3/M4A/OGG tracks for users to select as background music on invitation cards (Website &amp; Android App).</p>
+        <label for="musicTitleInput">Track Title</label>
+        <input type="text" id="musicTitleInput" placeholder="e.g. Royal Shehnai, Romantic Flute..." />
+        <label for="musicFileInput">Audio File (.mp3, .m4a, .wav, .ogg)</label>
+        <input type="file" id="musicFileInput" accept="audio/*,.mp3,.m4a,.wav,.ogg" />
+        <button class="btn btn-primary" id="uploadMusicBtn" style="margin-top:10px;">Upload &amp; Add Music</button>
+        <div class="list" id="musicLibraryList" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: AD BANNERS -->
+  <div class="tab-panel" data-panel="ads">
+    <div class="panel-stack">
+      <div class="card">
+        <h2>Home Screen Ad Banners (<span id="adCount">0</span>)</h2>
+        <p class="desc">Upload one or more promotional banner images (recommended 1200×450 px) to cycle on the app &amp; website Home Screen.</p>
+        <label for="adBannerInput">Banner Image (.jpg, .png, .webp)</label>
+        <input type="file" id="adBannerInput" accept="image/*" />
+        <img id="adBannerPreview" class="cover-preview" alt="Ad banner preview" />
+        <label for="adTitleInput">Banner Headline (Optional)</label>
+        <input type="text" id="adTitleInput" placeholder="e.g. Festive Season Offer — Custom Invites" />
+        <label for="adLinkInput">Click Action URL (Optional)</label>
+        <input type="text" id="adLinkInput" placeholder="https://..." />
+        <button class="btn btn-primary" id="publishAdBtn" style="margin-top:10px;">Add Ad Banner</button>
+        <div class="list" id="adBannerList" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: APP & GITHUB SETTINGS -->
+  <div class="tab-panel" data-panel="settings">
+    <div class="panel-stack two">
+      <div>
+        <div class="card" id="ghSettingsCard">
+          <h2>GitHub Pages Settings</h2>
+          <p class="desc">Pre-configured for <strong>falakabid1848/vivahcard-invites</strong>. Enter your token once per browser (stored locally; GitHub revokes tokens if saved inside public HTML).</p>
+          <label for="ghOwner">GitHub Username</label>
+          <input type="text" id="ghOwner" value="falakabid1848" />
+          <label for="ghRepo">Repository Name</label>
+          <input type="text" id="ghRepo" value="vivahcard-invites" />
+          <label for="ghToken">Personal Access Token (Contents: Read &amp; Write)</label>
+          <input type="password" id="ghToken" placeholder="github_pat_..." />
+          <button class="btn btn-primary" id="saveGhBtn">Connect GitHub Pages</button>
+        </div>
+        <div class="card" id="ghConnectedCard" style="display:none;padding:14px 18px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <strong style="color:var(--wine);font-size:14px;">Connected to GitHub Pages</strong>
+              <div style="font-size:12px;color:var(--muted);" id="ghConnectedLabel">falakabid1848/vivahcard-invites</div>
+            </div>
+            <button class="btn btn-outline" id="editGhBtn">Settings</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <h2>Video Ad Controller</h2>
+          <p class="desc">Control how many rewarded video ads users must watch (0 to disable) and the cooling period between ads for free PDF downloads &amp; public links.</p>
+          <label for="requiredVideoAdsInput">Number of Video Ads Required (0–10)</label>
+          <input type="number" id="requiredVideoAdsInput" min="0" max="10" value="5" />
+          <label for="adCooldownInput">Cooling Period Between Ads (seconds)</label>
+          <input type="number" id="adCooldownInput" min="0" max="60" value="10" />
+          <button class="btn btn-primary" id="saveAdControllerBtn" style="margin-top:10px;">Save Ad Controller</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>App Force Update Control</h2>
+        <p class="desc">Require users below a minimum app versionCode to update from Google Play before using the app.</p>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:8px;">
+          <input type="checkbox" id="forceUpdateEnabled" style="width:auto;margin:0;" />
+          <span>Enable Force Update</span>
+        </label>
+        <label for="minVersionCodeInput">Minimum Required Version Code</label>
+        <input type="number" id="minVersionCodeInput" min="1" value="1" />
+        <label for="updateTitleInput">Update Dialog Title</label>
+        <input type="text" id="updateTitleInput" value="Update Required" />
+        <label for="updateMessageInput">Update Message</label>
+        <input type="text" id="updateMessageInput" value="A new version of VivahCard is available with new templates and improvements. Please update to continue." />
+        <label for="playStoreUrlInput">Google Play Store URL</label>
+        <input type="text" id="playStoreUrlInput" value="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" />
+        <button class="btn btn-primary" id="saveForceUpdateBtn" style="margin-top:10px;">Save Force Update Config</button>
+      </div>
+    </div>
+  </div>
+</div>
+<input type="file" id="existingCoverInput" accept="image/*" hidden />
+<div class="toast" id="toast"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = 'vivahcard_gh_cfg_v1';
+let pendingNewCoverFile = null;
+let targetExistingCard = null;
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3500);
+}
+
+function getCfg() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+}
+
+function saveCfg(cfg) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+}
+
+function loadCfgInputs() {
+  const cfg = getCfg();
+  $('ghOwner').value = cfg.owner || 'falakabid1848';
+  $('ghRepo').value = cfg.repo || 'vivahcard-invites';
+  if (cfg.token) {
+    $('ghToken').value = cfg.token;
+    $('ghSettingsCard').style.display = 'none';
+    $('ghConnectedCard').style.display = 'block';
+    $('ghConnectedLabel').textContent = `${$('ghOwner').value}/${$('ghRepo').value}`;
+  }
+}
+
+$('editGhBtn').addEventListener('click', () => {
+  $('ghSettingsCard').style.display = 'block';
+  $('ghConnectedCard').style.display = 'none';
+});
+
+function toBase64Utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function arrayBufferToBase64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function stripCoverFromHtml(html) {
+  return html
+    .replace(/<!--VIVAH_COVER_START-->[\s\S]*?<!--VIVAH_COVER_END-->\s*/g, '')
+    .replace(/<meta\s+property="og:image"[^>]*>\s*/gi, '');
+}
+
+function injectCoverIntoHtml(html, imageUrl) {
+  const clean = stripCoverFromHtml(html);
+  const metaTag = `<meta property="og:image" content="${imageUrl}" />`;
+  return /<\/head>/i.test(clean)
+    ? clean.replace(/<\/head>/i, `${metaTag}\n</head>`)
+    : `${metaTag}\n${clean}`;
+}
+
+async function ghGet(path) {
+  const cfg = getCfg();
+  return fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`, {
+    headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
+  });
+}
+
+async function ghPut(path, base64Content, message, sha = null) {
+  const cfg = getCfg();
+  if (!sha) {
+    const check = await ghGet(path);
+    if (check.ok) {
+      const existing = await check.json();
+      sha = existing.sha;
+    }
+  }
+  return fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`, {
+    method: 'PUT',
+    headers: {
+      'Authorization': `Bearer ${cfg.token}`,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ message, content: base64Content, ...(sha ? { sha } : {}) })
+  });
+}
+
+async function ghDelete(path, sha, message) {
+  const cfg = getCfg();
+  return fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`, {
+    method: 'DELETE',
+    headers: {
+      'Authorization': `Bearer ${cfg.token}`,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ message, sha })
+  });
+}
+
+async function loadPublishedCards() {
+  const cfg = getCfg();
+  if (!cfg.owner || !cfg.repo || !cfg.token) return;
+  $('statusPill').textContent = `Connected: ${cfg.owner}/${cfg.repo}`;
+
+  const [cardsRes, coversRes, featRes, catRes, typeRes] = await Promise.all([ghGet('cards'), ghGet('covers'), ghGet('featured.json'), ghGet('categories.json'), ghGet('card_types.json')]);
+  const list = $('list');
+  if (cardsRes.status === 404) {
+    $('count').textContent = '0';
+    list.innerHTML = '<div class="empty">No published cards yet. Upload an HTML file on the left!</div>';
+    return;
+  }
+  if (!cardsRes.ok) {
+    list.innerHTML = '<div class="empty">Could not load repository. Check your username, repo, and token.</div>';
+    return;
+  }
+
+  let featuredList = [];
+  if (featRes.ok) {
+    try {
+      const fd = await featRes.json();
+      featuredList = JSON.parse(decodeURIComponent(escape(atob(fd.content.replace(/\n/g, '')))));
+    } catch {}
+  }
+
+  let categoryMap = {};
+  if (catRes && catRes.ok) {
+    try {
+      const cd = await catRes.json();
+      categoryMap = JSON.parse(decodeURIComponent(escape(atob(cd.content.replace(/\n/g, '')))));
+    } catch {}
+  }
+  const ALL_CATEGORIES = ['Wedding', 'Engagement', 'Birthday', 'House Warming', 'Reception', 'Anniversary', 'Baby Shower', 'Other'];
+
+  let typeMap = {};
+  if (typeRes && typeRes.ok) {
+    try {
+      const td = await typeRes.json();
+      typeMap = JSON.parse(decodeURIComponent(escape(atob(td.content.replace(/\n/g, '')))));
+    } catch {}
+  }
+
+  const coverMap = {};
+  if (coversRes.ok) {
+    const coverFiles = await coversRes.json();
+    coverFiles.forEach(c => {
+      const slug = c.name.replace(/\.[^.]+$/, '');
+      coverMap[slug] = c;
+    });
+  }
+
+  const files = (await cardsRes.json()).filter(f => f.name.endsWith('.html'));
+  files.sort((a, b) => {
+    const sa = a.name.replace(/\.html$/, '');
+    const sb = b.name.replace(/\.html$/, '');
+    const fa = featuredList.includes(sa) ? 1 : 0;
+    const fb = featuredList.includes(sb) ? 1 : 0;
+    return fb - fa || sa.localeCompare(sb);
+  });
+  $('count').textContent = files.length;
+  if (!files.length) {
+    list.innerHTML = '<div class="empty">No published cards yet. Upload an HTML file on the left!</div>';
+    return;
+  }
+  const baseUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}`;
+  list.innerHTML = files.map(f => {
+    const slug = f.name.replace(/\.html$/, '');
+    const publicUrl = `${baseUrl}/cards/${encodeURIComponent(f.name)}`;
+    const cover = coverMap[slug];
+    const isFeat = featuredList.includes(slug);
+    const cat = categoryMap[slug] || 'Wedding';
+    const catOptions = ALL_CATEGORIES.map(c => `<option value="${c}" ${c === cat ? 'selected' : ''}>${c}</option>`).join('');
+    const cardType = (typeMap[slug] || 'auto').toLowerCase();
+    const typeOptions = [
+      { v: 'auto', l: 'Auto' },
+      { v: 'link', l: 'LINK' },
+      { v: 'pdf', l: 'PDF' }
+    ].map(t => `<option value="${t.v}" ${t.v === cardType ? 'selected' : ''}>${t.l}</option>`).join('');
+    const coverUrl = cover ? `${baseUrl}/covers/${encodeURIComponent(cover.name)}?v=${encodeURIComponent(cover.sha.slice(0,6))}` : '';
+    return `
+      <div class="item" style="${isFeat ? 'border-color:#b68938;background:#fffbf3;' : ''}">
+        ${coverUrl ? `<img class="item-cover" src="${coverUrl}" alt="Cover photo" />` : ''}
+        <div class="item-top">
+          <div class="item-info">
+            <h3>${isFeat ? '★ ' : ''}${escapeHtml(slug)}</h3>
+            <p>${escapeHtml(publicUrl)}</p>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select onchange="setCardType('${escapeHtml(slug)}', this.value)" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;background:#fff;">${typeOptions}</select>
+            <select onchange="setCardCategory('${escapeHtml(slug)}', this.value)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:12px;background:#fff;">${catOptions}</select>
+          </div>
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-outline" onclick="toggleFeature('${escapeHtml(slug)}')">${isFeat ? '★ Unfeature' : '☆ Feature (Top)'}</button>
+          <a class="btn btn-outline" href="${publicUrl}" target="_blank" rel="noopener">Open</a>
+          <button class="btn btn-outline" onclick="copyUrl('${escapeHtml(publicUrl)}')">Copy Link</button>
+          <button class="btn btn-outline" onclick="pickCoverFor('${escapeHtml(slug)}','${escapeHtml(f.path)}')">${cover ? 'Change Cover' : 'Add Cover'}</button>
+          ${cover ? `<button class="btn btn-danger" onclick="deleteCover('${escapeHtml(slug)}','${escapeHtml(f.path)}','${escapeHtml(cover.path)}','${escapeHtml(cover.sha)}')">Delete Cover</button>` : ''}
+          <button class="btn btn-danger" onclick="deleteCard('${escapeHtml(f.path)}','${escapeHtml(f.sha)}','${cover ? escapeHtml(cover.path) : ''}','${cover ? escapeHtml(cover.sha) : ''}')">Delete Card</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.setCardType = async (slug, cardType) => {
+  await saveCardType(slug, cardType);
+  showToast(`Card type set to ${cardType.toUpperCase()}`);
+};
+
+async function saveCardType(slug, cardType) {
+  let map = {};
+  let sha = null;
+  const getTypes = await ghGet('card_types.json');
+  if (getTypes.ok) {
+    try {
+      const data = await getTypes.json();
+      sha = data.sha;
+      map = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, '')))));
+    } catch {}
+  }
+  if (!cardType || cardType === 'auto') {
+    delete map[slug];
+  } else {
+    map[slug] = cardType;
+  }
+  await ghPut('card_types.json', toBase64Utf8(JSON.stringify(map, null, 2)), `Set card type for ${slug} to ${cardType}`, sha);
+}
+
+window.setCardCategory = async (slug, category) => {
+  await saveCategory(slug, category);
+  showToast(`Category updated to ${category}`);
+};
+
+async function saveCategory(slug, category) {
+  let map = {};
+  let sha = null;
+  const getCat = await ghGet('categories.json');
+  if (getCat.ok) {
+    try {
+      const data = await getCat.json();
+      sha = data.sha;
+      map = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, '')))));
+    } catch {}
+  }
+  map[slug] = category || 'Wedding';
+  await ghPut('categories.json', toBase64Utf8(JSON.stringify(map, null, 2)), `Set category for ${slug} to ${map[slug]}`, sha);
+}
+
+window.toggleFeature = async (slug) => {
+  const res = await ghGet('featured.json');
+  let list = [];
+  let sha = null;
+  if (res.ok) {
+    const d = await res.json();
+    sha = d.sha;
+    try { list = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, ''))))); } catch {}
+  }
+  if (list.includes(slug)) {
+    list = list.filter(s => s !== slug);
+  } else {
+    list = [slug, ...list];
+  }
+  const put = await ghPut('featured.json', toBase64Utf8(JSON.stringify(list)), `Update featured list`, sha);
+  if (put.ok) {
+    showToast('Updated featured order!');
+    await loadPublishedCards();
+  }
+};
+
+window.copyUrl = (url) => {
+  navigator.clipboard.writeText(url);
+  showToast('Public URL copied!');
+};
+
+window.pickCoverFor = (slug, cardPath) => {
+  targetExistingCard = { slug, cardPath };
+  $('existingCoverInput').click();
+};
+
+$('existingCoverInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file || !targetExistingCard) return;
+  const { slug, cardPath } = targetExistingCard;
+  targetExistingCard = null;
+  await uploadAndAttachCover(slug, cardPath, file);
+});
+
+async function uploadAndAttachCover(slug, cardPath, file) {
+  const cfg = getCfg();
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const coverPath = `covers/${slug}.${ext}`;
+  const buf = await file.arrayBuffer();
+  showToast('Uploading cover photo...');
+  const putCov = await ghPut(coverPath, arrayBufferToBase64(buf), `Upload cover for ${slug}`);
+  if (!putCov.ok) {
+    showToast('Cover upload failed.');
+    return;
+  }
+  const cardRes = await ghGet(cardPath);
+  if (!cardRes.ok) return;
+  const cardData = await cardRes.json();
+  const decodedHtml = decodeURIComponent(escape(atob(cardData.content.replace(/\n/g, ''))));
+  const coverUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${coverPath}`;
+  const updatedHtml = injectCoverIntoHtml(decodedHtml, coverUrl);
+  const putCard = await ghPut(cardPath, toBase64Utf8(updatedHtml), `Attach cover to ${slug}`, cardData.sha);
+  if (putCard.ok) {
+    showToast('Cover photo attached!');
+    await loadPublishedCards();
+  } else {
+    showToast('Failed to update card HTML.');
+  }
+}
+
+window.deleteCover = async (slug, cardPath, coverPath, coverSha) => {
+  await ghDelete(coverPath, coverSha, `Delete cover for ${slug}`);
+  const cardRes = await ghGet(cardPath);
+  if (cardRes.ok) {
+    const cardData = await cardRes.json();
+    const decodedHtml = decodeURIComponent(escape(atob(cardData.content.replace(/\n/g, ''))));
+    const cleanedHtml = stripCoverFromHtml(decodedHtml);
+    await ghPut(cardPath, toBase64Utf8(cleanedHtml), `Remove cover from ${slug}`, cardData.sha);
+  }
+  showToast('Cover photo deleted.');
+  await loadPublishedCards();
+};
+
+window.deleteCard = async (path, sha, coverPath, coverSha) => {
+  const res = await ghDelete(path, sha, `Delete ${path}`);
+  if (coverPath && coverSha) {
+    await ghDelete(coverPath, coverSha, `Delete cover ${coverPath}`);
+  }
+  if (res.ok) {
+    showToast('Card deleted from GitHub Pages.');
+    await loadPublishedCards();
+  } else {
+    showToast('Delete failed.');
+  }
+};
+
+async function publishHtml(slug, html) {
+  const cfg = getCfg();
+  if (!cfg.owner || !cfg.repo || !cfg.token) {
+    showToast('Please connect GitHub Pages settings first.');
+    return;
+  }
+  if (!html.trim()) {
+    showToast('Please select an HTML file or paste HTML code.');
+    return;
+  }
+  const safeSlug = (slug || 'invite-' + Date.now()).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
+  const cardPath = `cards/${safeSlug}.html`;
+
+  let finalHtml = html;
+  if (pendingNewCoverFile) {
+    const ext = (pendingNewCoverFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const coverPath = `covers/${safeSlug}.${ext}`;
+    const buf = await pendingNewCoverFile.arrayBuffer();
+    const covRes = await ghPut(coverPath, arrayBufferToBase64(buf), `Upload cover for ${safeSlug}`);
+    if (covRes.ok) {
+      const coverUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${coverPath}`;
+      finalHtml = injectCoverIntoHtml(finalHtml, coverUrl);
+    }
+  }
+
+  const res = await ghPut(cardPath, toBase64Utf8(finalHtml), `Publish ${safeSlug}.html`);
+  if (res.ok) {
+    await saveCategory(safeSlug, $('categorySelect').value);
+    const chosenType = $('cardTypeSelect').value;
+    if (chosenType && chosenType !== 'auto') {
+      await saveCardType(safeSlug, chosenType);
+    }
+    const publicUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${cardPath}`;
+    $('slugInput').value = '';
+    $('rawHtml').value = '';
+    $('newCoverInput').value = '';
+    $('newCoverPreview').style.display = 'none';
+    pendingNewCoverFile = null;
+    showToast('Published! Link: ' + publicUrl);
+    await loadPublishedCards();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    showToast('Publish failed: ' + (err.message || res.status));
+  }
+}
+
+$('saveGhBtn').addEventListener('click', () => {
+  const cfg = {
+    owner: $('ghOwner').value.trim(),
+    repo: $('ghRepo').value.trim(),
+    token: $('ghToken').value.trim()
+  };
+  saveCfg(cfg);
+  if (cfg.token) {
+    $('ghSettingsCard').style.display = 'none';
+    $('ghConnectedCard').style.display = 'block';
+    $('ghConnectedLabel').textContent = `${cfg.owner}/${cfg.repo}`;
+  }
+  showToast('GitHub Pages settings saved!');
+  loadPublishedCards();
+});
+
+$('newCoverInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  pendingNewCoverFile = file || null;
+  if (file) {
+    const r = new FileReader();
+    r.onload = () => {
+      $('newCoverPreview').src = r.result;
+      $('newCoverPreview').style.display = 'block';
+    };
+    r.readAsDataURL(file);
+  } else {
+    $('newCoverPreview').style.display = 'none';
+  }
+});
+
+const dz = $('dropzone');
+const fi = $('fileInput');
+dz.addEventListener('click', () => fi.click());
+dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', (e) => {
+  e.preventDefault(); dz.classList.remove('drag');
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+fi.addEventListener('change', () => { if (fi.files[0]) handleFile(fi.files[0]); });
+
+function normalizeSvgFontsAndHeader(svgText) {
+  let clean = svgText
+    .replace(/<\?xml[\s\S]*?\?>/gi, '')
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+    .trim();
+  const fontMap = [
+    [/['"]?CormorantUpright[^;'"]*['"]?/gi, "'Cormorant Upright', 'Cormorant Garamond', Georgia, serif"],
+    [/['"]?CormorantSC[^;'"]*['"]?/gi, "'Cormorant SC', 'Cinzel', Georgia, serif"],
+    [/['"]?CormorantGaramond[^;'"]*['"]?/gi, "'Cormorant Garamond', Georgia, serif"],
+    [/['"]?QuillineScript[^;'"]*['"]?/gi, "'Alex Brush', 'Great Vibes', cursive"],
+    [/['"]?GreatVibes[^;'"]*['"]?/gi, "'Great Vibes', cursive"],
+    [/['"]?AlexBrush[^;'"]*['"]?/gi, "'Alex Brush', cursive"],
+    [/['"]?PlayfairDisplay[^;'"]*['"]?/gi, "'Playfair Display', Georgia, serif"],
+    [/['"]?Cinzel[^;'"]*['"]?/gi, "'Cinzel', Georgia, serif"]
+  ];
+  fontMap.forEach(([re, rep]) => { clean = clean.replace(re, rep); });
+
+  const vbMatch = clean.match(/viewBox=["']\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)\s*["']/i);
+  if (vbMatch) {
+    const cx = (parseFloat(vbMatch[1]) / 2).toFixed(3);
+    clean = clean.replace(/<text\b([^>]*)>([\s\S]*?)<\/text>/gi, (full, attrs, inner) => {
+      const mMatch = attrs.match(/transform=["']matrix\(\s*1\s+0\s+0\s+([\d.-]+)\s+([\d.-]+)\s+([\d.-]+)\s*\)["']/i);
+      if (!mMatch) return full;
+      const newAttrs = attrs
+        .replace(/transform=["'][^"']*["']/i, `transform="matrix(1 0 0 ${mMatch[1]} ${cx} ${mMatch[3]})"`)
+        .replace(/\s*text-anchor=["'][^"']*["']/gi, '') + ' text-anchor="middle"';
+      const newInner = inner.replace(/<tspan\b([^>]*)>/gi, (_, ta) => '<tspan x="0"' + ta.replace(/\s*\bx=["'][^"']*["']/gi, '') + '>');
+      return `<text${newAttrs}>${newInner}</text>`;
+    });
+  }
+  return clean;
+}
+
+function wrapSvgAsEditableHtml(svgText, title) {
+  const safeTitle = escapeHtml(title || 'Wedding Invitation');
+  const cleanSvg = normalizeSvgFontsAndHeader(svgText);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0" />
+<title>${safeTitle}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Amiri&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cormorant+SC:wght@300;400;600&family=Cormorant+Upright:wght@300;400;600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#1a0f12;overflow-x:hidden}
+  .vivah-svg-wrap{width:100%;min-height:100%;display:flex;align-items:center;justify-content:center}
+  .vivah-svg-wrap svg{display:block;width:100vw;height:auto;max-height:100vh}
+</style>
+</head>
+<body data-vivah-svg="1">
+  <div class="vivah-svg-wrap">
+    ${cleanSvg}
+  </div>
+</body>
+</html>`;
+}
+
+function handleFile(file) {
+  const baseName = file.name.replace(/\.[^.]+$/, '');
+  if (!$('slugInput').value) {
+    $('slugInput').value = baseName.toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    let content = reader.result || '';
+    if (file.name.toLowerCase().endsWith('.svg') || /^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(content)) {
+      content = wrapSvgAsEditableHtml(content, baseName);
+      showToast('Converted vector .svg to editable card — click Publish Public HTML Link');
+    } else {
+      showToast('Loaded ' + file.name + ' — click Publish Public HTML Link');
+    }
+    $('rawHtml').value = content;
+  };
+  reader.readAsText(file);
+}
+
+$('uploadBtn').addEventListener('click', () => {
+  publishHtml($('slugInput').value, $('rawHtml').value);
+});
+
+let selectedAdFile = null;
+$('adBannerInput').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  selectedAdFile = f || null;
+  if (f) {
+    $('adBannerPreview').src = URL.createObjectURL(f);
+    $('adBannerPreview').style.display = 'block';
+  }
+});
+
+let currentAdBanners = [];
+
+async function fetchCurrentAdBanners() {
+  const cfg = getCfg();
+  const base = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}`;
+  try {
+    const res = await fetch(`${base}/ads/banners.json?t=${Date.now()}`);
+    if (res.ok) {
+      const arr = await res.json();
+      if (Array.isArray(arr)) return arr.filter(b => b && b.enabled !== false && b.imageUrl);
+    }
+  } catch {}
+  try {
+    const res = await fetch(`${base}/ads/banner.json?t=${Date.now()}`);
+    if (res.ok) {
+      const b = await res.json();
+      if (b && b.enabled && b.imageUrl) {
+        return [{ id: 'legacy-1', imageUrl: b.imageUrl, title: b.title || '', linkUrl: b.linkUrl || '', enabled: true, updatedAt: b.updatedAt || Date.now() }];
+      }
+    }
+  } catch {}
+  return [];
+}
+
+function renderAdBannerList() {
+  const container = $('adBannerList');
+  $('adCount').textContent = currentAdBanners.length;
+  if (!currentAdBanners.length) {
+    container.innerHTML = '<div class="empty">No ad banners active. Add one above!</div>';
+    return;
+  }
+  container.innerHTML = currentAdBanners.map((b, idx) => `
+    <div class="item">
+      <img class="item-cover" src="${escapeHtml(b.imageUrl)}" alt="Ad banner ${idx + 1}" />
+      <div class="item-top">
+        <div class="item-info">
+          <h3>Banner #${idx + 1}${b.title ? ' — ' + escapeHtml(b.title) : ''}</h3>
+          <p>${escapeHtml(b.linkUrl || 'No click URL')}</p>
+        </div>
+        <button class="btn btn-danger" onclick="deleteAdBanner('${escapeHtml(b.id || '')}', ${idx})">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function loadAdBanners() {
+  currentAdBanners = await fetchCurrentAdBanners();
+  renderAdBannerList();
+}
+
+window.deleteAdBanner = async (id, idx) => {
+  const cfg = getCfg();
+  if (!cfg.token) {
+    showToast('Connect your GitHub Token first.');
+    return;
+  }
+  const updated = currentAdBanners.filter((b, i) => (id ? b.id !== id : i !== idx));
+  let sha = null;
+  const existing = await ghGet('ads/banners.json');
+  if (existing.ok) {
+    try { sha = (await existing.json()).sha; } catch {}
+  }
+  const putJson = await ghPut('ads/banners.json', toBase64Utf8(JSON.stringify(updated, null, 2)), 'Delete home screen ad banner', sha);
+  if (putJson.ok) {
+    currentAdBanners = updated;
+    renderAdBannerList();
+    showToast('Ad banner deleted.');
+  } else {
+    showToast('Failed to delete ad banner.');
+  }
+};
+
+$('publishAdBtn').addEventListener('click', async () => {
+  const cfg = getCfg();
+  if (!cfg.token) {
+    showToast('Connect your GitHub Token first.');
+    return;
+  }
+  if (!selectedAdFile) {
+    showToast('Please select a banner image first.');
+    return;
+  }
+  const id = 'banner-' + Date.now();
+  const ext = (selectedAdFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const imgPath = `ads/${id}.${ext}`;
+  showToast('Uploading ad banner image...');
+  const buf = await selectedAdFile.arrayBuffer();
+  const putImg = await ghPut(imgPath, arrayBufferToBase64(buf), `Upload ad banner ${id}`);
+  if (!putImg.ok) {
+    showToast('Failed to upload banner image.');
+    return;
+  }
+  const imageUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${imgPath}`;
+  const newBanner = {
+    id,
+    enabled: true,
+    imageUrl,
+    title: $('adTitleInput').value.trim(),
+    linkUrl: $('adLinkInput').value.trim(),
+    updatedAt: Date.now()
+  };
+  const updated = [newBanner, ...currentAdBanners];
+  let sha = null;
+  const existing = await ghGet('ads/banners.json');
+  if (existing.ok) {
+    try { sha = (await existing.json()).sha; } catch {}
+  }
+  const putJson = await ghPut('ads/banners.json', toBase64Utf8(JSON.stringify(updated, null, 2)), `Add ad banner ${id}`, sha);
+  if (putJson.ok) {
+    currentAdBanners = updated;
+    renderAdBannerList();
+    selectedAdFile = null;
+    $('adBannerInput').value = '';
+    $('adTitleInput').value = '';
+    $('adLinkInput').value = '';
+    $('adBannerPreview').style.display = 'none';
+    showToast('Ad banner added!');
+  } else {
+    showToast('Failed to save ad banners list.');
+  }
+});
+
+async function loadForceUpdateConfig() {
+  const cfg = getCfg();
+  try {
+    const res = await fetch(`https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/app_config.json?t=${Date.now()}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    $('forceUpdateEnabled').checked = !!data.forceUpdateEnabled;
+    if (data.minVersionCode) $('minVersionCodeInput').value = data.minVersionCode;
+    if (data.title) $('updateTitleInput').value = data.title;
+    if (data.message) $('updateMessageInput').value = data.message;
+    if (data.playStoreUrl) $('playStoreUrlInput').value = data.playStoreUrl;
+    if (typeof data.requiredVideoAds === 'number') $('requiredVideoAdsInput').value = data.requiredVideoAds;
+    if (typeof data.adCooldownSeconds === 'number') $('adCooldownInput').value = data.adCooldownSeconds;
+    if (typeof data.upiId === 'string') $('upiIdInput').value = data.upiId;
+    if (data.upiPayeeName) $('upiPayeeInput').value = data.upiPayeeName;
+    if (typeof data.upiPriceInr === 'number') $('upiPriceInput').value = data.upiPriceInr;
+    if (typeof data.upiPdfPriceInr === 'number') $('upiPdfPriceInput').value = data.upiPdfPriceInr;
+    if (typeof data.upiVideoPriceInr === 'number') $('upiVideoPriceInput').value = data.upiVideoPriceInr;
+  } catch {}
+}
+
+async function saveAppConfig(statusMsg) {
+  const cfg = getCfg();
+  if (!cfg.token) {
+    showToast('Connect your GitHub Token first.');
+    return;
+  }
+  const reqAds = Math.max(0, Math.min(10, parseInt($('requiredVideoAdsInput').value || '5', 10) || 0));
+  const cooldown = Math.max(0, Math.min(60, parseInt($('adCooldownInput').value || '10', 10) || 0));
+  const upiPrice = Math.max(1, parseInt($('upiPriceInput').value || '299', 10) || 299);
+  const upiPdfPrice = Math.max(1, parseInt($('upiPdfPriceInput').value || '99', 10) || 99);
+  const upiVideoPrice = Math.max(1, parseInt($('upiVideoPriceInput').value || '499', 10) || 499);
+  const payload = {
+    forceUpdateEnabled: $('forceUpdateEnabled').checked,
+    minVersionCode: parseInt($('minVersionCodeInput').value || '1', 10) || 1,
+    title: $('updateTitleInput').value.trim() || 'Update Required',
+    message: $('updateMessageInput').value.trim() || 'Please update VivahCard to the latest version.',
+    playStoreUrl: $('playStoreUrlInput').value.trim() || 'https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite',
+    requiredVideoAds: reqAds,
+    adCooldownSeconds: cooldown,
+    upiId: $('upiIdInput').value.trim(),
+    upiPayeeName: $('upiPayeeInput').value.trim() || 'VivahCard',
+    upiPriceInr: upiPrice,
+    upiPdfPriceInr: upiPdfPrice,
+    upiVideoPriceInr: upiVideoPrice,
+    updatedAt: Date.now()
+  };
+  let sha = null;
+  const existing = await ghGet('app_config.json');
+  if (existing.ok) {
+    try { sha = (await existing.json()).sha; } catch {}
+  }
+  const putJson = await ghPut('app_config.json', toBase64Utf8(JSON.stringify(payload, null, 2)), statusMsg, sha);
+  if (putJson.ok) {
+    showToast(statusMsg + '!');
+  } else {
+    showToast('Failed to save config.');
+  }
+}
+
+$('saveForceUpdateBtn').addEventListener('click', () => saveAppConfig('Force Update config saved'));
+$('saveAdControllerBtn').addEventListener('click', () => saveAppConfig('Ad Controller settings saved'));
+$('saveUpiSettingsBtn').addEventListener('click', () => saveAppConfig('UPI Payment settings saved'));
+
+// ── Website Payment Requests (ntfy.sh + GitHub payments.json) ─────────────────
+const PAY_TOPIC = 'vivahcard_pay_8633936066750748';
+let paymentRecords = [];
+let paymentsSha = null;
+
+function normalizeWaNumber(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.length === 10) return '91' + digits;
+  return digits;
+}
+
+async function savePaymentsJson(records, msg) {
+  const cfg = getCfg();
+  if (!cfg.token) return false;
+  let sha = paymentsSha;
+  if (!sha) {
+    const existing = await ghGet('payments.json');
+    if (existing.ok) {
+      try { sha = (await existing.json()).sha; } catch {}
+    }
+  }
+  const res = await ghPut('payments.json', toBase64Utf8(JSON.stringify(records, null, 2)), msg, sha);
+  if (res.ok) {
+    try {
+      const d = await res.json();
+      paymentsSha = d.content && d.content.sha ? d.content.sha : null;
+    } catch { paymentsSha = null; }
+    return true;
+  }
+  return false;
+}
+
+async function publishShortInvitePage(item) {
+  const cfg = getCfg();
+  if (!cfg.token || !item.customUrl) return item.shortUrl || item.customUrl || '';
+  if (item.shortUrl) return item.shortUrl;
+  let g = '', b = '', t = 'Wedding Invitation';
+  try {
+    const sp = new URL(item.customUrl).searchParams;
+    g = (sp.get('g') || '').trim();
+    b = (sp.get('b') || '').trim();
+    t = (sp.get('t') || 'Wedding Invitation').trim();
+  } catch {}
+  const baseSlug = [g, b].filter(Boolean).join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'invite';
+  const rand = (item.id || String(Date.now())).replace(/[^a-z0-9]/gi, '').slice(-4).toLowerCase() || '1001';
+  const shortDir = `i/${baseSlug}-${rand}`;
+  const filePath = `${shortDir}/index.html`;
+  const pageTitle = g && b ? `${g} & ${b} — ${t}` : `VivahCard — ${t}`;
+  const wrapperHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${escapeHtml(pageTitle)}</title>
+<meta property="og:title" content="${escapeHtml(pageTitle)}" />
+<meta property="og:description" content="You are cordially invited! Tap to open your custom wedding invitation." />
+<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#faf6f1;}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;}</style>
+</head>
+<body>
+<iframe src="${escapeHtml(item.customUrl)}" allow="autoplay; fullscreen" title="${escapeHtml(pageTitle)}"></iframe>
+</body>
+</html>`;
+  const putRes = await ghPut(filePath, toBase64Utf8(wrapperHtml), `Create short invite link ${shortDir}`);
+  if (putRes.ok) {
+    item.shortUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${shortDir}`;
+    return item.shortUrl;
+  }
+  return item.customUrl;
+}
+
+function renderPaymentsList() {
+  const listEl = $('paymentsList');
+  const visible = paymentRecords.filter(r => !r.deleted).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  $('payCount').textContent = visible.length;
+  if (!visible.length) {
+    listEl.innerHTML = '<div class="empty">No website payment requests yet.</div>';
+    return;
+  }
+  listEl.innerHTML = '';
+  visible.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'card-row';
+    row.style.alignItems = 'flex-start';
+    const isVerified = item.status === 'verified';
+    const badgeColor = isVerified ? '#16a34a' : '#d97706';
+    const badgeBg = isVerified ? 'rgba(22,163,74,0.12)' : 'rgba(217,119,6,0.12)';
+    const dt = item.createdAt ? new Date(item.createdAt).toLocaleString() : '—';
+    const linkToUse = item.shortUrl || item.customUrl || '';
+    const info = document.createElement('div');
+    info.style.flex = '1';
+    info.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+        <span style="font-weight:700;color:#4a0e19;font-size:14px;">${escapeHtml(item.holderName || 'Customer')}</span>
+        <span style="background:${badgeBg};color:${badgeColor};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;">${isVerified ? 'Verified' : 'Pending'}</span>
+        <span style="background:var(--blush);color:var(--maroon);padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;text-transform:uppercase;">${escapeHtml(item.orderType === 'pdf' ? 'PDF' : item.orderType === 'video' ? 'VIDEO' : 'WEBSITE')}</span>
+        <span style="font-size:12px;font-weight:700;color:var(--maroon);">₹${escapeHtml(String(item.amount || 299))}</span>
+      </div>
+      <div style="font-size:12px;color:#555;line-height:1.5;">
+        <div><strong>UTR / Txn ID:</strong> <code>${escapeHtml(item.txId || '')}</code></div>
+        <div><strong>WhatsApp:</strong> ${escapeHtml(item.whatsapp || '')} &nbsp;|&nbsp; <strong>Template:</strong> ${escapeHtml(item.slug || '')}</div>
+        ${item.shortUrl ? `<div style="color:#166534;font-size:11px;"><strong>Short Link:</strong> ${escapeHtml(item.shortUrl)}</div>` : ''}
+        <div style="color:#888;font-size:11px;">${escapeHtml(dt)}</div>
+      </div>
+    `;
+    const actions = document.createElement('div');
+    actions.style.display = 'flex';
+    actions.style.gap = '6px';
+    actions.style.flexWrap = 'wrap';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'btn btn-outline btn-sm';
+    copyBtn.textContent = 'Copy Link';
+    copyBtn.onclick = async () => {
+      try { await navigator.clipboard.writeText(item.shortUrl || item.customUrl || ''); showToast('Invitation link copied!'); } catch {}
+    };
+
+    const openBtn = document.createElement('a');
+    openBtn.className = 'btn btn-outline btn-sm';
+    openBtn.textContent = 'Open';
+    openBtn.href = linkToUse || '#';
+    openBtn.target = '_blank';
+    openBtn.rel = 'noopener';
+    openBtn.style.textDecoration = 'none';
+
+    const verifyWaBtn = document.createElement('button');
+    verifyWaBtn.className = 'btn btn-primary btn-sm';
+    verifyWaBtn.textContent = isVerified ? 'Resend WhatsApp' : 'Verify & Send WhatsApp';
+    verifyWaBtn.onclick = async () => {
+      const waDigits = normalizeWaNumber(item.whatsapp);
+      if (!waDigits) {
+        showToast('Invalid WhatsApp number.');
+        return;
+      }
+      verifyWaBtn.disabled = true;
+      verifyWaBtn.textContent = 'Creating Short Link...';
+      try {
+        const shortLink = await publishShortInvitePage(item);
+        if (item.status !== 'verified' || shortLink !== item.customUrl) {
+          item.status = 'verified';
+          item.verifiedAt = item.verifiedAt || Date.now();
+          await savePaymentsJson(paymentRecords, `Verify payment ${item.txId || item.id}`);
+          renderPaymentsList();
+        }
+        const msg = `Namaste ${item.holderName || ''}! Your VivahCard payment (Txn: ${item.txId || ''}) is verified. Here is your custom wedding invitation link:\n\n${shortLink}`;
+        window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+      } finally {
+        verifyWaBtn.disabled = false;
+        verifyWaBtn.textContent = item.status === 'verified' ? 'Resend WhatsApp' : 'Verify & Send WhatsApp';
+      }
+    };
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'btn btn-danger btn-sm';
+    delBtn.textContent = 'Delete';
+    delBtn.onclick = async () => {
+      if (!confirm('Delete this payment request?')) return;
+      item.deleted = true;
+      await savePaymentsJson(paymentRecords, `Delete payment ${item.txId || item.id}`);
+      renderPaymentsList();
+      showToast('Payment request deleted.');
+    };
+
+    actions.append(copyBtn, openBtn, verifyWaBtn, delBtn);
+    row.append(info, actions);
+    listEl.appendChild(row);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function loadPaymentRequests() {
+  const cfg = getCfg();
+  let ghRecords = [];
+  paymentsSha = null;
+  if (cfg.token) {
+    try {
+      const res = await ghGet('payments.json');
+      if (res.ok) {
+        const d = await res.json();
+        paymentsSha = d.sha;
+        ghRecords = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, '')))));
+        if (!Array.isArray(ghRecords)) ghRecords = [];
+      }
+    } catch {}
+  } else if (cfg.owner && cfg.repo) {
+    try {
+      const res = await fetch(`https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/payments.json?t=${Date.now()}`);
+      if (res.ok) {
+        const parsed = await res.json();
+        if (Array.isArray(parsed)) ghRecords = parsed;
+      }
+    } catch {}
+  }
+
+  let ntfyRecords = [];
+  try {
+    const res = await fetch(`https://ntfy.sh/${PAY_TOPIC}/json?poll=1&since=all`);
+    if (res.ok) {
+      const text = await res.text();
+      text.split('\n').forEach(line => {
+        if (!line.trim()) return;
+        try {
+          const ev = JSON.parse(line);
+          if (ev.event === 'message' && ev.message) {
+            const p = JSON.parse(ev.message);
+            if (p && p.txId && p.whatsapp) ntfyRecords.push(p);
+          }
+        } catch {}
+      });
+    }
+  } catch {}
+
+  const byKey = new Map();
+  ghRecords.forEach(r => { if (r && (r.id || r.txId)) byKey.set(r.id || r.txId, r); });
+  let addedNew = false;
+  ntfyRecords.forEach(r => {
+    const k = r.id || r.txId;
+    if (!byKey.has(k)) {
+      byKey.set(k, { ...r, status: r.status || 'pending' });
+      addedNew = true;
+    }
+  });
+  paymentRecords = Array.from(byKey.values());
+  renderPaymentsList();
+
+  if (addedNew && cfg.token) {
+    await savePaymentsJson(paymentRecords, 'Sync new website payment requests');
+  }
+}
+
+$('refreshPaymentsBtn').addEventListener('click', () => {
+  loadPaymentRequests();
+  showToast('Refreshing payment requests...');
+});
+
+// ── Background Music Library ──────────────────────────────────────────────
+let currentMusicLibrary = [];
+
+async function loadMusicLibrary() {
+  const cfg = getCfg();
+  currentMusicLibrary = [];
+  if (cfg.owner && cfg.repo) {
+    try {
+      const res = await fetch(`https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/music/library.json?t=${Date.now()}`);
+      if (res.ok) {
+        const parsed = await res.json();
+        if (Array.isArray(parsed)) currentMusicLibrary = parsed;
+      }
+    } catch {}
+  }
+  if (!currentMusicLibrary.length && cfg.token) {
+    try {
+      const res = await ghGet('music/library.json');
+      if (res.ok) {
+        const d = await res.json();
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, '')))));
+        if (Array.isArray(parsed)) currentMusicLibrary = parsed;
+      }
+    } catch {}
+  }
+  renderMusicLibrary();
+}
+
+function renderMusicLibrary() {
+  $('musicCount').textContent = currentMusicLibrary.length;
+  const el = $('musicLibraryList');
+  if (!currentMusicLibrary.length) {
+    el.innerHTML = '<div class="empty">No background music tracks uploaded yet.</div>';
+    return;
+  }
+  el.innerHTML = '';
+  currentMusicLibrary.forEach((track, idx) => {
+    const row = document.createElement('div');
+    row.className = 'card-row';
+    row.style.flexDirection = 'column';
+    row.style.alignItems = 'stretch';
+    row.style.gap = '8px';
+    row.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong style="font-size:13px;color:#4a0e19;">🎵 ${escapeHtml(track.title || 'Untitled Track')}</strong>
+        <button class="btn btn-danger btn-sm" data-del-music="${idx}">Delete</button>
+      </div>
+      <audio controls preload="none" src="${escapeHtml(track.url || '')}" style="width:100%;height:34px;"></audio>
+    `;
+    row.querySelector('[data-del-music]').addEventListener('click', () => deleteMusicTrack(idx));
+    el.appendChild(row);
+  });
+}
+
+async function deleteMusicTrack(idx) {
+  const cfg = getCfg();
+  if (!cfg.token) {
+    showToast('Connect your GitHub Token first.');
+    return;
+  }
+  const track = currentMusicLibrary[idx];
+  if (!track || !confirm(`Delete "${track.title}"?`)) return;
+  const updated = currentMusicLibrary.filter((_, i) => i !== idx);
+  let sha = null;
+  const existing = await ghGet('music/library.json');
+  if (existing.ok) {
+    try { sha = (await existing.json()).sha; } catch {}
+  }
+  const putJson = await ghPut('music/library.json', toBase64Utf8(JSON.stringify(updated, null, 2)), `Delete music ${track.id}`, sha);
+  if (putJson.ok) {
+    if (track.path) {
+      try {
+        const fRes = await ghGet(track.path);
+        if (fRes.ok) {
+          const fd = await fRes.json();
+          if (fd.sha) await ghDelete(track.path, fd.sha, `Delete audio ${track.path}`);
+        }
+      } catch {}
+    }
+    currentMusicLibrary = updated;
+    renderMusicLibrary();
+    showToast('Music track deleted.');
+  } else {
+    showToast('Failed to update music library.');
+  }
+}
+
+$('uploadMusicBtn').addEventListener('click', async () => {
+  const cfg = getCfg();
+  if (!cfg.token) {
+    showToast('Connect your GitHub Token first.');
+    return;
+  }
+  const file = $('musicFileInput').files[0];
+  if (!file) {
+    showToast('Please select an audio file first.');
+    return;
+  }
+  const title = $('musicTitleInput').value.trim() || file.name.replace(/\.[^.]+$/, '');
+  const id = 'track-' + Date.now();
+  const ext = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
+  const filePath = `music/${id}.${ext}`;
+  $('uploadMusicBtn').disabled = true;
+  $('uploadMusicBtn').textContent = 'Uploading...';
+  showToast('Uploading music track...');
+  try {
+    const buf = await file.arrayBuffer();
+    const putAudio = await ghPut(filePath, arrayBufferToBase64(buf), `Upload music ${title}`);
+    if (!putAudio.ok) throw new Error('Audio upload failed');
+    const url = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${filePath}`;
+    const newTrack = { id, title, url, path: filePath, createdAt: Date.now() };
+    const updated = [newTrack, ...currentMusicLibrary];
+    let sha = null;
+    const existing = await ghGet('music/library.json');
+    if (existing.ok) {
+      try { sha = (await existing.json()).sha; } catch {}
+    }
+    const putJson = await ghPut('music/library.json', toBase64Utf8(JSON.stringify(updated, null, 2)), `Add music ${title}`, sha);
+    if (!putJson.ok) throw new Error('Library save failed');
+    currentMusicLibrary = updated;
+    renderMusicLibrary();
+    $('musicTitleInput').value = '';
+    $('musicFileInput').value = '';
+    showToast('Music track added to library!');
+  } catch (e) {
+    showToast('Failed to upload music track.');
+  } finally {
+    $('uploadMusicBtn').disabled = false;
+    $('uploadMusicBtn').textContent = 'Upload & Add Music';
+  }
+});
+
+function switchAdminTab(tabName) {
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === tabName));
+  try { sessionStorage.setItem('vivahcard_admin_tab', tabName); } catch {}
+}
+
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab));
+});
+$('statusPill').addEventListener('click', () => switchAdminTab('settings'));
+
+$('cardSearchInput').addEventListener('input', (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  $('list').querySelectorAll('.item').forEach(item => {
+    const txt = item.textContent.toLowerCase();
+    item.style.display = !q || txt.includes(q) ? '' : 'none';
+  });
+});
+
+setInterval(() => {
+  if ($('navCardsCount') && $('count')) $('navCardsCount').textContent = $('count').textContent;
+  if ($('navPayCount') && $('payCount')) $('navPayCount').textContent = $('payCount').textContent;
+  if ($('navMusicCount') && $('musicCount')) $('navMusicCount').textContent = $('musicCount').textContent;
+  if ($('navAdsCount') && $('adCount')) $('navAdsCount').textContent = $('adCount').textContent;
+}, 500);
+
+try {
+  const savedTab = sessionStorage.getItem('vivahcard_admin_tab');
+  if (savedTab && document.querySelector(`.nav-tab[data-tab="${savedTab}"]`)) {
+    switchAdminTab(savedTab);
+  } else if (!getCfg().token) {
+    switchAdminTab('settings');
+  }
+} catch {}
+
+loadCfgInputs();
+loadPublishedCards();
+loadAdBanners();
+loadForceUpdateConfig();
+loadPaymentRequests();
+loadMusicLibrary();
+</script>
+</body>
+</html>

@@ -1113,7 +1113,8 @@ async function publishShortInvitePage(item) {
   } catch {}
   const baseSlug = [g, b].filter(Boolean).join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'invite';
   const rand = (item.id || String(Date.now())).replace(/[^a-z0-9]/gi, '').slice(-4).toLowerCase() || '1001';
-  const filePath = `i/${baseSlug}-${rand}.html`;
+  const shortDir = `i/${baseSlug}-${rand}`;
+  const filePath = `${shortDir}/index.html`;
   const pageTitle = g && b ? `${g} & ${b} — ${t}` : `VivahCard — ${t}`;
   const wrapperHtml = `<!DOCTYPE html>
 <html lang="en">
@@ -1129,9 +1130,9 @@ async function publishShortInvitePage(item) {
 <iframe src="${escapeHtml(item.customUrl)}" allow="autoplay; fullscreen" title="${escapeHtml(pageTitle)}"></iframe>
 </body>
 </html>`;
-  const putRes = await ghPut(filePath, toBase64Utf8(wrapperHtml), `Create short invite link ${filePath}`);
+  const putRes = await ghPut(filePath, toBase64Utf8(wrapperHtml), `Create short invite link ${shortDir}`);
   if (putRes.ok) {
-    item.shortUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${filePath}`;
+    item.shortUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${shortDir}`;
     return item.shortUrl;
   }
   return item.customUrl;
