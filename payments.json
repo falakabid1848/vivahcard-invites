@@ -46,7 +46,8 @@
     "amount": 299,
     "createdAt": 1796713135419,
     "status": "verified",
-    "verifiedAt": 1796713705582
+    "verifiedAt": 1796713705582,
+    "deleted": true
   },
   {
     "id": "pay_1796715140520_i1wv2",
