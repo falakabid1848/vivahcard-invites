@@ -9,7 +9,8 @@
     "amount": 299,
     "createdAt": 1796666394334,
     "status": "verified",
-    "verifiedAt": 1796666435918
+    "verifiedAt": 1796666435918,
+    "deleted": true
   },
   {
     "id": "pay_1796704787130_paoo9",
