@@ -785,7 +785,7 @@ function renderCategories() {
 function renderGrid() {
   const q = searchQuery.trim().toLowerCase();
   const list = allCards.filter(c => {
-    const tabMatch = activeTab === 'pdf' ? c.isSvg : !c.isSvg;
+    const tabMatch = activeTab === 'pdf' ? true : !c.isSvg;
     const catMatch = activeCategory === 'All' ? true : activeCategory === 'Favorites' ? favorites.has(c.slug) : c.category.toLowerCase() === activeCategory.toLowerCase();
     const searchMatch = !q || c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q);
     return tabMatch && catMatch && searchMatch;
@@ -797,8 +797,8 @@ function renderGrid() {
   }
 
   $('cardGrid').innerHTML = list.map((c, idx) => {
-    const badgeClass = activeTab === 'video' ? 'badge-video' : c.isSvg ? 'badge-pdf' : 'badge-link';
-    const badgeText = activeTab === 'video' ? 'VIDEO' : c.isSvg ? 'PDF' : 'LINK';
+    const badgeClass = activeTab === 'video' ? 'badge-video' : (activeTab === 'pdf' || c.isSvg) ? 'badge-pdf' : 'badge-link';
+    const badgeText = activeTab === 'video' ? 'VIDEO' : (activeTab === 'pdf' || c.isSvg) ? 'PDF' : 'LINK';
     const isFav = favorites.has(c.slug);
     const delayMs = Math.min(idx * 40, 400);
     return `
@@ -922,7 +922,7 @@ function buildEditorFields() {
         </div>
       </div>
       <div class="actions-bar">
-        <button class="btn primary" id="btnGenCustomUrl">Generate Custom URL</button>
+        <button class="btn primary" id="btnGenCustomUrl">${activeTab === 'pdf' ? 'Download / Save as PDF' : activeTab === 'video' ? 'Create Video Invitation' : 'Generate Custom URL'}</button>
       </div>
     `;
     ['edTitle','edGroom','edBride','edDate','edTime','edVenue','edAddress'].forEach(id => $(id).addEventListener('input', updatePreviewFrame));
@@ -982,8 +982,9 @@ function buildEditorFields() {
       if (currentColorTheme) p.set('th', currentColorTheme);
       if (currentIncludeRsvp) p.set('r', '1');
       if (currentRemoveWatermark) p.set('w', '1');
+      if (activeTab === 'pdf' || activeTab === 'video') p.set('mode', activeTab);
       pendingCustomUrl = `${BASE}/view.html?${p.toString()}`;
-      openPayGateModal(activeTab === 'video' ? 'video' : 'link');
+      openPayGateModal(activeTab === 'pdf' ? 'pdf' : activeTab === 'video' ? 'video' : 'link');
     });
     $('btnCopyCustomUrl').addEventListener('click', () => {
       const val = $('customUrlOutput').value;
@@ -1154,6 +1155,14 @@ function generateEditedHtml() {
   if (currentIncludeRsvp) {
     const rsvp = `<div style="max-width:480px;margin:18px auto;padding:16px;border-radius:14px;background:#fffaf5;border:1px solid #d4af37;text-align:center;font-family:sans-serif;"><h3 style="color:#6a1b2e;margin-bottom:8px;">RSVP &amp; Wishes</h3><input placeholder="Your Name" style="width:100%;padding:8px;margin-bottom:6px;border-radius:8px;border:1px solid #d4af37;" /><button onclick="this.nextElementSibling.style.display='block'" style="width:100%;padding:10px;border:none;border-radius:8px;background:#6a1b2e;color:#fff;font-weight:bold;">Send RSVP</button><div style="display:none;margin-top:6px;color:#2e7d32;font-size:12px;">Thank you! RSVP recorded.</div></div>`;
     out = out.replace(/<\/body>/i, `${rsvp}</body>`);
+  }
+  if (activeTab === 'pdf') {
+    const noFlowersCss = `<style id="vcPdfNoFlowers">#fall,#fall *,.fall,.petals,i.p,.sparkles,.sp,.scroll-hint{display:none !important;animation:none !important;opacity:0 !important;}</style>`;
+    out = out.replace(/<\/head>/i, `${noFlowersCss}</head>`);
+  }
+  if (activeTab === 'video') {
+    const autoScrollScript = `<script>(function(){setTimeout(function(){var app=document.getElementById('app');var pages=document.querySelectorAll('.page');if(app&&pages.length>1){app.scrollTo({top:pages[1].offsetTop||app.clientHeight,behavior:'smooth'});}else if(pages.length>1){pages[1].scrollIntoView({behavior:'smooth'});}else{window.scrollTo({top:document.documentElement.scrollHeight/2,behavior:'smooth'});}},8000);})();<\/script>`;
+    out = out.replace(/<\/body>/i, `${autoScrollScript}</body>`);
   }
   if (!currentRemoveWatermark) {
     const wm = `<a href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(106,27,46,0.92);color:#fff;padding:6px 14px;border-radius:999px;font-family:sans-serif;font-size:11px;font-weight:600;text-decoration:none;border:1px solid rgba(212,175,55,0.75);white-space:nowrap;">✦ Made with VivahCard • Get App</a>`;
