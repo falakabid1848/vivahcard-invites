@@ -242,14 +242,18 @@
       </div>
 
       <div class="card" style="margin-top:18px;">
-        <h2>Website UPI Payment Settings (₹299)</h2>
-        <p class="desc">Configure your UPI ID and payee name for website custom link payments (₹299).</p>
+        <h2>Website UPI Payment Settings</h2>
+        <p class="desc">Configure your UPI ID, payee name, and separate prices for Website Links, PDF Cards, and Video Invitations.</p>
         <label for="upiIdInput">Your UPI ID (VPA)</label>
         <input type="text" id="upiIdInput" placeholder="e.g. yourname@okicici or 9876543210@ybl" />
         <label for="upiPayeeInput">Payee / Business Name</label>
         <input type="text" id="upiPayeeInput" value="VivahCard" placeholder="e.g. VivahCard" />
         <label for="upiPriceInput">Website Link Price (₹ INR)</label>
         <input type="number" id="upiPriceInput" min="1" max="9999" value="299" />
+        <label for="upiPdfPriceInput">PDF Card Price (₹ INR)</label>
+        <input type="number" id="upiPdfPriceInput" min="1" max="9999" value="99" />
+        <label for="upiVideoPriceInput">Video Invitation Price (₹ INR)</label>
+        <input type="number" id="upiVideoPriceInput" min="1" max="9999" value="499" />
         <button class="btn btn-primary" id="saveUpiSettingsBtn" style="margin-top:10px;">Save UPI Settings</button>
       </div>
     </div>
@@ -950,6 +954,8 @@ async function loadForceUpdateConfig() {
     if (typeof data.upiId === 'string') $('upiIdInput').value = data.upiId;
     if (data.upiPayeeName) $('upiPayeeInput').value = data.upiPayeeName;
     if (typeof data.upiPriceInr === 'number') $('upiPriceInput').value = data.upiPriceInr;
+    if (typeof data.upiPdfPriceInr === 'number') $('upiPdfPriceInput').value = data.upiPdfPriceInr;
+    if (typeof data.upiVideoPriceInr === 'number') $('upiVideoPriceInput').value = data.upiVideoPriceInr;
   } catch {}
 }
 
@@ -962,6 +968,8 @@ async function saveAppConfig(statusMsg) {
   const reqAds = Math.max(0, Math.min(10, parseInt($('requiredVideoAdsInput').value || '5', 10) || 0));
   const cooldown = Math.max(0, Math.min(60, parseInt($('adCooldownInput').value || '10', 10) || 0));
   const upiPrice = Math.max(1, parseInt($('upiPriceInput').value || '299', 10) || 299);
+  const upiPdfPrice = Math.max(1, parseInt($('upiPdfPriceInput').value || '99', 10) || 99);
+  const upiVideoPrice = Math.max(1, parseInt($('upiVideoPriceInput').value || '499', 10) || 499);
   const payload = {
     forceUpdateEnabled: $('forceUpdateEnabled').checked,
     minVersionCode: parseInt($('minVersionCodeInput').value || '1', 10) || 1,
@@ -973,6 +981,8 @@ async function saveAppConfig(statusMsg) {
     upiId: $('upiIdInput').value.trim(),
     upiPayeeName: $('upiPayeeInput').value.trim() || 'VivahCard',
     upiPriceInr: upiPrice,
+    upiPdfPriceInr: upiPdfPrice,
+    upiVideoPriceInr: upiVideoPrice,
     updatedAt: Date.now()
   };
   let sha = null;
@@ -1086,6 +1096,7 @@ function renderPaymentsList() {
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
         <span style="font-weight:700;color:#4a0e19;font-size:14px;">${escapeHtml(item.holderName || 'Customer')}</span>
         <span style="background:${badgeBg};color:${badgeColor};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;">${isVerified ? 'Verified' : 'Pending'}</span>
+        <span style="background:var(--blush);color:var(--maroon);padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;text-transform:uppercase;">${escapeHtml(item.orderType === 'pdf' ? 'PDF' : item.orderType === 'video' ? 'VIDEO' : 'WEBSITE')}</span>
         <span style="font-size:12px;font-weight:700;color:var(--maroon);">₹${escapeHtml(String(item.amount || 299))}</span>
       </div>
       <div style="font-size:12px;color:#555;line-height:1.5;">

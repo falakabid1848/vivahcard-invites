@@ -37,6 +37,28 @@
   }
 
   const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const svgParam = params.get('svg') || '';
+  if (svgParam) {
+    try {
+      const edits = JSON.parse(decodeURIComponent(escape(atob(svgParam))));
+      if (Array.isArray(edits)) {
+        let idx = 0;
+        html = html.replace(/(<text\b[^>]*>)([\s\S]*?)(<\/text>)/gi, (full, open, inner, close) => {
+          const val = edits[idx++];
+          if (val === undefined) return full;
+          const lines = String(val).split('\n');
+          if (/<tspan\b/i.test(inner)) {
+            let tIdx = 0;
+            const newInner = inner.replace(/(<tspan\b[^>]*>)([\s\S]*?)(<\/tspan>)/gi, (tf, to, ti, tc) => {
+              return to + esc(lines[tIdx++] || '') + tc;
+            });
+            return open + newInner + close;
+          }
+          return open + esc(val) + close;
+        });
+      }
+    } catch {}
+  }
   const extractDefaults = (rawHtml) => {
     const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
     const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();

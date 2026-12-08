@@ -432,7 +432,7 @@
   <div class="modal-box" style="max-width:520px;height:auto;max-height:92vh;overflow-y:auto;">
     <div class="modal-head">
       <div>
-        <h2 style="font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--wine-dark);">Get Your Custom Invitation Link</h2>
+        <h2 id="payGateTitle" style="font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--wine-dark);">Get Your Custom Invitation Link</h2>
       </div>
       <button class="pill-btn" id="closePayGateBtn">✕ Close</button>
     </div>
@@ -440,7 +440,7 @@
       <!-- Option 1: Free on Android App -->
       <div style="background:linear-gradient(135deg,#fffaf3,#fdf2e4);border:1.5px solid #e6d8cc;border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(43,29,32,0.05);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-          <span style="font-weight:800;font-size:15px;color:#4d091d;">Generate Free Link Using Android App</span>
+          <span id="payFreeLabel" style="font-weight:800;font-size:15px;color:#4d091d;">Generate Free Link Using Android App</span>
           <span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:0.4px;">FREE</span>
         </div>
         <p style="font-size:12.5px;color:#5c4b4e;line-height:1.45;margin-bottom:13px;">
@@ -465,7 +465,7 @@
       <!-- Option 2: Paid UPI QR -->
       <div style="background:#fff;border:1.5px solid #d4af37;border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(200,155,60,0.12);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-          <span style="font-weight:800;font-size:15px;color:#4d091d;">Instant Website Link via UPI</span>
+          <span id="payPaidLabel" style="font-weight:800;font-size:15px;color:#4d091d;">Instant Website Link via UPI</span>
           <span id="payPriceBadge" style="background:linear-gradient(135deg,#7b1e32,#4d091d);color:#fff;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;">₹299</span>
         </div>
         <div id="payQrWrap" style="text-align:center;background:linear-gradient(180deg,#fcf8f2,#f7efe4);border:1px solid #e6d8cc;border-radius:14px;padding:14px;margin-bottom:13px;">
@@ -545,8 +545,11 @@ let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
 let siteUpiId = '';
 let siteUpiPayee = 'VivahCard';
 let sitePriceInr = 299;
+let sitePdfPriceInr = 99;
+let siteVideoPriceInr = 499;
 let sitePlayUrl = 'https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite';
 let pendingCustomUrl = '';
+let pendingOrderType = 'link';
 let musicLibrary = [];
 let previewAudioObj = null;
 
@@ -580,6 +583,8 @@ async function loadSitePaymentConfig() {
         if (typeof d.upiId === 'string') siteUpiId = d.upiId.trim();
         if (d.upiPayeeName) siteUpiPayee = d.upiPayeeName.trim();
         if (typeof d.upiPriceInr === 'number' && d.upiPriceInr > 0) sitePriceInr = d.upiPriceInr;
+        if (typeof d.upiPdfPriceInr === 'number' && d.upiPdfPriceInr > 0) sitePdfPriceInr = d.upiPdfPriceInr;
+        if (typeof d.upiVideoPriceInr === 'number' && d.upiVideoPriceInr > 0) siteVideoPriceInr = d.upiVideoPriceInr;
         if (d.playStoreUrl) sitePlayUrl = d.playStoreUrl.trim();
         break;
       }
@@ -864,8 +869,15 @@ function buildEditorFields() {
     pane.querySelectorAll('textarea[data-svg-idx]').forEach(ta => ta.addEventListener('input', updatePreviewFrame));
     $('chkWatermark').addEventListener('change', (e) => { currentRemoveWatermark = e.target.checked; updatePreviewFrame(); });
     $('btnPrintPdf').addEventListener('click', () => {
-      const win = $('previewFrame').contentWindow;
-      if (win) { win.focus(); win.print(); }
+      const edits = [];
+      $('editorPane').querySelectorAll('textarea[data-svg-idx]').forEach(ta => {
+        edits[parseInt(ta.dataset.svgIdx, 10)] = ta.value;
+      });
+      const svgB64 = btoa(unescape(encodeURIComponent(JSON.stringify(edits))));
+      const p = new URLSearchParams({ tpl: currentCard.slug, svg: svgB64 });
+      if (currentRemoveWatermark) p.set('w', '1');
+      pendingCustomUrl = `${BASE}/view.html?${p.toString()}`;
+      openPayGateModal('pdf');
     });
   } else {
     currentTemplateDefaults = extractTemplateDefaults(currentRawHtml);
@@ -971,7 +983,7 @@ function buildEditorFields() {
       if (currentIncludeRsvp) p.set('r', '1');
       if (currentRemoveWatermark) p.set('w', '1');
       pendingCustomUrl = `${BASE}/view.html?${p.toString()}`;
-      openPayGateModal();
+      openPayGateModal(activeTab === 'video' ? 'video' : 'link');
     });
     $('btnCopyCustomUrl').addEventListener('click', () => {
       const val = $('customUrlOutput').value;
@@ -1190,11 +1202,28 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
 const PAY_TOPIC = 'vivahcard_pay_8633936066750748';
 
-async function openPayGateModal() {
+function getActiveOrderPrice() {
+  if (pendingOrderType === 'pdf') return sitePdfPriceInr;
+  if (pendingOrderType === 'video') return siteVideoPriceInr;
+  return sitePriceInr;
+}
+
+async function openPayGateModal(orderType = 'link') {
+  pendingOrderType = orderType;
   await loadSitePaymentConfig();
+  const activePrice = getActiveOrderPrice();
+  const titles = {
+    pdf: ['Download Custom PDF Card', 'Download Free PDF Using Android App', 'Instant Custom PDF via UPI'],
+    video: ['Get Your Video Invitation', 'Create Free Video Invite in Android App', 'Instant Video Invitation via UPI'],
+    link: ['Get Your Custom Invitation Link', 'Generate Free Link Using Android App', 'Instant Website Link via UPI']
+  };
+  const lbls = titles[pendingOrderType] || titles.link;
+  $('payGateTitle').textContent = lbls[0];
+  $('payFreeLabel').textContent = lbls[1];
+  $('payPaidLabel').textContent = lbls[2];
   $('payPlayStoreBtn').href = sitePlayUrl;
-  $('payPriceBadge').textContent = `₹${sitePriceInr}`;
-  $('payAmtLabel').textContent = sitePriceInr;
+  $('payPriceBadge').textContent = `₹${activePrice}`;
+  $('payAmtLabel').textContent = activePrice;
   $('payErrorMsg').style.display = 'none';
   $('paySuccessBox').style.display = 'none';
   $('payFormFields').style.display = 'flex';
@@ -1202,8 +1231,8 @@ async function openPayGateModal() {
   $('btnSubmitPayment').textContent = 'Submit Payment Details';
 
   if (siteUpiId) {
-    const note = `VivahCard ${currentCard ? currentCard.slug : 'Invite'}`;
-    const upiUri = `upi://pay?pa=${encodeURIComponent(siteUpiId)}&pn=${encodeURIComponent(siteUpiPayee)}&am=${encodeURIComponent(sitePriceInr)}&cu=INR&tn=${encodeURIComponent(note)}`;
+    const note = `VivahCard ${pendingOrderType.toUpperCase()} ${currentCard ? currentCard.slug : 'Invite'}`;
+    const upiUri = `upi://pay?pa=${encodeURIComponent(siteUpiId)}&pn=${encodeURIComponent(siteUpiPayee)}&am=${encodeURIComponent(activePrice)}&cu=INR&tn=${encodeURIComponent(note)}`;
     $('payQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
     $('payQrBox').style.display = 'inline-block';
     $('payUpiText').textContent = `UPI ID: ${siteUpiId}`;
@@ -1262,11 +1291,12 @@ $('btnSubmitPayment').addEventListener('click', async () => {
   const record = {
     id: 'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
     slug: currentCard ? currentCard.slug : '',
+    orderType: pendingOrderType,
     customUrl: pendingCustomUrl,
     txId,
     holderName,
     whatsapp,
-    amount: sitePriceInr,
+    amount: getActiveOrderPrice(),
     createdAt: Date.now(),
     status: 'pending'
   };
