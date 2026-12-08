@@ -50,9 +50,25 @@
   const rsvp = params.get('r') === '1';
   const noWm = params.get('w') === '1';
 
+  const replaceSvgClass = (htmlStr, cls, val) => {
+    const re = new RegExp(`(<text\\b[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>)([\\s\\S]*?)(<\\/text>)`, 'gi');
+    return htmlStr.replace(re, (full, o, inner, c) => {
+      if (/<tspan\b/i.test(inner)) {
+        let done = false;
+        const ni = inner.replace(/(<tspan\b[^>]*>)([\s\S]*?)(<\/tspan>)/gi, (tf, to, ti, tc) => {
+          if (!done) { done = true; return to + val + tc; }
+          return to + tc;
+        });
+        return o + ni + c;
+      }
+      return o + val + c;
+    });
+  };
+
   if (t) {
     html = html.replace(/(<(?:div|p|span)[^>]*class="[^"]*(?:label|kick)[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/i, `$1${t}$3`);
     html = html.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Event\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<\/p>)/gi, `$1${t}$3`);
+    html = replaceSvgClass(html, 't-kicker', t);
   }
   let nameIdx = 0;
   html = html.replace(/(<h1[^>]*class="[^"]*\b(?:name|nm)\b[^"]*"[^>]*>)([\s\S]*?)(<\/h1>)/gi, (full, o, inner, c) => {
@@ -61,12 +77,16 @@
     if (nameIdx % 2 === 0 && b) return o + b + c;
     return full;
   });
+  if (g) html = replaceSvgClass(html, 't-name1', g);
+  if (b) html = replaceSvgClass(html, 't-name2', b);
   if (g || b) {
+    html = html.replace(/(<h2[^>]*class="[^"]*\bp2-title\b[^"]*"[^>]*>)([\s\S]*?)(<\/h2>)/gi, `$1${g || 'Groom'} &amp; ${b || 'Bride'}$3`);
     html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${g || 'Groom'} &amp; ${b || 'Bride'}${t ? ' – ' + t : ''}</title>`);
   }
   if (d) {
     html = html.replace(/(<(?:div|p|span)[^>]*class="[^"]*\b(?:date-num|date)\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/i, `$1${d}$3`);
     html = html.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Date\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<\/p>)/gi, `$1${d}$3`);
+    html = replaceSvgClass(html, 't-date', tm ? `${d} · ${tm}` : d);
   }
   if (tm) {
     if (/(<(?:div|p|span)[^>]*class="[^"]*\btime\b[^"]*"[^>]*>)/i.test(html)) {
@@ -87,8 +107,16 @@
       if (tail.startsWith('<br')) return o + v + tail;
       return o + v + tail;
     });
+    html = replaceSvgClass(html, 't-venue', v);
   }
   if (addr) {
+    if (/\bt-addr1\b/i.test(html)) {
+      const parts = addr.split(',').map(s => s.trim()).filter(Boolean);
+      const a1 = parts.length > 1 ? parts.slice(0, Math.ceil(parts.length / 2)).join(', ') : addr;
+      const a2 = parts.length > 1 ? parts.slice(Math.ceil(parts.length / 2)).join(', ') : '';
+      html = replaceSvgClass(html, 't-addr1', a1);
+      html = replaceSvgClass(html, 't-addr2', a2);
+    }
     if (/(<(?:div|p|span)[^>]*class="[^"]*\baddress\b[^"]*"[^>]*>)/i.test(html)) {
       html = html.replace(/(<(?:div|p|span)[^>]*class="[^"]*\baddress\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/gi, `$1${addr}$3`);
     } else if (/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Address\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)/i.test(html)) {
@@ -98,6 +126,12 @@
     } else {
       html = html.replace(/(<(?:div|p|span|h2)[^>]*class="[^"]*\b(?:venue|place|home)\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span|h2)>)/i, `$1$2, ${addr}$3`);
     }
+  }
+  if (v || addr || d || tm) {
+    html = html.replace(/(<div[^>]*class="[^"]*\bp2-venue\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/gi, (full, o, inner, c) => {
+      const dateLine = tm ? `${d || ''} · ${tm}` : (d || '');
+      return `${o}<strong>${v || ''}</strong>${addr ? '<br>' + addr : ''}${dateLine ? '<br>' + dateLine : ''}${c}`;
+    });
   }
   if (d || v) {
     html = html.replace(/(<p[^>]*class="[^"]*\bfoot\b[^"]*"[^>]*>)([^<\n]+)(<br[\s\S]*?<\/p>)/i, (full, o, firstLine, rest) => {

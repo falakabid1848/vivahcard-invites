@@ -814,10 +814,13 @@ function buildEditorFields() {
       const lbl = [...doc.querySelectorAll('.lbl')].find(el => el.textContent.trim().toLowerCase() === lblName);
       return lbl && lbl.nextElementSibling ? lbl.nextElementSibling : null;
     };
-    const names = [...doc.querySelectorAll('h1.name, .name, h1.nm, .nm')].map(el => el.textContent.trim()).filter(Boolean);
-    const titleEl = doc.querySelector('.label, .kick') || findLblVal('event');
-    const dateEl = doc.querySelector('.date-num, .date') || findLblVal('date');
-    const venueEl = doc.querySelector('.venue, .place') || findLblVal('venue');
+    const names = [...doc.querySelectorAll('h1.name, .name, h1.nm, .nm, .t-name1, .t-name2')].map(el => el.textContent.trim()).filter(Boolean);
+    const titleEl = doc.querySelector('.label, .kick, .t-kicker') || findLblVal('event');
+    const dateEl = doc.querySelector('.date-num, .date, .t-date') || findLblVal('date');
+    const venueEl = doc.querySelector('.venue, .place, .t-venue') || findLblVal('venue');
+    const addr1El = doc.querySelector('.t-addr1');
+    const addr2El = doc.querySelector('.t-addr2');
+    const initialAddr = [addr1El && addr1El.textContent.trim(), addr2El && addr2El.textContent.trim()].filter(Boolean).join(', ');
     const initialVenue = venueEl ? (venueEl.childNodes[0] && venueEl.childNodes[0].nodeType === 3 ? venueEl.childNodes[0].textContent.trim() : venueEl.textContent.trim()) : 'At Home';
     pane.innerHTML = `
       <div class="field"><label>Title / Occasion</label><input id="edTitle" value="${escapeHtml(titleEl ? titleEl.textContent.trim() : 'Marriage Reception')}" /></div>
@@ -826,7 +829,7 @@ function buildEditorFields() {
       <div class="field"><label>Date</label><input id="edDate" value="${escapeHtml(dateEl ? dateEl.textContent.trim() : '10 January 2027')}" /></div>
       <div class="field"><label>Event Time (Optional)</label><input id="edTime" placeholder="e.g. 7:00 PM onwards" /></div>
       <div class="field"><label>Venue</label><input id="edVenue" value="${escapeHtml(initialVenue || 'At Home')}" /></div>
-      <div class="field"><label>Address (Optional)</label><input id="edAddress" placeholder="e.g. MG Road, Kochi, Kerala" /></div>
+      <div class="field"><label>Address (Optional)</label><input id="edAddress" value="${escapeHtml(initialAddr)}" placeholder="e.g. MG Road, Kochi, Kerala" /></div>
       <div class="field">
         <label>Background Music (From Library)</label>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -966,9 +969,25 @@ function generateEditedHtml() {
   const addr = $('edAddress') ? escapeHtml($('edAddress').value.trim()) : '';
   const bgUrl = $('edMusic') ? $('edMusic').value : '';
 
+  const replaceSvgClass = (htmlStr, cls, val) => {
+    const re = new RegExp(`(<text\\b[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>)([\\s\\S]*?)(<\\/text>)`, 'gi');
+    return htmlStr.replace(re, (full, o, inner, c) => {
+      if (/<tspan\b/i.test(inner)) {
+        let done = false;
+        const ni = inner.replace(/(<tspan\b[^>]*>)([\s\S]*?)(<\/tspan>)/gi, (tf, to, ti, tc) => {
+          if (!done) { done = true; return to + val + tc; }
+          return to + tc;
+        });
+        return o + ni + c;
+      }
+      return o + val + c;
+    });
+  };
+
   if (t) {
     out = out.replace(/(<(?:div|p|span)[^>]*class="[^"]*(?:label|kick)[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/i, `$1${t}$3`);
     out = out.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Event\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<\/p>)/gi, `$1${t}$3`);
+    out = replaceSvgClass(out, 't-kicker', t);
   }
   let nameIdx = 0;
   out = out.replace(/(<h1[^>]*class="[^"]*\b(?:name|nm)\b[^"]*"[^>]*>)([\s\S]*?)(<\/h1>)/gi, (full, o, inner, c) => {
@@ -977,12 +996,16 @@ function generateEditedHtml() {
     if (nameIdx % 2 === 0 && b) return o + b + c;
     return full;
   });
+  if (g) out = replaceSvgClass(out, 't-name1', g);
+  if (b) out = replaceSvgClass(out, 't-name2', b);
   if (g || b) {
+    out = out.replace(/(<h2[^>]*class="[^"]*\bp2-title\b[^"]*"[^>]*>)([\s\S]*?)(<\/h2>)/gi, `$1${g || 'Groom'} &amp; ${b || 'Bride'}$3`);
     out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${g || 'Groom'} &amp; ${b || 'Bride'}${t ? ' – ' + t : ''}</title>`);
   }
   if (d) {
     out = out.replace(/(<(?:div|p|span)[^>]*class="[^"]*\b(?:date-num|date)\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/i, `$1${d}$3`);
     out = out.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Date\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<\/p>)/gi, `$1${d}$3`);
+    out = replaceSvgClass(out, 't-date', tm ? `${d} · ${tm}` : d);
   }
   if (tm) {
     if (/(<(?:div|p|span)[^>]*class="[^"]*\btime\b[^"]*"[^>]*>)/i.test(out)) {
@@ -1003,8 +1026,16 @@ function generateEditedHtml() {
       if (tail.startsWith('<br')) return o + v + tail;
       return o + v + tail;
     });
+    out = replaceSvgClass(out, 't-venue', v);
   }
   if (addr) {
+    if (/\bt-addr1\b/i.test(out)) {
+      const parts = addr.split(',').map(s => s.trim()).filter(Boolean);
+      const a1 = parts.length > 1 ? parts.slice(0, Math.ceil(parts.length / 2)).join(', ') : addr;
+      const a2 = parts.length > 1 ? parts.slice(Math.ceil(parts.length / 2)).join(', ') : '';
+      out = replaceSvgClass(out, 't-addr1', a1);
+      out = replaceSvgClass(out, 't-addr2', a2);
+    }
     if (/(<(?:div|p|span)[^>]*class="[^"]*\baddress\b[^"]*"[^>]*>)/i.test(out)) {
       out = out.replace(/(<(?:div|p|span)[^>]*class="[^"]*\baddress\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/gi, `$1${addr}$3`);
     } else if (/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Address\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)/i.test(out)) {
@@ -1014,6 +1045,12 @@ function generateEditedHtml() {
     } else {
       out = out.replace(/(<(?:div|p|span|h2)[^>]*class="[^"]*\b(?:venue|place|home)\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span|h2)>)/i, `$1$2, ${addr}$3`);
     }
+  }
+  if (v || addr || d || tm) {
+    out = out.replace(/(<div[^>]*class="[^"]*\bp2-venue\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/gi, (full, o, inner, c) => {
+      const dateLine = tm ? `${d || ''} · ${tm}` : (d || '');
+      return `${o}<strong>${v || ''}</strong>${addr ? '<br>' + addr : ''}${dateLine ? '<br>' + dateLine : ''}${c}`;
+    });
   }
   if (d || v) {
     out = out.replace(/(<p[^>]*class="[^"]*\bfoot\b[^"]*"[^>]*>)([^<\n]+)(<br[\s\S]*?<\/p>)/i, (full, o, firstLine, rest) => {
