@@ -33,6 +33,7 @@
     "whatsapp": "9567161240",
     "amount": 299,
     "createdAt": 1796711408291,
-    "status": "pending"
+    "status": "pending",
+    "deleted": true
   }
 ]
