@@ -37,6 +37,46 @@
   }
 
   const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const extractDefaults = (rawHtml) => {
+    const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+    const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
+    const findLblVal = (lblName) => {
+      const lbl = [...doc.querySelectorAll('.lbl')].find(el => clean(el.textContent).toLowerCase() === lblName);
+      return lbl && lbl.nextElementSibling ? lbl.nextElementSibling : null;
+    };
+    let names = [...doc.querySelectorAll('h1.name, .name, h1.nm, .nm, .t-name1, .t-name2, .groom-name, .bride-name, .groom, .bride, [class*="name1"], [class*="name2"]')]
+      .map(el => clean(el.textContent)).filter(Boolean);
+    if (names.length < 2) {
+      const headings = [...doc.querySelectorAll('h1, h2, .p2-title, [class*="title"], [class*="couple"]')].map(el => clean(el.textContent)).filter(Boolean);
+      for (const h of headings) {
+        const m = h.match(/^(.{2,25}?)\s*(?:&|&amp;|weds|and)\s*(.{2,25})$/i);
+        if (m) { names = [clean(m[1]), clean(m[2])]; break; }
+      }
+      if (names.length < 2) {
+        const shorts = headings.filter(h => h.length >= 2 && h.length <= 24);
+        if (shorts.length >= 2) names = [shorts[0], shorts[1]];
+      }
+    }
+    const titleEl = doc.querySelector('.label, .kick, .t-kicker, .p2-kicker, [class*="kicker"], [class*="subtitle"]') || findLblVal('event');
+    const dateEl = doc.querySelector('.date-num, .date, .t-date, [class*="date"]:not(.date-line)') || findLblVal('date');
+    const venueEl = doc.querySelector('.venue, .place, .home, .t-venue, [class*="venue"], [class*="location"]') || findLblVal('venue');
+    const addr1El = doc.querySelector('.t-addr1, .address, [class*="addr1"]');
+    const addr2El = doc.querySelector('.t-addr2, [class*="addr2"]');
+    let dateText = dateEl ? clean(dateEl.textContent) : '';
+    if (!dateText && doc.body) {
+      const dm = clean(doc.body.textContent).match(/(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s*)?(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})/i);
+      if (dm) dateText = clean(dm[0]);
+    }
+    return {
+      title: titleEl ? clean(titleEl.textContent) : '',
+      groom: names[0] || '',
+      bride: names[1] || '',
+      date: dateText,
+      venue: venueEl ? (venueEl.childNodes[0] && venueEl.childNodes[0].nodeType === 3 ? clean(venueEl.childNodes[0].textContent) : clean(venueEl.textContent)) : '',
+      addr: [addr1El && clean(addr1El.textContent), addr2El && clean(addr2El.textContent)].filter(Boolean).join(', ')
+    };
+  };
+  const origDef = extractDefaults(html);
   const g = esc(params.get('g') || '');
   const b = esc(params.get('b') || '');
   const t = esc(params.get('t') || '');
@@ -140,6 +180,28 @@
       const newV = v || parts[1] || '';
       return o + (newD && newV ? `${newD} · ${newV}` : newD || newV) + rest;
     });
+  }
+  {
+    const pairs = [
+      [origDef.groom, g],
+      [origDef.bride, b],
+      [origDef.title, t],
+      [origDef.date, tm ? `${d || origDef.date} · ${tm}` : d],
+      [origDef.venue, v],
+      [origDef.addr, addr]
+    ].filter(p => p[0] && p[0].length >= 2 && p[1] && p[0] !== p[1]).sort((a, b) => b[0].length - a[0].length);
+    if (pairs.length) {
+      const parts = html.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<[^>]+>)/gi);
+      for (let i = 0; i < parts.length; i += 2) {
+        let chunk = parts[i];
+        if (!chunk || !chunk.trim()) continue;
+        for (const [orig, repl] of pairs) {
+          if (chunk.includes(orig)) chunk = chunk.split(orig).join(repl);
+        }
+        parts[i] = chunk;
+      }
+      html = parts.join('');
+    }
   }
   if (mute) {
     html = html.replace(/<audio\b[\s\S]*?<\/audio>/gi, '');

@@ -589,6 +589,66 @@ async function loadSitePaymentConfig() {
 loadSitePaymentConfig();
 
 let currentRawHtml = '';
+let currentTemplateDefaults = { title: '', groom: '', bride: '', date: '', venue: '', addr: '' };
+
+function extractTemplateDefaults(rawHtml) {
+  const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+  const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
+  const findLblVal = (lblName) => {
+    const lbl = [...doc.querySelectorAll('.lbl')].find(el => clean(el.textContent).toLowerCase() === lblName);
+    return lbl && lbl.nextElementSibling ? lbl.nextElementSibling : null;
+  };
+  let names = [...doc.querySelectorAll('h1.name, .name, h1.nm, .nm, .t-name1, .t-name2, .groom-name, .bride-name, .groom, .bride, [class*="name1"], [class*="name2"]')]
+    .map(el => clean(el.textContent)).filter(Boolean);
+  if (names.length < 2) {
+    const headings = [...doc.querySelectorAll('h1, h2, .p2-title, [class*="title"], [class*="couple"]')].map(el => clean(el.textContent)).filter(Boolean);
+    for (const h of headings) {
+      const m = h.match(/^(.{2,25}?)\s*(?:&|&amp;|weds|and)\s*(.{2,25})$/i);
+      if (m) { names = [clean(m[1]), clean(m[2])]; break; }
+    }
+    if (names.length < 2) {
+      const shorts = headings.filter(h => h.length >= 2 && h.length <= 24);
+      if (shorts.length >= 2) names = [shorts[0], shorts[1]];
+    }
+  }
+  const titleEl = doc.querySelector('.label, .kick, .t-kicker, .p2-kicker, [class*="kicker"], [class*="subtitle"]') || findLblVal('event');
+  const dateEl = doc.querySelector('.date-num, .date, .t-date, [class*="date"]:not(.date-line)') || findLblVal('date');
+  const venueEl = doc.querySelector('.venue, .place, .home, .t-venue, [class*="venue"], [class*="location"]') || findLblVal('venue');
+  const addr1El = doc.querySelector('.t-addr1, .address, [class*="addr1"]');
+  const addr2El = doc.querySelector('.t-addr2, [class*="addr2"]');
+  let dateText = dateEl ? clean(dateEl.textContent) : '';
+  if (!dateText && doc.body) {
+    const dm = clean(doc.body.textContent).match(/(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s*)?(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})/i);
+    if (dm) dateText = clean(dm[0]);
+  }
+  const initialAddr = [addr1El && clean(addr1El.textContent), addr2El && clean(addr2El.textContent)].filter(Boolean).join(', ');
+  const initialVenue = venueEl ? (venueEl.childNodes[0] && venueEl.childNodes[0].nodeType === 3 ? clean(venueEl.childNodes[0].textContent) : clean(venueEl.textContent)) : '';
+  return {
+    title: titleEl ? clean(titleEl.textContent) : '',
+    groom: names[0] || '',
+    bride: names[1] || '',
+    date: dateText,
+    venue: initialVenue,
+    addr: initialAddr
+  };
+}
+
+function replaceTextOutsideTags(htmlStr, pairs) {
+  const valid = pairs.filter(p => p[0] && p[0].length >= 2 && p[1] && p[0] !== p[1]).sort((a, b) => b[0].length - a[0].length);
+  if (!valid.length) return htmlStr;
+  const parts = htmlStr.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<[^>]+>)/gi);
+  for (let i = 0; i < parts.length; i += 2) {
+    let chunk = parts[i];
+    if (!chunk || !chunk.trim()) continue;
+    for (const [orig, repl] of valid) {
+      if (chunk.includes(orig)) {
+        chunk = chunk.split(orig).join(repl);
+      }
+    }
+    parts[i] = chunk;
+  }
+  return parts.join('');
+}
 let currentCard = null;
 let currentColorTheme = '';
 let currentCustomPhoto = '';
@@ -808,28 +868,16 @@ function buildEditorFields() {
       if (win) { win.focus(); win.print(); }
     });
   } else {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(currentRawHtml, 'text/html');
-    const findLblVal = (lblName) => {
-      const lbl = [...doc.querySelectorAll('.lbl')].find(el => el.textContent.trim().toLowerCase() === lblName);
-      return lbl && lbl.nextElementSibling ? lbl.nextElementSibling : null;
-    };
-    const names = [...doc.querySelectorAll('h1.name, .name, h1.nm, .nm, .t-name1, .t-name2')].map(el => el.textContent.trim()).filter(Boolean);
-    const titleEl = doc.querySelector('.label, .kick, .t-kicker') || findLblVal('event');
-    const dateEl = doc.querySelector('.date-num, .date, .t-date') || findLblVal('date');
-    const venueEl = doc.querySelector('.venue, .place, .t-venue') || findLblVal('venue');
-    const addr1El = doc.querySelector('.t-addr1');
-    const addr2El = doc.querySelector('.t-addr2');
-    const initialAddr = [addr1El && addr1El.textContent.trim(), addr2El && addr2El.textContent.trim()].filter(Boolean).join(', ');
-    const initialVenue = venueEl ? (venueEl.childNodes[0] && venueEl.childNodes[0].nodeType === 3 ? venueEl.childNodes[0].textContent.trim() : venueEl.textContent.trim()) : 'At Home';
+    currentTemplateDefaults = extractTemplateDefaults(currentRawHtml);
+    const d0 = currentTemplateDefaults;
     pane.innerHTML = `
-      <div class="field"><label>Title / Occasion</label><input id="edTitle" value="${escapeHtml(titleEl ? titleEl.textContent.trim() : 'Marriage Reception')}" /></div>
-      <div class="field"><label>Groom / First Name</label><input id="edGroom" value="${escapeHtml(names[0] || 'Suvaid')}" /></div>
-      <div class="field"><label>Bride / Second Name</label><input id="edBride" value="${escapeHtml(names[1] || 'Meharban')}" /></div>
-      <div class="field"><label>Date</label><input id="edDate" value="${escapeHtml(dateEl ? dateEl.textContent.trim() : '10 January 2027')}" /></div>
+      <div class="field"><label>Title / Occasion</label><input id="edTitle" value="${escapeHtml(d0.title || 'Marriage Reception')}" /></div>
+      <div class="field"><label>Groom / First Name</label><input id="edGroom" value="${escapeHtml(d0.groom || 'Suvaid')}" /></div>
+      <div class="field"><label>Bride / Second Name</label><input id="edBride" value="${escapeHtml(d0.bride || 'Meharban')}" /></div>
+      <div class="field"><label>Date</label><input id="edDate" value="${escapeHtml(d0.date || '10 January 2027')}" /></div>
       <div class="field"><label>Event Time (Optional)</label><input id="edTime" placeholder="e.g. 7:00 PM onwards" /></div>
-      <div class="field"><label>Venue</label><input id="edVenue" value="${escapeHtml(initialVenue || 'At Home')}" /></div>
-      <div class="field"><label>Address (Optional)</label><input id="edAddress" value="${escapeHtml(initialAddr)}" placeholder="e.g. MG Road, Kochi, Kerala" /></div>
+      <div class="field"><label>Venue</label><input id="edVenue" value="${escapeHtml(d0.venue || 'At Home')}" /></div>
+      <div class="field"><label>Address (Optional)</label><input id="edAddress" value="${escapeHtml(d0.addr)}" placeholder="e.g. MG Road, Kochi, Kerala" /></div>
       <div class="field">
         <label>Background Music (From Library)</label>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -1059,6 +1107,17 @@ function generateEditedHtml() {
       const newV = v || parts[1] || '';
       return o + (newD && newV ? `${newD} · ${newV}` : newD || newV) + rest;
     });
+  }
+  if (currentTemplateDefaults) {
+    const def = currentTemplateDefaults;
+    out = replaceTextOutsideTags(out, [
+      [def.groom, g],
+      [def.bride, b],
+      [def.title, t],
+      [def.date, tm ? `${d || def.date} · ${tm}` : d],
+      [def.venue, v],
+      [def.addr, addr]
+    ]);
   }
   if (currentCustomPhoto) {
     out = out.replace(/(<img\b[^>]*\bsrc\s*=\s*["'])([^"']*)(["'])/i, `$1${currentCustomPhoto}$3`);
