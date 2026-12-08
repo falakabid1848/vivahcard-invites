@@ -931,7 +931,17 @@ function buildEditorFields() {
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkMute" /> Mute Background Music</label>
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkRsvp" /> Include Guest RSVP Form</label>
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkWatermark" /> Remove VivahCard Watermark</label>
-      <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#6a1b2e;"><input type="checkbox" id="chkCustomSlug" /> Custom Branded URL (+₹${siteCustomUrlPriceInr})</label>
+      <input type="checkbox" id="chkCustomSlug" hidden />
+      <button type="button" id="btnCustomSlugToggle" style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 14px;border-radius:14px;border:1.5px solid #d4af37;background:linear-gradient(135deg,#fffaf2,#fdf1dc);color:#4d091d;cursor:pointer;text-align:left;box-shadow:0 4px 12px rgba(200,155,60,0.14);transition:all 0.2s ease;">
+        <span style="display:flex;align-items:center;gap:10px;">
+          <span style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#7b1e32,#4d091d);color:#f6e0a3;display:grid;place-items:center;font-size:15px;flex-shrink:0;">🔗</span>
+          <span>
+            <span style="display:block;font-size:13px;font-weight:800;line-height:1.2;">Custom Branded URL</span>
+            <span id="customSlugSub" style="display:block;font-size:11px;color:#6f5d60;font-weight:500;">Choose your own personalized invite link</span>
+          </span>
+        </span>
+        <span id="customSlugPill" style="padding:5px 11px;border-radius:999px;background:#6a1b2e;color:#fff;font-size:11px;font-weight:800;letter-spacing:0.3px;flex-shrink:0;">+ Add</span>
+      </button>
       <div id="customSlugBox" style="display:none;padding:10px 12px;border-radius:12px;background:#fdf8f3;border:1px solid #d4af37;font-size:12px;">
         <div style="font-size:11px;font-weight:700;color:#6f5d60;margin-bottom:4px;">Choose your custom link (${BASE}/i/...)</div>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -1081,9 +1091,24 @@ function buildEditorFields() {
     };
     pendingCustomSlug = '';
     customSlugAvailable = false;
+    $('btnCustomSlugToggle').addEventListener('click', () => {
+      const chk = $('chkCustomSlug');
+      chk.checked = !chk.checked;
+      chk.dispatchEvent(new Event('change'));
+    });
     $('chkCustomSlug').addEventListener('change', (e) => {
-      $('customSlugBox').style.display = e.target.checked ? 'block' : 'none';
-      if (e.target.checked) {
+      const on = e.target.checked;
+      $('customSlugBox').style.display = on ? 'block' : 'none';
+      $('btnCustomSlugToggle').style.background = on
+        ? 'linear-gradient(135deg,#6a1b2e,#4d091d)'
+        : 'linear-gradient(135deg,#fffaf2,#fdf1dc)';
+      $('btnCustomSlugToggle').style.color = on ? '#fff' : '#4d091d';
+      $('customSlugSub').style.color = on ? 'rgba(255,255,255,0.8)' : '#6f5d60';
+      $('customSlugSub').textContent = on ? 'Enter your preferred link below' : 'Choose your own personalized invite link';
+      $('customSlugPill').textContent = on ? '✓ Added' : '+ Add';
+      $('customSlugPill').style.background = on ? '#d4af37' : '#6a1b2e';
+      $('customSlugPill').style.color = on ? '#2b1d20' : '#fff';
+      if (on) {
         if (!$('edCustomSlug').value.trim()) {
           const gVal = $('edGroom') ? $('edGroom').value.trim() : '';
           const bVal = $('edBride') ? $('edBride').value.trim() : '';
