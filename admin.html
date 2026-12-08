@@ -1025,6 +1025,43 @@ async function savePaymentsJson(records, msg) {
   return false;
 }
 
+async function publishShortInvitePage(item) {
+  const cfg = getCfg();
+  if (!cfg.token || !item.customUrl) return item.shortUrl || item.customUrl || '';
+  if (item.shortUrl) return item.shortUrl;
+  let g = '', b = '', t = 'Wedding Invitation';
+  try {
+    const sp = new URL(item.customUrl).searchParams;
+    g = (sp.get('g') || '').trim();
+    b = (sp.get('b') || '').trim();
+    t = (sp.get('t') || 'Wedding Invitation').trim();
+  } catch {}
+  const baseSlug = [g, b].filter(Boolean).join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'invite';
+  const rand = (item.id || String(Date.now())).replace(/[^a-z0-9]/gi, '').slice(-4).toLowerCase() || '1001';
+  const filePath = `i/${baseSlug}-${rand}.html`;
+  const pageTitle = g && b ? `${g} & ${b} — ${t}` : `VivahCard — ${t}`;
+  const wrapperHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${escapeHtml(pageTitle)}</title>
+<meta property="og:title" content="${escapeHtml(pageTitle)}" />
+<meta property="og:description" content="You are cordially invited! Tap to open your custom wedding invitation." />
+<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#faf6f1;}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;}</style>
+</head>
+<body>
+<iframe src="${escapeHtml(item.customUrl)}" allow="autoplay; fullscreen" title="${escapeHtml(pageTitle)}"></iframe>
+</body>
+</html>`;
+  const putRes = await ghPut(filePath, toBase64Utf8(wrapperHtml), `Create short invite link ${filePath}`);
+  if (putRes.ok) {
+    item.shortUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${filePath}`;
+    return item.shortUrl;
+  }
+  return item.customUrl;
+}
+
 function renderPaymentsList() {
   const listEl = $('paymentsList');
   const visible = paymentRecords.filter(r => !r.deleted).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -1042,6 +1079,7 @@ function renderPaymentsList() {
     const badgeColor = isVerified ? '#16a34a' : '#d97706';
     const badgeBg = isVerified ? 'rgba(22,163,74,0.12)' : 'rgba(217,119,6,0.12)';
     const dt = item.createdAt ? new Date(item.createdAt).toLocaleString() : '—';
+    const linkToUse = item.shortUrl || item.customUrl || '';
     const info = document.createElement('div');
     info.style.flex = '1';
     info.innerHTML = `
@@ -1053,6 +1091,7 @@ function renderPaymentsList() {
       <div style="font-size:12px;color:#555;line-height:1.5;">
         <div><strong>UTR / Txn ID:</strong> <code>${escapeHtml(item.txId || '')}</code></div>
         <div><strong>WhatsApp:</strong> ${escapeHtml(item.whatsapp || '')} &nbsp;|&nbsp; <strong>Template:</strong> ${escapeHtml(item.slug || '')}</div>
+        ${item.shortUrl ? `<div style="color:#166534;font-size:11px;"><strong>Short Link:</strong> ${escapeHtml(item.shortUrl)}</div>` : ''}
         <div style="color:#888;font-size:11px;">${escapeHtml(dt)}</div>
       </div>
     `;
@@ -1065,13 +1104,13 @@ function renderPaymentsList() {
     copyBtn.className = 'btn btn-outline btn-sm';
     copyBtn.textContent = 'Copy Link';
     copyBtn.onclick = async () => {
-      try { await navigator.clipboard.writeText(item.customUrl || ''); showToast('Custom invitation link copied!'); } catch {}
+      try { await navigator.clipboard.writeText(item.shortUrl || item.customUrl || ''); showToast('Invitation link copied!'); } catch {}
     };
 
     const openBtn = document.createElement('a');
     openBtn.className = 'btn btn-outline btn-sm';
     openBtn.textContent = 'Open';
-    openBtn.href = item.customUrl || '#';
+    openBtn.href = linkToUse || '#';
     openBtn.target = '_blank';
     openBtn.rel = 'noopener';
     openBtn.style.textDecoration = 'none';
@@ -1085,14 +1124,22 @@ function renderPaymentsList() {
         showToast('Invalid WhatsApp number.');
         return;
       }
-      if (item.status !== 'verified') {
-        item.status = 'verified';
-        item.verifiedAt = Date.now();
-        await savePaymentsJson(paymentRecords, `Verify payment ${item.txId || item.id}`);
-        renderPaymentsList();
+      verifyWaBtn.disabled = true;
+      verifyWaBtn.textContent = 'Creating Short Link...';
+      try {
+        const shortLink = await publishShortInvitePage(item);
+        if (item.status !== 'verified' || shortLink !== item.customUrl) {
+          item.status = 'verified';
+          item.verifiedAt = item.verifiedAt || Date.now();
+          await savePaymentsJson(paymentRecords, `Verify payment ${item.txId || item.id}`);
+          renderPaymentsList();
+        }
+        const msg = `Namaste ${item.holderName || ''}! Your VivahCard payment (Txn: ${item.txId || ''}) is verified. Here is your custom wedding invitation link:\n\n${shortLink}`;
+        window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+      } finally {
+        verifyWaBtn.disabled = false;
+        verifyWaBtn.textContent = item.status === 'verified' ? 'Resend WhatsApp' : 'Verify & Send WhatsApp';
       }
-      const msg = `Namaste ${item.holderName || ''}! Your VivahCard payment (Txn: ${item.txId || ''}) is verified. Here is your custom wedding invitation link:\n\n${item.customUrl || ''}`;
-      window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     };
 
     const delBtn = document.createElement('button');
