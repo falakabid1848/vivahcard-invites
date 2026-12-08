@@ -833,7 +833,7 @@ function buildEditorFields() {
           <select id="edMusic" style="flex:1;">
             <option value="">Template Default</option>
             <option value="mute">No Music (Muted)</option>
-            ${musicLibrary.map(tr => `<option value="${escapeHtml(tr.url)}">🎵 ${escapeHtml(tr.title)}</option>`).join('')}
+            ${musicLibrary.map(tr => `<option value="${escapeHtml(tr.url)}">${escapeHtml(tr.title)}</option>`).join('')}
           </select>
           <button type="button" class="btn" id="btnPreviewMusic" style="flex:0 0 auto;min-width:auto;padding:9px 12px;display:none;">▶</button>
         </div>
@@ -1030,7 +1030,7 @@ function generateEditedHtml() {
     out = out.replace(/<audio\b[\s\S]*?<\/audio>/gi, '');
   } else if (bgUrl) {
     out = out.replace(/<audio\b[\s\S]*?<\/audio>/gi, '');
-    const bgWidget = `<audio id="vcBgAudio" src="${escapeHtml(bgUrl)}" loop autoplay playsinline></audio><button id="vcBgBtn" type="button" onclick="var a=document.getElementById('vcBgAudio');if(a.paused){a.play();this.textContent='🎵 Pause';}else{a.pause();this.textContent='🎵 Play';}" style="position:fixed;top:14px;right:14px;z-index:99999;background:rgba(106,27,46,0.88);color:#fff;border:1px solid rgba(212,175,55,0.8);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px);">🎵 Music</button><script>(function(){var a=document.getElementById('vcBgAudio');if(!a)return;var start=function(){a.play().then(function(){document.getElementById('vcBgBtn').textContent='🎵 Pause';}).catch(function(){});};start();document.addEventListener('click',start,{once:true});document.addEventListener('touchstart',start,{once:true});})();<\/script>`;
+    const bgWidget = `<audio id="vcBgAudio" src="${escapeHtml(bgUrl)}" loop autoplay playsinline></audio><script>(function(){var a=document.getElementById('vcBgAudio');if(!a)return;var start=function(){a.play().catch(function(){});};start();document.addEventListener('click',start,{once:true});document.addEventListener('touchstart',start,{once:true});})();<\/script>`;
     out = out.replace(/<\/body>/i, `${bgWidget}</body>`);
   }
   if (currentColorTheme) {
