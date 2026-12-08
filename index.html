@@ -791,16 +791,21 @@ function buildEditorFields() {
   } else {
     const parser = new DOMParser();
     const doc = parser.parseFromString(currentRawHtml, 'text/html');
-    const names = [...doc.querySelectorAll('h1.name, .name')].map(el => el.textContent.trim()).filter(Boolean);
-    const titleEl = doc.querySelector('.label, .kick');
-    const dateEl = doc.querySelector('.date-num, .date');
-    const venueEl = doc.querySelector('.venue, .place');
+    const findLblVal = (lblName) => {
+      const lbl = [...doc.querySelectorAll('.lbl')].find(el => el.textContent.trim().toLowerCase() === lblName);
+      return lbl && lbl.nextElementSibling ? lbl.nextElementSibling : null;
+    };
+    const names = [...doc.querySelectorAll('h1.name, .name, h1.nm, .nm')].map(el => el.textContent.trim()).filter(Boolean);
+    const titleEl = doc.querySelector('.label, .kick') || findLblVal('event');
+    const dateEl = doc.querySelector('.date-num, .date') || findLblVal('date');
+    const venueEl = doc.querySelector('.venue, .place') || findLblVal('venue');
+    const initialVenue = venueEl ? (venueEl.childNodes[0] && venueEl.childNodes[0].nodeType === 3 ? venueEl.childNodes[0].textContent.trim() : venueEl.textContent.trim()) : 'At Home';
     pane.innerHTML = `
       <div class="field"><label>Title / Occasion</label><input id="edTitle" value="${escapeHtml(titleEl ? titleEl.textContent.trim() : 'Marriage Reception')}" /></div>
       <div class="field"><label>Groom / First Name</label><input id="edGroom" value="${escapeHtml(names[0] || 'Suvaid')}" /></div>
       <div class="field"><label>Bride / Second Name</label><input id="edBride" value="${escapeHtml(names[1] || 'Meharban')}" /></div>
       <div class="field"><label>Date</label><input id="edDate" value="${escapeHtml(dateEl ? dateEl.textContent.trim() : '10 January 2027')}" /></div>
-      <div class="field"><label>Venue</label><input id="edVenue" value="${escapeHtml(venueEl ? venueEl.textContent.trim() : 'At Home')}" /></div>
+      <div class="field"><label>Venue</label><input id="edVenue" value="${escapeHtml(initialVenue || 'At Home')}" /></div>
       <div class="field"><label>Color Theme</label>
         <div class="theme-row">
           <button class="theme-chip active" data-theme="">Original</button>
@@ -900,19 +905,36 @@ function generateEditedHtml() {
 
   if (t) {
     out = out.replace(/(<(?:div|p|span)[^>]*class="[^"]*(?:label|kick)[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/i, `$1${t}$3`);
+    out = out.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Event\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<\/p>)/gi, `$1${t}$3`);
   }
   let nameIdx = 0;
-  out = out.replace(/(<h1[^>]*class="[^"]*\bname\b[^"]*"[^>]*>)([\s\S]*?)(<\/h1>)/gi, (full, o, inner, c) => {
+  out = out.replace(/(<h1[^>]*class="[^"]*\b(?:name|nm)\b[^"]*"[^>]*>)([\s\S]*?)(<\/h1>)/gi, (full, o, inner, c) => {
     nameIdx++;
-    if (nameIdx === 1 && g) return o + g + c;
-    if (nameIdx === 2 && b) return o + b + c;
+    if (nameIdx % 2 === 1 && g) return o + g + c;
+    if (nameIdx % 2 === 0 && b) return o + b + c;
     return full;
   });
+  if (g || b) {
+    out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${g || 'Groom'} &amp; ${b || 'Bride'}${t ? ' – ' + t : ''}</title>`);
+  }
   if (d) {
     out = out.replace(/(<div[^>]*class="[^"]*\b(?:date-num|date)\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/i, `$1${d}$3`);
+    out = out.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Date\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<\/p>)/gi, `$1${d}$3`);
   }
   if (v) {
     out = out.replace(/(<div[^>]*class="[^"]*\b(?:venue|place)\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/i, `$1${v}$3`);
+    out = out.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Venue\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<br\b[\s\S]*?<\/p>|<\/p>)/gi, (full, o, inner, tail) => {
+      if (tail.startsWith('<br')) return o + v + tail;
+      return o + v + tail;
+    });
+  }
+  if (d || v) {
+    out = out.replace(/(<p[^>]*class="[^"]*\bfoot\b[^"]*"[^>]*>)([^<\n]+)(<br[\s\S]*?<\/p>)/i, (full, o, firstLine, rest) => {
+      const parts = firstLine.split('·').map(s => s.trim());
+      const newD = d || parts[0] || '';
+      const newV = v || parts[1] || '';
+      return o + (newD && newV ? `${newD} · ${newV}` : newD || newV) + rest;
+    });
   }
   if (currentCustomPhoto) {
     out = out.replace(/(<img\b[^>]*\bsrc\s*=\s*["'])([^"']*)(["'])/i, `$1${currentCustomPhoto}$3`);
