@@ -238,6 +238,8 @@
         <input type="number" id="upiPdfPriceInput" min="1" max="9999" value="99" />
         <label for="upiVideoPriceInput">Video Invitation Price (₹ INR)</label>
         <input type="number" id="upiVideoPriceInput" min="1" max="9999" value="499" />
+        <label for="upiCustomUrlPriceInput">Custom Branded URL Add-on Price (₹ INR)</label>
+        <input type="number" id="upiCustomUrlPriceInput" min="0" max="9999" value="99" />
         <button class="btn btn-primary" id="saveUpiSettingsBtn" style="margin-top:10px;">Save UPI Settings</button>
       </div>
 
@@ -1021,6 +1023,7 @@ async function loadForceUpdateConfig() {
     if (typeof data.upiPriceInr === 'number') $('upiPriceInput').value = data.upiPriceInr;
     if (typeof data.upiPdfPriceInr === 'number') $('upiPdfPriceInput').value = data.upiPdfPriceInr;
     if (typeof data.upiVideoPriceInr === 'number') $('upiVideoPriceInput').value = data.upiVideoPriceInr;
+    if (typeof data.upiCustomUrlPriceInr === 'number') $('upiCustomUrlPriceInput').value = data.upiCustomUrlPriceInr;
   } catch {}
 }
 
@@ -1035,6 +1038,7 @@ async function saveAppConfig(statusMsg) {
   const upiPrice = Math.max(1, parseInt($('upiPriceInput').value || '299', 10) || 299);
   const upiPdfPrice = Math.max(1, parseInt($('upiPdfPriceInput').value || '99', 10) || 99);
   const upiVideoPrice = Math.max(1, parseInt($('upiVideoPriceInput').value || '499', 10) || 499);
+  const upiCustomUrlPrice = Math.max(0, parseInt($('upiCustomUrlPriceInput').value || '99', 10) || 99);
   const payload = {
     forceUpdateEnabled: $('forceUpdateEnabled').checked,
     minVersionCode: parseInt($('minVersionCodeInput').value || '1', 10) || 1,
@@ -1048,6 +1052,7 @@ async function saveAppConfig(statusMsg) {
     upiPriceInr: upiPrice,
     upiPdfPriceInr: upiPdfPrice,
     upiVideoPriceInr: upiVideoPrice,
+    upiCustomUrlPriceInr: upiCustomUrlPrice,
     updatedAt: Date.now()
   };
   let sha = null;
@@ -1113,7 +1118,8 @@ async function publishShortInvitePage(item) {
   } catch {}
   const baseSlug = [g, b].filter(Boolean).join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'invite';
   const rand = (item.id || String(Date.now())).replace(/[^a-z0-9]/gi, '').slice(-4).toLowerCase() || '1001';
-  const shortDir = `i/${baseSlug}-${rand}`;
+  const customSlug = String(item.requestedSlug || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
+  const shortDir = customSlug ? `i/${customSlug}` : `i/${baseSlug}-${rand}`;
   const filePath = `${shortDir}/index.html`;
   const pageTitle = g && b ? `${g} & ${b} — ${t}` : `VivahCard — ${t}`;
   const wrapperHtml = `<!DOCTYPE html>
@@ -1168,6 +1174,7 @@ function renderPaymentsList() {
       <div style="font-size:12px;color:#555;line-height:1.5;">
         <div><strong>UTR / Txn ID:</strong> <code>${escapeHtml(item.txId || '')}</code></div>
         <div><strong>WhatsApp:</strong> ${escapeHtml(item.whatsapp || '')} &nbsp;|&nbsp; <strong>Template:</strong> ${escapeHtml(item.slug || '')}</div>
+        ${item.requestedSlug ? `<div style="color:#6a1b2e;font-size:11px;font-weight:700;"><strong>Requested Custom URL:</strong> /i/${escapeHtml(item.requestedSlug)}</div>` : ''}
         ${item.shortUrl ? `<div style="color:#166534;font-size:11px;"><strong>Short Link:</strong> ${escapeHtml(item.shortUrl)}</div>` : ''}
         <div style="color:#888;font-size:11px;">${escapeHtml(dt)}</div>
       </div>

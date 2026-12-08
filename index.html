@@ -468,6 +468,20 @@
           <span id="payPaidLabel" style="font-weight:800;font-size:15px;color:#4d091d;">Instant Website Link via UPI</span>
           <span id="payPriceBadge" style="background:linear-gradient(135deg,#7b1e32,#4d091d);color:#fff;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;">₹299</span>
         </div>
+        <div id="payBreakdownBox" style="background:#fdf8f3;border:1px solid #e6d8cc;border-radius:12px;padding:10px 12px;margin-bottom:11px;font-size:12px;display:flex;flex-direction:column;gap:5px;">
+          <div style="display:flex;justify-content:space-between;color:#5c4b4e;">
+            <span id="payBreakBaseLabel">Template Charge</span>
+            <strong id="payBreakBaseAmt">₹299</strong>
+          </div>
+          <div id="payBreakCustomRow" style="display:none;justify-content:space-between;color:#6a1b2e;">
+            <span id="payBreakCustomLabel">Custom URL</span>
+            <strong id="payBreakCustomAmt">+ ₹99</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;border-top:1px dashed #e6d8cc;padding-top:5px;font-size:13px;font-weight:800;color:#4d091d;">
+            <span>Total Payable</span>
+            <span id="payBreakTotalAmt">₹299</span>
+          </div>
+        </div>
         <div id="payQrWrap" style="text-align:center;background:linear-gradient(180deg,#fcf8f2,#f7efe4);border:1px solid #e6d8cc;border-radius:14px;padding:14px;margin-bottom:13px;">
           <div class="qr-scanner-box" id="payQrBox">
             <div class="qr-scanner-line"></div>
@@ -547,9 +561,12 @@ let siteUpiPayee = 'VivahCard';
 let sitePriceInr = 299;
 let sitePdfPriceInr = 99;
 let siteVideoPriceInr = 499;
+let siteCustomUrlPriceInr = 99;
 let sitePlayUrl = 'https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite';
 let pendingCustomUrl = '';
 let pendingOrderType = 'link';
+let pendingCustomSlug = '';
+let customSlugAvailable = false;
 let musicLibrary = [];
 let previewAudioObj = null;
 
@@ -585,6 +602,7 @@ async function loadSitePaymentConfig() {
         if (typeof d.upiPriceInr === 'number' && d.upiPriceInr > 0) sitePriceInr = d.upiPriceInr;
         if (typeof d.upiPdfPriceInr === 'number' && d.upiPdfPriceInr > 0) sitePdfPriceInr = d.upiPdfPriceInr;
         if (typeof d.upiVideoPriceInr === 'number' && d.upiVideoPriceInr > 0) siteVideoPriceInr = d.upiVideoPriceInr;
+        if (typeof d.upiCustomUrlPriceInr === 'number' && d.upiCustomUrlPriceInr >= 0) siteCustomUrlPriceInr = d.upiCustomUrlPriceInr;
         if (d.playStoreUrl) sitePlayUrl = d.playStoreUrl.trim();
         break;
       }
@@ -913,6 +931,16 @@ function buildEditorFields() {
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkMute" /> Mute Background Music</label>
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkRsvp" /> Include Guest RSVP Form</label>
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkWatermark" /> Remove VivahCard Watermark</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#6a1b2e;"><input type="checkbox" id="chkCustomSlug" /> Custom Branded URL (+₹${siteCustomUrlPriceInr})</label>
+      <div id="customSlugBox" style="display:none;padding:10px 12px;border-radius:12px;background:#fdf8f3;border:1px solid #d4af37;font-size:12px;">
+        <div style="font-size:11px;font-weight:700;color:#6f5d60;margin-bottom:4px;">Choose your custom link (${BASE}/i/...)</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="edCustomSlug" placeholder="e.g. rahul-weds-priya" style="flex:1;padding:8px 10px;border-radius:9px;border:1px solid #e6d8cc;font-size:12.5px;" />
+          <button type="button" class="btn" id="btnCheckSlug" style="flex:0 0 auto;min-width:auto;padding:8px 12px;">Check</button>
+        </div>
+        <div id="slugStatus" style="margin-top:6px;font-size:11.5px;font-weight:700;"></div>
+        <div id="slugSuggestions" style="display:none;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+      </div>
       <div id="customUrlBox" style="display:none;padding:10px 12px;border-radius:12px;background:#f5eee6;border:1px solid #d4af37;font-size:12px;">
         <div style="font-weight:700;color:#6a1b2e;margin-bottom:4px;">Your Custom Invitation URL:</div>
         <input id="customUrlOutput" readonly style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #e6d8cc;font-size:12px;margin-bottom:6px;background:#fff;" />
@@ -964,7 +992,128 @@ function buildEditorFields() {
     $('chkRsvp').addEventListener('change', (e) => { currentIncludeRsvp = e.target.checked; updatePreviewFrame(); });
     $('chkWatermark').addEventListener('change', (e) => { currentRemoveWatermark = e.target.checked; updatePreviewFrame(); });
 
-    $('btnGenCustomUrl').addEventListener('click', () => {
+    let slugTimer = null;
+    const sanitizeSlug = (raw) => String(raw || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    const isSlugTakenRemote = async (slug, claimedSet) => {
+      if (!slug || claimedSet.has(slug)) return true;
+      try {
+        const [r1, r2] = await Promise.all([
+          fetch(`${BASE}/i/${encodeURIComponent(slug)}/index.html?t=${Date.now()}`, { method: 'HEAD' }),
+          fetch(`${BASE}/i/${encodeURIComponent(slug)}.html?t=${Date.now()}`, { method: 'HEAD' })
+        ]);
+        if (r1.ok || r2.ok) return true;
+      } catch {}
+      return false;
+    };
+    const fetchClaimedSlugs = async () => {
+      const set = new Set();
+      try {
+        const r = await fetch(`${BASE}/payments.json?t=${Date.now()}`);
+        if (r.ok) {
+          const arr = await r.json();
+          if (Array.isArray(arr)) arr.forEach(x => { if (x && x.requestedSlug && !x.deleted) set.add(sanitizeSlug(x.requestedSlug)); });
+        }
+      } catch {}
+      try {
+        const r2 = await fetch(`https://ntfy.sh/${PAY_TOPIC}/json?poll=1&since=all`);
+        if (r2.ok) {
+          (await r2.text()).split('\n').forEach(line => {
+            if (!line.trim()) return;
+            try {
+              const ev = JSON.parse(line);
+              if (ev.event === 'message' && ev.message) {
+                const p = JSON.parse(ev.message);
+                if (p && p.requestedSlug) set.add(sanitizeSlug(p.requestedSlug));
+              }
+            } catch {}
+          });
+        }
+      } catch {}
+      return set;
+    };
+    const runSlugCheck = async () => {
+      const clean = sanitizeSlug($('edCustomSlug').value);
+      if ($('edCustomSlug').value !== clean) $('edCustomSlug').value = clean;
+      const st = $('slugStatus');
+      const sugBox = $('slugSuggestions');
+      sugBox.style.display = 'none';
+      sugBox.innerHTML = '';
+      pendingCustomSlug = clean;
+      customSlugAvailable = false;
+      if (!clean || clean.length < 3) {
+        st.style.color = '#b91c1c';
+        st.textContent = 'Enter at least 3 characters (letters, numbers, hyphens).';
+        return;
+      }
+      st.style.color = '#6f5d60';
+      st.textContent = 'Checking availability...';
+      const claimed = await fetchClaimedSlugs();
+      const taken = await isSlugTakenRemote(clean, claimed);
+      if (!taken) {
+        customSlugAvailable = true;
+        st.style.color = '#166534';
+        st.textContent = `✓ Available: ${BASE}/i/${clean}`;
+      } else {
+        customSlugAvailable = false;
+        st.style.color = '#b91c1c';
+        st.textContent = `✕ "${clean}" is already taken. Try one of these:`;
+        const candidates = [`${clean}-2026`, `${clean}-invite`, `${clean}-1`, `${clean}-2`, `${clean}-card`];
+        const avail = [];
+        for (const cand of candidates) {
+          if (avail.length >= 3) break;
+          if (!(await isSlugTakenRemote(cand, claimed))) avail.push(cand);
+        }
+        if (avail.length) {
+          sugBox.style.display = 'flex';
+          avail.forEach(s => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'theme-chip';
+            btn.textContent = s;
+            btn.onclick = () => {
+              $('edCustomSlug').value = s;
+              runSlugCheck();
+            };
+            sugBox.appendChild(btn);
+          });
+        }
+      }
+    };
+    pendingCustomSlug = '';
+    customSlugAvailable = false;
+    $('chkCustomSlug').addEventListener('change', (e) => {
+      $('customSlugBox').style.display = e.target.checked ? 'block' : 'none';
+      if (e.target.checked) {
+        if (!$('edCustomSlug').value.trim()) {
+          const gVal = $('edGroom') ? $('edGroom').value.trim() : '';
+          const bVal = $('edBride') ? $('edBride').value.trim() : '';
+          $('edCustomSlug').value = sanitizeSlug([gVal, bVal].filter(Boolean).join('-'));
+        }
+        runSlugCheck();
+      } else {
+        pendingCustomSlug = '';
+        customSlugAvailable = false;
+      }
+    });
+    $('edCustomSlug').addEventListener('input', () => {
+      clearTimeout(slugTimer);
+      customSlugAvailable = false;
+      slugTimer = setTimeout(runSlugCheck, 450);
+    });
+    $('btnCheckSlug').addEventListener('click', runSlugCheck);
+
+    $('btnGenCustomUrl').addEventListener('click', async () => {
+      if ($('chkCustomSlug') && $('chkCustomSlug').checked) {
+        if (!customSlugAvailable) {
+          await runSlugCheck();
+          if (!customSlugAvailable) {
+            $('edCustomSlug').focus();
+            return;
+          }
+        }
+      } else {
+        pendingCustomSlug = '';
+      }
       const p = new URLSearchParams({ tpl: currentCard.slug });
       if ($('edGroom') && $('edGroom').value.trim()) p.set('g', $('edGroom').value.trim());
       if ($('edBride') && $('edBride').value.trim()) p.set('b', $('edBride').value.trim());
@@ -1211,16 +1360,35 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
 const PAY_TOPIC = 'vivahcard_pay_8633936066750748';
 
-function getActiveOrderPrice() {
+function getBaseOrderPrice() {
   if (pendingOrderType === 'pdf') return sitePdfPriceInr;
   if (pendingOrderType === 'video') return siteVideoPriceInr;
   return sitePriceInr;
 }
 
+function getActiveOrderPrice() {
+  const base = getBaseOrderPrice();
+  const customFee = pendingCustomSlug ? siteCustomUrlPriceInr : 0;
+  return base + customFee;
+}
+
 async function openPayGateModal(orderType = 'link') {
   pendingOrderType = orderType;
   await loadSitePaymentConfig();
-  const activePrice = getActiveOrderPrice();
+  const basePrice = getBaseOrderPrice();
+  const customFee = pendingCustomSlug ? siteCustomUrlPriceInr : 0;
+  const activePrice = basePrice + customFee;
+  const typeLabel = pendingOrderType === 'pdf' ? 'PDF Card Charge' : pendingOrderType === 'video' ? 'Video Invite Charge' : 'Website Template Charge';
+  $('payBreakBaseLabel').textContent = typeLabel;
+  $('payBreakBaseAmt').textContent = `₹${basePrice}`;
+  if (pendingCustomSlug) {
+    $('payBreakCustomRow').style.display = 'flex';
+    $('payBreakCustomLabel').textContent = `Custom URL (/i/${pendingCustomSlug})`;
+    $('payBreakCustomAmt').textContent = `+ ₹${customFee}`;
+  } else {
+    $('payBreakCustomRow').style.display = 'none';
+  }
+  $('payBreakTotalAmt').textContent = `₹${activePrice}`;
   const titles = {
     pdf: ['Download Custom PDF Card', 'Download Free PDF Using Android App', 'Instant Custom PDF via UPI'],
     video: ['Get Your Video Invitation', 'Create Free Video Invite in Android App', 'Instant Video Invitation via UPI'],
@@ -1301,6 +1469,9 @@ $('btnSubmitPayment').addEventListener('click', async () => {
     id: 'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
     slug: currentCard ? currentCard.slug : '',
     orderType: pendingOrderType,
+    requestedSlug: pendingCustomSlug || '',
+    basePrice: getBaseOrderPrice(),
+    customUrlPrice: pendingCustomSlug ? siteCustomUrlPriceInr : 0,
     customUrl: pendingCustomUrl,
     txId,
     holderName,
