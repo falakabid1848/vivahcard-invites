@@ -547,6 +547,25 @@ let siteUpiPayee = 'VivahCard';
 let sitePriceInr = 299;
 let sitePlayUrl = 'https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite';
 let pendingCustomUrl = '';
+let musicLibrary = [];
+let previewAudioObj = null;
+
+async function loadMusicLibrary() {
+  const urls = [
+    `${BASE}/music/library.json?t=${Date.now()}`,
+    `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/music/library.json?t=${Date.now()}`
+  ];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u);
+      if (r.ok) {
+        const d = await r.json();
+        if (Array.isArray(d)) { musicLibrary = d; break; }
+      }
+    } catch {}
+  }
+}
+loadMusicLibrary();
 
 async function loadSitePaymentConfig() {
   const urls = [
@@ -807,6 +826,18 @@ function buildEditorFields() {
       <div class="field"><label>Date</label><input id="edDate" value="${escapeHtml(dateEl ? dateEl.textContent.trim() : '10 January 2027')}" /></div>
       <div class="field"><label>Event Time (Optional)</label><input id="edTime" placeholder="e.g. 7:00 PM onwards" /></div>
       <div class="field"><label>Venue</label><input id="edVenue" value="${escapeHtml(initialVenue || 'At Home')}" /></div>
+      <div class="field"><label>Address (Optional)</label><input id="edAddress" placeholder="e.g. MG Road, Kochi, Kerala" /></div>
+      <div class="field">
+        <label>Background Music (From Library)</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="edMusic" style="flex:1;">
+            <option value="">Template Default</option>
+            <option value="mute">No Music (Muted)</option>
+            ${musicLibrary.map(tr => `<option value="${escapeHtml(tr.url)}">🎵 ${escapeHtml(tr.title)}</option>`).join('')}
+          </select>
+          <button type="button" class="btn" id="btnPreviewMusic" style="flex:0 0 auto;min-width:auto;padding:9px 12px;display:none;">▶</button>
+        </div>
+      </div>
       <div class="field"><label>Color Theme</label>
         <div class="theme-row">
           <button class="theme-chip active" data-theme="">Original</button>
@@ -831,7 +862,28 @@ function buildEditorFields() {
         <button class="btn primary" id="btnGenCustomUrl">Generate Custom URL</button>
       </div>
     `;
-    ['edTitle','edGroom','edBride','edDate','edTime','edVenue'].forEach(id => $(id).addEventListener('input', updatePreviewFrame));
+    ['edTitle','edGroom','edBride','edDate','edTime','edVenue','edAddress'].forEach(id => $(id).addEventListener('input', updatePreviewFrame));
+    $('edMusic').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (previewAudioObj) { previewAudioObj.pause(); previewAudioObj = null; }
+      $('btnPreviewMusic').textContent = '▶';
+      $('btnPreviewMusic').style.display = (val && val !== 'mute') ? 'inline-block' : 'none';
+      currentMuteMusic = (val === 'mute');
+      if ($('chkMute')) $('chkMute').checked = currentMuteMusic;
+      updatePreviewFrame();
+    });
+    $('btnPreviewMusic').addEventListener('click', () => {
+      const url = $('edMusic').value;
+      if (!url || url === 'mute') return;
+      if (previewAudioObj && !previewAudioObj.paused) {
+        previewAudioObj.pause();
+        $('btnPreviewMusic').textContent = '▶';
+      } else {
+        if (!previewAudioObj || previewAudioObj.src !== url) previewAudioObj = new Audio(url);
+        previewAudioObj.play().catch(() => {});
+        $('btnPreviewMusic').textContent = '⏸';
+      }
+    });
     pane.querySelectorAll('.theme-chip').forEach(ch => ch.addEventListener('click', () => {
       pane.querySelectorAll('.theme-chip').forEach(x => x.classList.remove('active'));
       ch.classList.add('active');
@@ -857,8 +909,14 @@ function buildEditorFields() {
       if ($('edDate') && $('edDate').value.trim()) p.set('d', $('edDate').value.trim());
       if ($('edTime') && $('edTime').value.trim()) p.set('tm', $('edTime').value.trim());
       if ($('edVenue') && $('edVenue').value.trim()) p.set('v', $('edVenue').value.trim());
+      if ($('edAddress') && $('edAddress').value.trim()) p.set('addr', $('edAddress').value.trim());
+      const bgSel = $('edMusic') ? $('edMusic').value : '';
+      if (bgSel === 'mute' || currentMuteMusic) {
+        p.set('m', '1');
+      } else if (bgSel) {
+        p.set('bg', bgSel);
+      }
       if (currentColorTheme) p.set('th', currentColorTheme);
-      if (currentMuteMusic) p.set('m', '1');
       if (currentIncludeRsvp) p.set('r', '1');
       if (currentRemoveWatermark) p.set('w', '1');
       pendingCustomUrl = `${BASE}/view.html?${p.toString()}`;
@@ -905,6 +963,8 @@ function generateEditedHtml() {
   const d = $('edDate') ? escapeHtml($('edDate').value) : '';
   const tm = $('edTime') ? escapeHtml($('edTime').value.trim()) : '';
   const v = $('edVenue') ? escapeHtml($('edVenue').value) : '';
+  const addr = $('edAddress') ? escapeHtml($('edAddress').value.trim()) : '';
+  const bgUrl = $('edMusic') ? $('edMusic').value : '';
 
   if (t) {
     out = out.replace(/(<(?:div|p|span)[^>]*class="[^"]*(?:label|kick)[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/i, `$1${t}$3`);
@@ -938,11 +998,22 @@ function generateEditedHtml() {
     }
   }
   if (v) {
-    out = out.replace(/(<div[^>]*class="[^"]*\b(?:venue|place)\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/i, `$1${v}$3`);
+    out = out.replace(/(<(?:div|p|span|h2)[^>]*class="[^"]*\b(?:venue|place|home)\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span|h2)>)/i, `$1${v}$3`);
     out = out.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Venue\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<br\b[\s\S]*?<\/p>|<\/p>)/gi, (full, o, inner, tail) => {
       if (tail.startsWith('<br')) return o + v + tail;
       return o + v + tail;
     });
+  }
+  if (addr) {
+    if (/(<(?:div|p|span)[^>]*class="[^"]*\baddress\b[^"]*"[^>]*>)/i.test(out)) {
+      out = out.replace(/(<(?:div|p|span)[^>]*class="[^"]*\baddress\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/gi, `$1${addr}$3`);
+    } else if (/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Address\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)/i.test(out)) {
+      out = out.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Address\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<\/p>)/gi, `$1${addr}$3`);
+    } else if (/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Venue\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)/i.test(out)) {
+      out = out.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Venue\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<br\b[\s\S]*?<\/p>|<\/p>)/gi, `$1$2<br><span style="font-size:0.86em;opacity:0.9;">${addr}</span>$3`);
+    } else {
+      out = out.replace(/(<(?:div|p|span|h2)[^>]*class="[^"]*\b(?:venue|place|home)\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span|h2)>)/i, `$1$2, ${addr}$3`);
+    }
   }
   if (d || v) {
     out = out.replace(/(<p[^>]*class="[^"]*\bfoot\b[^"]*"[^>]*>)([^<\n]+)(<br[\s\S]*?<\/p>)/i, (full, o, firstLine, rest) => {
@@ -955,8 +1026,12 @@ function generateEditedHtml() {
   if (currentCustomPhoto) {
     out = out.replace(/(<img\b[^>]*\bsrc\s*=\s*["'])([^"']*)(["'])/i, `$1${currentCustomPhoto}$3`);
   }
-  if (currentMuteMusic) {
+  if (currentMuteMusic || bgUrl === 'mute') {
     out = out.replace(/<audio\b[\s\S]*?<\/audio>/gi, '');
+  } else if (bgUrl) {
+    out = out.replace(/<audio\b[\s\S]*?<\/audio>/gi, '');
+    const bgWidget = `<audio id="vcBgAudio" src="${escapeHtml(bgUrl)}" loop autoplay playsinline></audio><button id="vcBgBtn" type="button" onclick="var a=document.getElementById('vcBgAudio');if(a.paused){a.play();this.textContent='🎵 Pause';}else{a.pause();this.textContent='🎵 Play';}" style="position:fixed;top:14px;right:14px;z-index:99999;background:rgba(106,27,46,0.88);color:#fff;border:1px solid rgba(212,175,55,0.8);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px);">🎵 Music</button><script>(function(){var a=document.getElementById('vcBgAudio');if(!a)return;var start=function(){a.play().then(function(){document.getElementById('vcBgBtn').textContent='🎵 Pause';}).catch(function(){});};start();document.addEventListener('click',start,{once:true});document.addEventListener('touchstart',start,{once:true});})();<\/script>`;
+    out = out.replace(/<\/body>/i, `${bgWidget}</body>`);
   }
   if (currentColorTheme) {
     const palettes = {
@@ -984,6 +1059,7 @@ function updatePreviewFrame() {
 }
 
 $('closeModalBtn').addEventListener('click', () => {
+  if (previewAudioObj) { previewAudioObj.pause(); previewAudioObj = null; }
   $('editorModal').classList.remove('open');
   $('previewFrame').srcdoc = '';
   $('editorModalBody').classList.remove('edit-mode');

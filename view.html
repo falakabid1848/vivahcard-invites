@@ -43,6 +43,8 @@
   const d = esc(params.get('d') || '');
   const tm = esc(params.get('tm') || '');
   const v = esc(params.get('v') || '');
+  const addr = esc(params.get('addr') || '');
+  const bgUrl = params.get('bg') || '';
   const th = params.get('th') || '';
   const mute = params.get('m') === '1';
   const rsvp = params.get('r') === '1';
@@ -80,11 +82,22 @@
     }
   }
   if (v) {
-    html = html.replace(/(<div[^>]*class="[^"]*\b(?:venue|place)\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/i, `$1${v}$3`);
+    html = html.replace(/(<(?:div|p|span|h2)[^>]*class="[^"]*\b(?:venue|place|home)\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span|h2)>)/i, `$1${v}$3`);
     html = html.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Venue\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<br\b[\s\S]*?<\/p>|<\/p>)/gi, (full, o, inner, tail) => {
       if (tail.startsWith('<br')) return o + v + tail;
       return o + v + tail;
     });
+  }
+  if (addr) {
+    if (/(<(?:div|p|span)[^>]*class="[^"]*\baddress\b[^"]*"[^>]*>)/i.test(html)) {
+      html = html.replace(/(<(?:div|p|span)[^>]*class="[^"]*\baddress\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/gi, `$1${addr}$3`);
+    } else if (/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Address\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)/i.test(html)) {
+      html = html.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Address\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<\/p>)/gi, `$1${addr}$3`);
+    } else if (/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Venue\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)/i.test(html)) {
+      html = html.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Venue\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<br\b[\s\S]*?<\/p>|<\/p>)/gi, `$1$2<br><span style="font-size:0.86em;opacity:0.9;">${addr}</span>$3`);
+    } else {
+      html = html.replace(/(<(?:div|p|span|h2)[^>]*class="[^"]*\b(?:venue|place|home)\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span|h2)>)/i, `$1$2, ${addr}$3`);
+    }
   }
   if (d || v) {
     html = html.replace(/(<p[^>]*class="[^"]*\bfoot\b[^"]*"[^>]*>)([^<\n]+)(<br[\s\S]*?<\/p>)/i, (full, o, firstLine, rest) => {
@@ -96,6 +109,10 @@
   }
   if (mute) {
     html = html.replace(/<audio\b[\s\S]*?<\/audio>/gi, '');
+  } else if (bgUrl) {
+    html = html.replace(/<audio\b[\s\S]*?<\/audio>/gi, '');
+    const bgWidget = `<audio id="vcBgAudio" src="${esc(bgUrl)}" loop autoplay playsinline></audio><button id="vcBgBtn" type="button" onclick="var a=document.getElementById('vcBgAudio');if(a.paused){a.play();this.textContent='🎵 Pause';}else{a.pause();this.textContent='🎵 Play';}" style="position:fixed;top:14px;right:14px;z-index:99999;background:rgba(106,27,46,0.88);color:#fff;border:1px solid rgba(212,175,55,0.8);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px);">🎵 Music</button><script>(function(){var a=document.getElementById('vcBgAudio');if(!a)return;var start=function(){a.play().then(function(){document.getElementById('vcBgBtn').textContent='🎵 Pause';}).catch(function(){});};start();document.addEventListener('click',start,{once:true});document.addEventListener('touchstart',start,{once:true});})();<\/script>`;
+    html = html.replace(/<\/body>/i, `${bgWidget}</body>`);
   }
   if (th) {
     const palettes = {

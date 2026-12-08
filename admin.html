@@ -203,6 +203,17 @@
       </div>
 
       <div class="card" style="margin-top:18px;">
+        <h2>Background Music Library (<span id="musicCount">0</span>)</h2>
+        <p class="desc">Upload MP3/M4A/OGG tracks for users to select as background music on invitation cards.</p>
+        <label for="musicTitleInput">Track Title</label>
+        <input type="text" id="musicTitleInput" placeholder="e.g. Royal Shehnai, Romantic Flute..." />
+        <label for="musicFileInput">Audio File (.mp3, .m4a, .wav, .ogg)</label>
+        <input type="file" id="musicFileInput" accept="audio/*,.mp3,.m4a,.wav,.ogg" />
+        <button class="btn btn-primary" id="uploadMusicBtn" style="margin-top:10px;">Upload &amp; Add Music</button>
+        <div class="list" id="musicLibraryList" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
         <h2>App Force Update Control</h2>
         <p class="desc">Require users below a minimum app versionCode to update from Google Play before using the app.</p>
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:8px;">
@@ -1170,11 +1181,144 @@ $('refreshPaymentsBtn').addEventListener('click', () => {
   showToast('Refreshing payment requests...');
 });
 
+// ── Background Music Library ──────────────────────────────────────────────
+let currentMusicLibrary = [];
+
+async function loadMusicLibrary() {
+  const cfg = getCfg();
+  currentMusicLibrary = [];
+  if (cfg.owner && cfg.repo) {
+    try {
+      const res = await fetch(`https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/music/library.json?t=${Date.now()}`);
+      if (res.ok) {
+        const parsed = await res.json();
+        if (Array.isArray(parsed)) currentMusicLibrary = parsed;
+      }
+    } catch {}
+  }
+  if (!currentMusicLibrary.length && cfg.token) {
+    try {
+      const res = await ghGet('music/library.json');
+      if (res.ok) {
+        const d = await res.json();
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, '')))));
+        if (Array.isArray(parsed)) currentMusicLibrary = parsed;
+      }
+    } catch {}
+  }
+  renderMusicLibrary();
+}
+
+function renderMusicLibrary() {
+  $('musicCount').textContent = currentMusicLibrary.length;
+  const el = $('musicLibraryList');
+  if (!currentMusicLibrary.length) {
+    el.innerHTML = '<div class="empty">No background music tracks uploaded yet.</div>';
+    return;
+  }
+  el.innerHTML = '';
+  currentMusicLibrary.forEach((track, idx) => {
+    const row = document.createElement('div');
+    row.className = 'card-row';
+    row.style.flexDirection = 'column';
+    row.style.alignItems = 'stretch';
+    row.style.gap = '8px';
+    row.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong style="font-size:13px;color:#4a0e19;">🎵 ${escapeHtml(track.title || 'Untitled Track')}</strong>
+        <button class="btn btn-danger btn-sm" data-del-music="${idx}">Delete</button>
+      </div>
+      <audio controls preload="none" src="${escapeHtml(track.url || '')}" style="width:100%;height:34px;"></audio>
+    `;
+    row.querySelector('[data-del-music]').addEventListener('click', () => deleteMusicTrack(idx));
+    el.appendChild(row);
+  });
+}
+
+async function deleteMusicTrack(idx) {
+  const cfg = getCfg();
+  if (!cfg.token) {
+    showToast('Connect your GitHub Token first.');
+    return;
+  }
+  const track = currentMusicLibrary[idx];
+  if (!track || !confirm(`Delete "${track.title}"?`)) return;
+  const updated = currentMusicLibrary.filter((_, i) => i !== idx);
+  let sha = null;
+  const existing = await ghGet('music/library.json');
+  if (existing.ok) {
+    try { sha = (await existing.json()).sha; } catch {}
+  }
+  const putJson = await ghPut('music/library.json', toBase64Utf8(JSON.stringify(updated, null, 2)), `Delete music ${track.id}`, sha);
+  if (putJson.ok) {
+    if (track.path) {
+      try {
+        const fRes = await ghGet(track.path);
+        if (fRes.ok) {
+          const fd = await fRes.json();
+          if (fd.sha) await ghDelete(track.path, fd.sha, `Delete audio ${track.path}`);
+        }
+      } catch {}
+    }
+    currentMusicLibrary = updated;
+    renderMusicLibrary();
+    showToast('Music track deleted.');
+  } else {
+    showToast('Failed to update music library.');
+  }
+}
+
+$('uploadMusicBtn').addEventListener('click', async () => {
+  const cfg = getCfg();
+  if (!cfg.token) {
+    showToast('Connect your GitHub Token first.');
+    return;
+  }
+  const file = $('musicFileInput').files[0];
+  if (!file) {
+    showToast('Please select an audio file first.');
+    return;
+  }
+  const title = $('musicTitleInput').value.trim() || file.name.replace(/\.[^.]+$/, '');
+  const id = 'track-' + Date.now();
+  const ext = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
+  const filePath = `music/${id}.${ext}`;
+  $('uploadMusicBtn').disabled = true;
+  $('uploadMusicBtn').textContent = 'Uploading...';
+  showToast('Uploading music track...');
+  try {
+    const buf = await file.arrayBuffer();
+    const putAudio = await ghPut(filePath, arrayBufferToBase64(buf), `Upload music ${title}`);
+    if (!putAudio.ok) throw new Error('Audio upload failed');
+    const url = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${filePath}`;
+    const newTrack = { id, title, url, path: filePath, createdAt: Date.now() };
+    const updated = [newTrack, ...currentMusicLibrary];
+    let sha = null;
+    const existing = await ghGet('music/library.json');
+    if (existing.ok) {
+      try { sha = (await existing.json()).sha; } catch {}
+    }
+    const putJson = await ghPut('music/library.json', toBase64Utf8(JSON.stringify(updated, null, 2)), `Add music ${title}`, sha);
+    if (!putJson.ok) throw new Error('Library save failed');
+    currentMusicLibrary = updated;
+    renderMusicLibrary();
+    $('musicTitleInput').value = '';
+    $('musicFileInput').value = '';
+    showToast('Music track added to library!');
+  } catch (e) {
+    showToast('Failed to upload music track.');
+  } finally {
+    $('uploadMusicBtn').disabled = false;
+    $('uploadMusicBtn').textContent = 'Upload & Add Music';
+  }
+});
+
 loadCfgInputs();
 loadPublishedCards();
 loadAdBanners();
 loadForceUpdateConfig();
 loadPaymentRequests();
+loadMusicLibrary();
 </script>
 </body>
 </html>
