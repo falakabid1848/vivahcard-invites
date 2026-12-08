@@ -45,6 +45,7 @@
     "whatsapp": "9567161240",
     "amount": 299,
     "createdAt": 1796713135419,
-    "status": "pending"
+    "status": "verified",
+    "verifiedAt": 1796713705582
   }
 ]
