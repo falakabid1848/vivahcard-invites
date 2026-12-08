@@ -805,6 +805,7 @@ function buildEditorFields() {
       <div class="field"><label>Groom / First Name</label><input id="edGroom" value="${escapeHtml(names[0] || 'Suvaid')}" /></div>
       <div class="field"><label>Bride / Second Name</label><input id="edBride" value="${escapeHtml(names[1] || 'Meharban')}" /></div>
       <div class="field"><label>Date</label><input id="edDate" value="${escapeHtml(dateEl ? dateEl.textContent.trim() : '10 January 2027')}" /></div>
+      <div class="field"><label>Event Time (Optional)</label><input id="edTime" placeholder="e.g. 7:00 PM onwards" /></div>
       <div class="field"><label>Venue</label><input id="edVenue" value="${escapeHtml(initialVenue || 'At Home')}" /></div>
       <div class="field"><label>Color Theme</label>
         <div class="theme-row">
@@ -830,7 +831,7 @@ function buildEditorFields() {
         <button class="btn primary" id="btnGenCustomUrl">Generate Custom URL</button>
       </div>
     `;
-    ['edTitle','edGroom','edBride','edDate','edVenue'].forEach(id => $(id).addEventListener('input', updatePreviewFrame));
+    ['edTitle','edGroom','edBride','edDate','edTime','edVenue'].forEach(id => $(id).addEventListener('input', updatePreviewFrame));
     pane.querySelectorAll('.theme-chip').forEach(ch => ch.addEventListener('click', () => {
       pane.querySelectorAll('.theme-chip').forEach(x => x.classList.remove('active'));
       ch.classList.add('active');
@@ -854,6 +855,7 @@ function buildEditorFields() {
       if ($('edBride') && $('edBride').value.trim()) p.set('b', $('edBride').value.trim());
       if ($('edTitle') && $('edTitle').value.trim()) p.set('t', $('edTitle').value.trim());
       if ($('edDate') && $('edDate').value.trim()) p.set('d', $('edDate').value.trim());
+      if ($('edTime') && $('edTime').value.trim()) p.set('tm', $('edTime').value.trim());
       if ($('edVenue') && $('edVenue').value.trim()) p.set('v', $('edVenue').value.trim());
       if (currentColorTheme) p.set('th', currentColorTheme);
       if (currentMuteMusic) p.set('m', '1');
@@ -901,6 +903,7 @@ function generateEditedHtml() {
   const b = $('edBride') ? escapeHtml($('edBride').value) : '';
   const t = $('edTitle') ? escapeHtml($('edTitle').value) : '';
   const d = $('edDate') ? escapeHtml($('edDate').value) : '';
+  const tm = $('edTime') ? escapeHtml($('edTime').value.trim()) : '';
   const v = $('edVenue') ? escapeHtml($('edVenue').value) : '';
 
   if (t) {
@@ -918,8 +921,21 @@ function generateEditedHtml() {
     out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${g || 'Groom'} &amp; ${b || 'Bride'}${t ? ' – ' + t : ''}</title>`);
   }
   if (d) {
-    out = out.replace(/(<div[^>]*class="[^"]*\b(?:date-num|date)\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/i, `$1${d}$3`);
+    out = out.replace(/(<(?:div|p|span)[^>]*class="[^"]*\b(?:date-num|date)\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/i, `$1${d}$3`);
     out = out.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Date\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<\/p>)/gi, `$1${d}$3`);
+  }
+  if (tm) {
+    if (/(<(?:div|p|span)[^>]*class="[^"]*\btime\b[^"]*"[^>]*>)/i.test(out)) {
+      out = out.replace(/(<(?:div|p|span)[^>]*class="[^"]*\btime\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/gi, `$1${tm}$3`);
+    } else if (/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Time\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)/i.test(out)) {
+      out = out.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Time\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<\/p>)/gi, `$1${tm}$3`);
+    } else if (/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Date\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)/i.test(out)) {
+      out = out.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Date\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<\/p>)/gi, `$1$2<br>${tm}$3`);
+    } else if (/(<(?:div|p|span)[^>]*class="[^"]*\bday\b[^"]*"[^>]*>)/i.test(out)) {
+      out = out.replace(/(<(?:div|p|span)[^>]*class="[^"]*\bday\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/i, `$1$2 · ${tm}$3`);
+    } else {
+      out = out.replace(/(<(?:div|p|span)[^>]*class="[^"]*\b(?:date-num|date)\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/i, `$1$2 · ${tm}$3`);
+    }
   }
   if (v) {
     out = out.replace(/(<div[^>]*class="[^"]*\b(?:venue|place)\b[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/i, `$1${v}$3`);
