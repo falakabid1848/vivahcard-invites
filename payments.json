@@ -20,6 +20,7 @@
     "whatsapp": "9567578485",
     "amount": 299,
     "createdAt": 1796704787130,
-    "status": "pending"
+    "status": "pending",
+    "deleted": true
   }
 ]
