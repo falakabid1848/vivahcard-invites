@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Birthday Party Invitation</title>
+
+  <!-- Google Fonts: Playfair Display & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================
+       BASE & DESKTOP / MOBILE REEL SHELL
+       ========================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 18%, #4A0B5E 0%, #240035 55%, #12001D 100%);
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Centered 9:16-style Mobile Reel Container on desktop, full-bleed on mobile */
+    .reel-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      background: radial-gradient(circle at 54% -12%, #D323C6 0%, #8A118E 32%, #5A0B6F 60%, #240035 100%);
+      overflow: hidden;
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
+      container-type: inline-size;
+    }
+
+    @media (max-width: 480px) {
+      .reel-shell {
+        max-width: 100%;
+        box-shadow: none;
+      }
+    }
+
+    /* Vertical Snap Scroll Container (2 Full-Height Screens) */
+    .reel-scroller {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow-y: scroll;
+      overflow-x: hidden;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      z-index: 2;
+    }
+
+    .reel-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Full-height Reel Screen */
+    .reel-screen {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      background: radial-gradient(circle at 55% -15%, #D323C6 0%, #89128E 34%, #5A0B6F 62%, #240035 100%);
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle animated radial glow overlay */
+    .ambient-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(255, 110, 240, 0.22) 0%, transparent 50%),
+        radial-gradient(circle at 20% 80%, rgba(117, 242, 253, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 82% 75%, rgba(255, 168, 0, 0.08) 0%, transparent 45%);
+      animation: glowPulse 6.5s ease-in-out infinite alternate;
+    }
+
+    /* Persistent Ambient Sparkles + Tap Confetti Canvas */
+    #motion-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* Full-screen SVG artwork layer */
+    .art-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 3;
+    }
+
+    /* =========================================================
+       SCREEN 1: TYPOGRAPHY & RIBBON BANNER
+       ========================================================= */
+    .s1-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+    }
+
+    /* Top Notched White Ribbon Banner */
+    .ribbon-banner-wrap {
+      position: absolute;
+      top: 13.2%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(210px, 64cqw, 268px);
+      height: clamp(32px, 9.4cqw, 40px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 16px rgba(36, 0, 53, 0.35));
+      animation: bannerFloat 5.2s ease-in-out infinite;
+    }
+
+    .ribbon-banner-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ribbon-banner-text {
+      position: relative;
+      z-index: 2;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: clamp(9.5px, 2.8cqw, 11.8px);
+      letter-spacing: 0.12em;
+      color: #7A137E;
+      text-transform: uppercase;
+      white-space: nowrap;
+      padding: 0 18px;
+    }
+
+    /* Hero Title: Birthday / Party */
+    .hero-title-group {
+      position: absolute;
+      top: 23.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-word-1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(54px, 18.2cqw, 78px);
+      line-height: 0.96;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+      text-shadow:
+        0 6px 24px rgba(36, 0, 53, 0.42),
+        0 0 28px rgba(255, 255, 255, 0.22);
+      animation: titleBreathe 4.6s ease-in-out infinite;
+    }
+
+    .hero-word-2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(44px, 14.8cqw, 64px);
+      line-height: 1.02;
+      color: #FFFFFF;
+      margin-top: 2px;
+      text-shadow:
+        0 6px 24px rgba(36, 0, 53, 0.42),
+        0 0 24px rgba(255, 255, 255, 0.2);
+      animation: titleBreathe 4.6s ease-in-out 0.35s infinite;
+    }
+
+    /* Event Details Block */
+    .s1-details {
+      position: absolute;
+      top: 56%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 82%;
+      text-align: center;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-shadow: 0 2px 12px rgba(36, 0, 53, 0.48);
+    }
+
+    .s1-date {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: clamp(20px, 6.2cqw, 26px);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .s1-time {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: clamp(16px, 4.9cqw, 21px);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 14px;
+      line-height: 1.2;
+    }
+
+    .s1-address {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 500;
+      font-size: clamp(11px, 3.3cqw, 14px);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-top: 6px;
+      opacity: 0.96;
+    }
+
+    /* Floating Glassmorphic Scroll Hint on Screen 1 */
+    .scroll-hint-btn {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom, 14px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 24;
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      background: rgba(36, 0, 53, 0.46);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+      animation: hintBob 2.2s ease-in-out infinite;
+    }
+
+    .scroll-hint-btn:hover {
+      background: rgba(122, 19, 126, 0.65);
+    }
+
+    /* =========================================================
+       SCREEN 2: COUNTDOWN, DETAILS & ACTIONS
+       ========================================================= */
+    .s2-content {
+      position: relative;
+      z-index: 12;
+      width: 100%;
+      height: 100%;
+      padding: max(22px, env(safe-area-inset-top, 18px)) 20px max(24px, env(safe-area-inset-bottom, 20px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .s2-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      color: #FFFFFF;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 20px rgba(36, 0, 53, 0.25);
+    }
+
+    .s2-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(32px, 10cqw, 42px);
+      color: #FFFFFF;
+      text-align: center;
+      line-height: 1.08;
+      margin-top: 8px;
+      text-shadow: 0 4px 18px rgba(36, 0, 53, 0.45);
+    }
+
+    /* 4 Glossy Frosted-Glass Countdown Tiles */
+    .countdown-grid {
+      width: 100%;
+      max-width: 356px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .countdown-tile {
+      position: relative;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 16px;
+      padding: 13px 4px 10px;
+      text-align: center;
+      box-shadow:
+        0 10px 24px rgba(20, 0, 35, 0.34),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .countdown-num {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: clamp(22px, 6.4cqw, 28px);
+      line-height: 1.05;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 10px rgba(36, 0, 53, 0.4);
+    }
+
+    .countdown-num.tick-pop {
+      animation: numTick 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .countdown-label {
+      font-family: 'Poppins', sans-serif;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 3px;
+    }
+
+    /* Frosted Glassmorphism Event Details Card */
+    .details-card {
+      width: 100%;
+      max-width: 356px;
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.16) 0%, rgba(36, 0, 53, 0.38) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 18px 16px;
+      box-shadow:
+        0 14px 36px rgba(16, 0, 28, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .detail-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 0, 232, 0.35), rgba(117, 242, 253, 0.25));
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .detail-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .detail-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #75F2FD;
+    }
+
+    .detail-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #FFFFFF;
+      margin-top: 1px;
+    }
+
+    /* Glossy Magenta/Purple Action Buttons */
+    .actions-stack {
+      width: 100%;
+      max-width: 356px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .actions-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .glossy-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #FFFFFF;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .glossy-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 46%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    .glossy-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .glossy-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .btn-magenta {
+      background: linear-gradient(135deg, #E81CD9 0%, #9E0997 100%);
+      box-shadow: 0 8px 22px rgba(211, 35, 198, 0.38);
+    }
+
+    .btn-violet {
+      background: linear-gradient(135deg, #9A2BFF 0%, #5709A8 100%);
+      box-shadow: 0 8px 22px rgba(126, 0, 220, 0.38);
+    }
+
+    .btn-glass-back {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(16, 0, 28, 0.28);
+    }
+
+    /* =========================================================
+       CONTINUOUS MOTION KEYFRAMES (INNER WRAPPERS ONLY!)
+       ========================================================= */
+    @keyframes glowPulse {
+      0% { opacity: 0.72; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.04); }
+    }
+
+    @keyframes bannerFloat {
+      0%, 100% { transform: translate(-50%, 0px); }
+      50% { transform: translate(-50%, -3px); }
+    }
+
+    @keyframes titleBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.022); }
+    }
+
+    @keyframes hintBob {
+      0%, 100% { transform: translate(-50%, 0px); }
+      50% { transform: translate(-50%, -5px); }
+    }
+
+    @keyframes numTick {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.16); color: #75F2FD; }
+      100% { transform: scale(1); }
+    }
+
+    /* Balloon continuous floating motion (applied ONLY to inner .balloon-motion) */
+    @keyframes balloonFloatA {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      50% { transform: translate(2.5px, -5.5px) rotate(2deg); }
+    }
+
+    @keyframes balloonFloatB {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      50% { transform: translate(-2.5px, -6px) rotate(-2.2deg); }
+    }
+
+    /* Confetti continuous drift (applied ONLY to inner .confetti-motion) */
+    @keyframes confettiFloat {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      35% { transform: translate(3px, -4px) rotate(14deg); }
+      70% { transform: translate(-2.5px, 2.5px) rotate(-11deg); }
+    }
+
+    /* Interactive springy bounce/wiggle on balloon tap */
+    @keyframes balloonBounce {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.12, 0.92) rotate(-6deg); }
+      50% { transform: scale(0.95, 1.08) rotate(5deg); }
+      75% { transform: scale(1.04, 0.98) rotate(-2.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* Inner SVG motion classes: NEVER on outer positioned <g transform="..."> */
+    .balloon-motion {
+      cursor: pointer;
+      transform-box: fill-box;
+      transform-origin: center center;
+      animation: var(--b-anim, balloonFloatA) var(--b-dur, 4.8s) ease-in-out var(--b-delay, 0s) infinite;
+    }
+
+    .balloon-motion.bounce-active {
+      animation: balloonBounce 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    }
+
+    .confetti-motion {
+      transform-box: fill-box;
+      transform-origin: center center;
+      animation: confettiFloat var(--c-dur, 4.5s) ease-in-out var(--c-delay, 0s) infinite;
+    }
+  </style>
+<meta property="og:image" content="https://falakabid1848.github.io/vivahcard-invites/covers/birthday-party-invitation.png" />
+</head>
+<body>
+  <div class="reel-shell" id="reelShell">
+    <!-- Ambient sparkles + tap-anywhere confetti burst canvas -->
+    <canvas id="motion-canvas" aria-hidden="true"></canvas>
+
+    <!-- 2-Screen Vertical Snap Scroller -->
+    <main class="reel-scroller" id="reelScroller">
+
+      <!-- =======================================================
+           SCREEN 1: GLOSSY 3D BALLOONS BIRTHDAY INVITATION
+           ======================================================= -->
+      <section class="reel-screen" id="screen1" aria-label="Birthday Party Invitation">
+        <div class="ambient-glow" aria-hidden="true"></div>
+
+        <!-- Screen 1 SVG Artwork (viewBox 0 0 306 430) -->
+        <svg class="art-svg" viewBox="0 0 306 430" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Glossy 3D balloons and colorful confetti">
+          <defs>
+            <!-- 5 Glossy 3D Balloon Radial Gradients -->
+            <radialGradient id="b-mint" cx="35%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#9BF7D0" />
+              <stop offset="22%" stop-color="#74E7B6" />
+              <stop offset="56%" stop-color="#59C8AA" />
+              <stop offset="84%" stop-color="#319A97" />
+              <stop offset="100%" stop-color="#218890" />
+            </radialGradient>
+
+            <radialGradient id="b-purple" cx="35%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#EC75FF" />
+              <stop offset="22%" stop-color="#D400FF" />
+              <stop offset="58%" stop-color="#7E00DC" />
+              <stop offset="86%" stop-color="#4F00C9" />
+              <stop offset="100%" stop-color="#3D00C2" />
+            </radialGradient>
+
+            <radialGradient id="b-orange" cx="35%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#FFD466" />
+              <stop offset="24%" stop-color="#FFA800" />
+              <stop offset="55%" stop-color="#FCA000" />
+              <stop offset="85%" stop-color="#EB7200" />
+              <stop offset="100%" stop-color="#E56000" />
+            </radialGradient>
+
+            <radialGradient id="b-pink" cx="35%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#FF8AF5" />
+              <stop offset="22%" stop-color="#FF00E8" />
+              <stop offset="55%" stop-color="#E100BB" />
+              <stop offset="84%" stop-color="#AE0071" />
+              <stop offset="100%" stop-color="#820030" />
+            </radialGradient>
+
+            <radialGradient id="b-blue" cx="35%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#B9FAFF" />
+              <stop offset="22%" stop-color="#75F2FD" />
+              <stop offset="55%" stop-color="#3FBCF4" />
+              <stop offset="84%" stop-color="#128DEC" />
+              <stop offset="100%" stop-color="#007BE9" />
+            </radialGradient>
+
+            <!-- Specular top-left highlight & soft bottom-right rim glow -->
+            <radialGradient id="b-spec-main" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+              <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.52" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+            </radialGradient>
+
+            <radialGradient id="b-rim-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- Reusable Glossy 3D Balloon Shapes (centered at 0,0, ~74x92) -->
+            <g id="balloon-mint">
+              <path d="M -3.5 46 L 3.5 46 L 5 52 Q 0 54 -5 52 Z" fill="#218890" />
+              <path d="M 0 -46 C 23 -46 37 -26 37 -3 C 37 22 18 46 0 46 C -18 46 -37 22 -37 -3 C -37 -26 -23 -46 0 -46 Z" fill="url(#b-mint)" />
+              <ellipse cx="-12" cy="-21" rx="18" ry="13" fill="url(#b-spec-main)" transform="rotate(-32 -12 -21)" />
+              <ellipse cx="-21" cy="-6" rx="5.5" ry="12" fill="url(#b-spec-main)" opacity="0.65" transform="rotate(-10 -21 -6)" />
+              <path d="M 10 38 Q 25 27 29 10" fill="none" stroke="url(#b-rim-glow)" stroke-width="4.5" stroke-linecap="round" opacity="0.85" />
+            </g>
+
+            <g id="balloon-purple">
+              <path d="M -3.5 46 L 3.5 46 L 5 52 Q 0 54 -5 52 Z" fill="#3D00C2" />
+              <path d="M 0 -46 C 23 -46 37 -26 37 -3 C 37 22 18 46 0 46 C -18 46 -37 22 -37 -3 C -37 -26 -23 -46 0 -46 Z" fill="url(#b-purple)" />
+              <ellipse cx="-12" cy="-21" rx="18" ry="13" fill="url(#b-spec-main)" transform="rotate(-32 -12 -21)" />
+              <ellipse cx="-21" cy="-6" rx="5.5" ry="12" fill="url(#b-spec-main)" opacity="0.65" transform="rotate(-10 -21 -6)" />
+              <path d="M 10 38 Q 25 27 29 10" fill="none" stroke="url(#b-rim-glow)" stroke-width="4.5" stroke-linecap="round" opacity="0.85" />
+            </g>
+
+            <g id="balloon-orange">
+              <path d="M -3.5 46 L 3.5 46 L 5 52 Q 0 54 -5 52 Z" fill="#E56000" />
+              <path d="M 0 -46 C 23 -46 37 -26 37 -3 C 37 22 18 46 0 46 C -18 46 -37 22 -37 -3 C -37 -26 -23 -46 0 -46 Z" fill="url(#b-orange)" />
+              <ellipse cx="-12" cy="-21" rx="18" ry="13" fill="url(#b-spec-main)" transform="rotate(-32 -12 -21)" />
+              <ellipse cx="-21" cy="-6" rx="5.5" ry="12" fill="url(#b-spec-main)" opacity="0.65" transform="rotate(-10 -21 -6)" />
+              <path d="M 10 38 Q 25 27 29 10" fill="none" stroke="url(#b-rim-glow)" stroke-width="4.5" stroke-linecap="round" opacity="0.85" />
+            </g>
+
+            <g id="balloon-pink">
+              <path d="M -3.5 46 L 3.5 46 L 5 52 Q 0 54 -5 52 Z" fill="#820030" />
+              <path d="M 0 -46 C 23 -46 37 -26 37 -3 C 37 22 18 46 0 46 C -18 46 -37 22 -37 -3 C -37 -26 -23 -46 0 -46 Z" fill="url(#b-pink)" />
+              <ellipse cx="-12" cy="-21" rx="18" ry="13" fill="url(#b-spec-main)" transform="rotate(-32 -12 -21)" />
+              <ellipse cx="-21" cy="-6" rx="5.5" ry="12" fill="url(#b-spec-main)" opacity="0.65" transform="rotate(-10 -21 -6)" />
+              <path d="M 10 38 Q 25 27 29 10" fill="none" stroke="url(#b-rim-glow)" stroke-width="4.5" stroke-linecap="round" opacity="0.85" />
+            </g>
+
+            <g id="balloon-blue">
+              <path d="M -3.5 46 L 3.5 46 L 5 52 Q 0 54 -5 52 Z" fill="#007BE9" />
+              <path d="M 0 -46 C 23 -46 37 -26 37 -3 C 37 22 18 46 0 46 C -18 46 -37 22 -37 -3 C -37 -26 -23 -46 0 -46 Z" fill="url(#b-blue)" />
+              <ellipse cx="-12" cy="-21" rx="18" ry="13" fill="url(#b-spec-main)" transform="rotate(-32 -12 -21)" />
+              <ellipse cx="-21" cy="-6" rx="5.5" ry="12" fill="url(#b-spec-main)" opacity="0.65" transform="rotate(-10 -21 -6)" />
+              <path d="M 10 38 Q 25 27 29 10" fill="none" stroke="url(#b-rim-glow)" stroke-width="4.5" stroke-linecap="round" opacity="0.85" />
+            </g>
+          </defs>
+
+          <!-- ===================================================
+               EXACT BALLOON FRAMING COMPOSITION (opacity: 1)
+               Outer <g transform="..."> = static anchor
+               Inner <g class="balloon-motion"> = CSS animation
+               =================================================== -->
+          <g id="screen1-balloons" opacity="1">
+            <!-- BACK LAYER BALLOONS -->
+            <!-- Top-left peeking mint/teal -->
+            <g transform="translate(28, 6) rotate(8)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatA; --b-dur: 5.1s; --b-delay: 0.1s;">
+                <use href="#balloon-mint" />
+              </g>
+            </g>
+
+            <!-- Mid-left hot pink tucked behind orange -->
+            <g transform="translate(20, 196) rotate(22)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatB; --b-dur: 5.4s; --b-delay: 0.4s;">
+                <use href="#balloon-pink" />
+              </g>
+            </g>
+
+            <!-- Bottom center-left hot pink tucked behind -->
+            <g transform="translate(114, 418) rotate(6)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatA; --b-dur: 4.9s; --b-delay: 0.7s;">
+                <use href="#balloon-pink" />
+              </g>
+            </g>
+
+            <!-- Bottom right-center mint/teal -->
+            <g transform="translate(216, 408) rotate(-10)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatB; --b-dur: 5.2s; --b-delay: 0.2s;">
+                <use href="#balloon-mint" />
+              </g>
+            </g>
+
+            <!-- Mid-upper-right bright purple -->
+            <g transform="translate(300, 130) rotate(-11)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatA; --b-dur: 4.7s; --b-delay: 0.5s;">
+                <use href="#balloon-purple" />
+              </g>
+            </g>
+
+            <!-- Lower-left mint/teal -->
+            <g transform="translate(-4, 260) rotate(-26)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatB; --b-dur: 5.0s; --b-delay: 0.3s;">
+                <use href="#balloon-mint" />
+              </g>
+            </g>
+
+            <!-- MID & FOREGROUND LEFT CLUSTER -->
+            <!-- Upper-left bright purple overlapping mint -->
+            <g transform="translate(32, 68) rotate(-11)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatB; --b-dur: 4.6s; --b-delay: 0.2s;">
+                <use href="#balloon-purple" />
+              </g>
+            </g>
+
+            <!-- Mid-left vibrant orange -->
+            <g transform="translate(8, 138) rotate(-12)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatA; --b-dur: 5.3s; --b-delay: 0.6s;">
+                <use href="#balloon-orange" />
+              </g>
+            </g>
+
+            <!-- Near bottom-left vibrant orange -->
+            <g transform="translate(2, 336) rotate(-6)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatA; --b-dur: 4.8s; --b-delay: 0.8s;">
+                <use href="#balloon-orange" />
+              </g>
+            </g>
+
+            <!-- Bottom-left-center mint/teal -->
+            <g transform="translate(62, 392) rotate(-2)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatB; --b-dur: 5.5s; --b-delay: 0.1s;">
+                <use href="#balloon-mint" />
+              </g>
+            </g>
+
+            <!-- Very bottom-left corner bright purple -->
+            <g transform="translate(28, 418) rotate(-10)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatA; --b-dur: 4.9s; --b-delay: 0.5s;">
+                <use href="#balloon-purple" />
+              </g>
+            </g>
+
+            <!-- BOTTOM CENTER & RIGHT -->
+            <!-- Bottom-center sky blue -->
+            <g transform="translate(164, 424) rotate(14)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatB; --b-dur: 5.1s; --b-delay: 0.3s;">
+                <use href="#balloon-blue" />
+              </g>
+            </g>
+
+            <!-- Bottom-right sky blue -->
+            <g transform="translate(262, 430) rotate(12)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatA; --b-dur: 4.7s; --b-delay: 0.6s;">
+                <use href="#balloon-blue" />
+              </g>
+            </g>
+
+            <!-- RIGHT CLUSTER -->
+            <!-- Upper-right sky blue -->
+            <g transform="translate(298, 60) rotate(16)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatB; --b-dur: 5.2s; --b-delay: 0.4s;">
+                <use href="#balloon-blue" />
+              </g>
+            </g>
+
+            <!-- Top-right vibrant orange -->
+            <g transform="translate(262, 6) rotate(14)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatA; --b-dur: 4.6s; --b-delay: 0.1s;">
+                <use href="#balloon-orange" />
+              </g>
+            </g>
+
+            <!-- Mid-right mint/teal -->
+            <g transform="translate(284, 206) rotate(-13)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatA; --b-dur: 5.0s; --b-delay: 0.7s;">
+                <use href="#balloon-mint" />
+              </g>
+            </g>
+
+            <!-- Lower-right sky blue -->
+            <g transform="translate(296, 280) rotate(12)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatB; --b-dur: 4.9s; --b-delay: 0.2s;">
+                <use href="#balloon-blue" />
+              </g>
+            </g>
+
+            <!-- Bottom-right edge vibrant orange -->
+            <g transform="translate(290, 360) rotate(-12)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatA; --b-dur: 5.3s; --b-delay: 0.5s;">
+                <use href="#balloon-orange" />
+              </g>
+            </g>
+          </g>
+
+          <!-- ===================================================
+               SCATTERED COLORFUL CONFETTI (outer static, inner motion)
+               =================================================== -->
+          <g id="screen1-confetti" opacity="1">
+            <!-- Top area confetti -->
+            <g transform="translate(78, 8)">
+              <circle class="confetti-motion" style="--c-dur: 4.2s; --c-delay: 0.1s;" r="3" fill="#3FBCF4" />
+            </g>
+            <g transform="translate(90, 24) rotate(28)">
+              <path class="confetti-motion" style="--c-dur: 4.8s; --c-delay: 0.3s;" d="M -3 -7 Q 1 0 -2 7 L 3 6 Q 5 0 2 -7 Z" fill="#9E2BFF" />
+            </g>
+            <g transform="translate(136, 26) rotate(-18)">
+              <path class="confetti-motion" style="--c-dur: 5.1s; --c-delay: 0.6s;" d="M -3 -7 Q 2 0 -2 7 L 3 6 Q 6 0 2 -7 Z" fill="#FF00E8" />
+            </g>
+            <g transform="translate(192, 32) rotate(12)">
+              <path class="confetti-motion" style="--c-dur: 4.4s; --c-delay: 0.2s;" d="M -3 -6 Q -6 0 -2 7 L 3 6 Q 0 0 2 -6 Z" fill="#FFA800" />
+            </g>
+            <g transform="translate(272, 18)">
+              <circle class="confetti-motion" style="--c-dur: 4.7s; --c-delay: 0.5s;" r="3" fill="#3FBCF4" />
+            </g>
+            <g transform="translate(294, 44)">
+              <circle class="confetti-motion" style="--c-dur: 4.3s; --c-delay: 0.8s;" r="3" fill="#9E2BFF" />
+            </g>
+            <g transform="translate(24, 38) rotate(-20)">
+              <rect class="confetti-motion" style="--c-dur: 5.0s; --c-delay: 0.4s;" x="-2.5" y="-5.5" width="5" height="11" rx="1" fill="#59C8AA" />
+            </g>
+
+            <!-- Upper-mid confetti around ribbon & title -->
+            <g transform="translate(76, 88) rotate(32)">
+              <path class="confetti-motion" style="--c-dur: 4.6s; --c-delay: 0.2s;" d="M -6 -2 Q 0 -6 6 -1 L 5 3 Q 0 -1 -5 2 Z" fill="#E100BB" />
+            </g>
+            <g transform="translate(216, 84) rotate(-32)">
+              <path class="confetti-motion" style="--c-dur: 5.2s; --c-delay: 0.5s;" d="M -7 -2 Q 0 -6 7 -1 L 5 3 Q 0 -1 -5 2 Z" fill="#3FBCF4" />
+            </g>
+            <g transform="translate(246, 88) rotate(24)">
+              <path class="confetti-motion" style="--c-dur: 4.5s; --c-delay: 0.9s;" d="M -3 -7 Q 2 0 -2 7 L 3 6 Q 6 0 2 -7 Z" fill="#E100BB" />
+            </g>
+            <g transform="translate(280, 90)">
+              <circle class="confetti-motion" style="--c-dur: 4.9s; --c-delay: 0.3s;" r="3" fill="#9E2BFF" />
+            </g>
+            <g transform="translate(260, 152) rotate(-34)">
+              <path class="confetti-motion" style="--c-dur: 4.7s; --c-delay: 0.7s;" d="M -3 -7 Q 2 0 -2 7 L 3 6 Q 6 0 2 -7 Z" fill="#9E2BFF" />
+            </g>
+            <g transform="translate(80, 174) rotate(-14)">
+              <path class="confetti-motion" style="--c-dur: 5.0s; --c-delay: 0.1s;" d="M -3 -7 Q 2 0 -2 7 L 3 6 Q 6 0 2 -7 Z" fill="#FF00E8" />
+            </g>
+
+            <!-- Mid & lower confetti around details -->
+            <g transform="translate(88, 212) rotate(12)">
+              <path class="confetti-motion" style="--c-dur: 4.3s; --c-delay: 0.4s;" d="M -7 -2 Q 0 4 7 -2 L 6 2 Q 0 7 -6 2 Z" fill="#3FBCF4" />
+            </g>
+            <g transform="translate(116, 211)">
+              <circle class="confetti-motion" style="--c-dur: 4.8s; --c-delay: 0.6s;" r="2.8" fill="#FF00E8" />
+            </g>
+            <g transform="translate(144, 220) rotate(18)">
+              <path class="confetti-motion" style="--c-dur: 5.1s; --c-delay: 0.2s;" d="M -7 -2 Q 0 4 7 -2 L 6 2 Q 0 7 -6 2 Z" fill="#9E2BFF" />
+            </g>
+            <g transform="translate(184, 215) rotate(-35)">
+              <rect class="confetti-motion" style="--c-dur: 4.6s; --c-delay: 0.8s;" x="-5.5" y="-2.5" width="11" height="5" rx="1" fill="#9E2BFF" />
+            </g>
+            <g transform="translate(236, 216) rotate(22)">
+              <path class="confetti-motion" style="--c-dur: 4.9s; --c-delay: 0.3s;" d="M -3 -7 Q 1 0 -2 7 L 3 6 Q 5 0 2 -7 Z" fill="#59C8AA" />
+            </g>
+            <g transform="translate(290, 212) rotate(10)">
+              <path class="confetti-motion" style="--c-dur: 4.4s; --c-delay: 0.5s;" d="M -3 -7 Q 1 0 -2 7 L 3 6 Q 5 0 2 -7 Z" fill="#FFA800" />
+            </g>
+            <g transform="translate(56, 240)">
+              <circle class="confetti-motion" style="--c-dur: 4.7s; --c-delay: 0.1s;" r="3" fill="#3FBCF4" />
+            </g>
+            <g transform="translate(66, 256) rotate(26)">
+              <path class="confetti-motion" style="--c-dur: 5.2s; --c-delay: 0.6s;" d="M -3 -7 Q 1 0 -2 7 L 3 6 Q 5 0 2 -7 Z" fill="#9E2BFF" />
+            </g>
+            <g transform="translate(216, 250) rotate(-32)">
+              <path class="confetti-motion" style="--c-dur: 4.5s; --c-delay: 0.4s;" d="M -6 -2 Q 0 -6 6 -1 L 5 3 Q 0 -1 -5 2 Z" fill="#3FBCF4" />
+            </g>
+            <g transform="translate(246, 249)">
+              <circle class="confetti-motion" style="--c-dur: 4.8s; --c-delay: 0.9s;" r="3" fill="#3FBCF4" />
+            </g>
+            <g transform="translate(272, 275)">
+              <circle class="confetti-motion" style="--c-dur: 4.2s; --c-delay: 0.2s;" r="3" fill="#9E2BFF" />
+            </g>
+            <g transform="translate(54, 322) rotate(30)">
+              <path class="confetti-motion" style="--c-dur: 4.9s; --c-delay: 0.5s;" d="M -6 -2 Q 0 -6 6 -1 L 5 3 Q 0 -1 -5 2 Z" fill="#E100BB" />
+            </g>
+            <g transform="translate(92, 340) rotate(12)">
+              <path class="confetti-motion" style="--c-dur: 4.6s; --c-delay: 0.3s;" d="M -3 -6 Q -6 0 -2 7 L 3 6 Q 0 0 2 -6 Z" fill="#FFA800" />
+            </g>
+            <g transform="translate(222, 342) rotate(24)">
+              <path class="confetti-motion" style="--c-dur: 5.0s; --c-delay: 0.7s;" d="M -3 -7 Q 2 0 -2 7 L 3 6 Q 6 0 2 -7 Z" fill="#E100BB" />
+            </g>
+            <g transform="translate(256, 321)">
+              <circle class="confetti-motion" style="--c-dur: 4.4s; --c-delay: 0.1s;" r="3" fill="#9E2BFF" />
+            </g>
+            <g transform="translate(246, 366) rotate(-32)">
+              <path class="confetti-motion" style="--c-dur: 4.8s; --c-delay: 0.6s;" d="M -3 -7 Q 2 0 -2 7 L 3 6 Q 6 0 2 -7 Z" fill="#9E2BFF" />
+            </g>
+            <g transform="translate(68, 388) rotate(-38)">
+              <rect class="confetti-motion" style="--c-dur: 4.5s; --c-delay: 0.4s;" x="-5.5" y="-2.5" width="11" height="5" rx="1" fill="#3FBCF4" />
+            </g>
+            <g transform="translate(140, 396) rotate(20)">
+              <path class="confetti-motion" style="--c-dur: 5.1s; --c-delay: 0.2s;" d="M -6 -2 Q 0 -6 6 -1 L 5 3 Q 0 -1 -5 2 Z" fill="#E100BB" />
+            </g>
+            <g transform="translate(189, 401) rotate(12)">
+              <path class="confetti-motion" style="--c-dur: 4.7s; --c-delay: 0.8s;" d="M -7 -2 Q 0 4 7 -2 L 6 2 Q 0 7 -6 2 Z" fill="#9E2BFF" />
+            </g>
+          </g>
+        </svg>
+
+        <!-- Screen 1 Typography & Ribbon Banner -->
+        <div class="s1-overlay">
+          <!-- Top Notched White Ribbon Banner -->
+          <div class="ribbon-banner-wrap">
+            <svg class="ribbon-banner-svg" viewBox="0 0 240 36" preserveAspectRatio="none" aria-hidden="true">
+              <polygon points="0,0 240,0 227,18 240,36 0,36 13,18" fill="#FFFFFF" />
+            </svg>
+            <span class="ribbon-banner-text">YOU ARE INVITED TO MY</span>
+          </div>
+
+          <!-- Hero Title -->
+          <div class="hero-title-group">
+            <div class="hero-word-1">Birthday</div>
+            <div class="hero-word-2">Party</div>
+          </div>
+
+          <!-- Event Details -->
+          <div class="s1-details">
+            <div class="s1-date">23 MAY 2023</div>
+            <div class="s1-time">START AT 5PM</div>
+            <div class="s1-address">PLACE PARTY ADDRESS HERE, CITY</div>
+          </div>
+        </div>
+
+        <!-- Floating Scroll Hint -->
+        <button id="scrollToDetailsBtn" class="scroll-hint-btn" type="button" aria-label="Scroll for details">
+          <span>Scroll for details</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- =======================================================
+           SCREEN 2: COUNTDOWN & EVENT DETAILS
+           ======================================================= -->
+      <section class="reel-screen" id="screen2" aria-label="Party Countdown and Event Details">
+        <div class="ambient-glow" aria-hidden="true"></div>
+
+        <!-- Screen 2 Peeking Glossy Balloons & Confetti SVG -->
+        <svg class="art-svg" viewBox="0 0 306 544" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g opacity="1">
+            <!-- Top-left corner peeking balloons -->
+            <g transform="translate(18, 6) rotate(12) scale(0.86)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatA; --b-dur: 5.0s; --b-delay: 0.1s;">
+                <use href="#balloon-purple" />
+              </g>
+            </g>
+            <g transform="translate(70, -16) rotate(-8) scale(0.75)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatB; --b-dur: 4.7s; --b-delay: 0.4s;">
+                <use href="#balloon-mint" />
+              </g>
+            </g>
+
+            <!-- Top-right corner peeking balloons -->
+            <g transform="translate(288, 8) rotate(-14) scale(0.86)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatB; --b-dur: 5.2s; --b-delay: 0.2s;">
+                <use href="#balloon-orange" />
+              </g>
+            </g>
+            <g transform="translate(240, -18) rotate(10) scale(0.74)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatA; --b-dur: 4.8s; --b-delay: 0.6s;">
+                <use href="#balloon-blue" />
+              </g>
+            </g>
+
+            <!-- Bottom-left corner peeking balloons -->
+            <g transform="translate(18, 536) rotate(-12) scale(0.84)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatA; --b-dur: 5.1s; --b-delay: 0.3s;">
+                <use href="#balloon-pink" />
+              </g>
+            </g>
+
+            <!-- Bottom-right corner peeking balloons -->
+            <g transform="translate(288, 536) rotate(12) scale(0.84)">
+              <g class="balloon-motion" data-interactive="balloon" style="--b-anim: balloonFloatB; --b-dur: 4.9s; --b-delay: 0.5s;">
+                <use href="#balloon-blue" />
+              </g>
+            </g>
+
+            <!-- Drifting Confetti Accents -->
+            <g transform="translate(36, 130) rotate(22)">
+              <path class="confetti-motion" style="--c-dur: 4.7s; --c-delay: 0.2s;" d="M -3 -7 Q 1 0 -2 7 L 3 6 Q 5 0 2 -7 Z" fill="#3FBCF4" />
+            </g>
+            <g transform="translate(274, 152) rotate(-25)">
+              <path class="confetti-motion" style="--c-dur: 5.1s; --c-delay: 0.5s;" d="M -3 -7 Q 2 0 -2 7 L 3 6 Q 6 0 2 -7 Z" fill="#FFA800" />
+            </g>
+            <g transform="translate(24, 340)">
+              <circle class="confetti-motion" style="--c-dur: 4.4s; --c-delay: 0.3s;" r="3" fill="#74E7B6" />
+            </g>
+            <g transform="translate(282, 362) rotate(30)">
+              <rect class="confetti-motion" style="--c-dur: 4.9s; --c-delay: 0.7s;" x="-5" y="-2.2" width="10" height="4.5" rx="1" fill="#FF00E8" />
+            </g>
+          </g>
+        </svg>
+
+        <!-- Screen 2 Foreground Content -->
+        <div class="s2-content">
+          <!-- Top Badge & Title -->
+          <header class="flex flex-col items-center text-center mt-2">
+            <div class="s2-badge">PARTY COUNTDOWN</div>
+            <h2 class="s2-title">Let's Celebrate!</h2>
+          </header>
+
+          <!-- Live Animated Countdown Timer (May 23, 2027 17:00:00) -->
+          <div class="countdown-grid" aria-label="Countdown to Birthday Party">
+            <div class="countdown-tile">
+              <span class="countdown-num" id="cd-days">000</span>
+              <span class="countdown-label">Days</span>
+            </div>
+            <div class="countdown-tile">
+              <span class="countdown-num" id="cd-hours">00</span>
+              <span class="countdown-label">Hours</span>
+            </div>
+            <div class="countdown-tile">
+              <span class="countdown-num" id="cd-mins">00</span>
+              <span class="countdown-label">Mins</span>
+            </div>
+            <div class="countdown-tile">
+              <span class="countdown-num" id="cd-secs">00</span>
+              <span class="countdown-label">Secs</span>
+            </div>
+          </div>
+
+          <!-- Frosted Glassmorphism Event Details Card -->
+          <div class="details-card">
+            <div class="detail-row">
+              <div class="detail-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                  <line x1="16" x2="16" y1="2" y2="6" />
+                  <line x1="8" x2="8" y1="2" y2="6" />
+                  <line x1="3" x2="21" y1="10" y2="10" />
+                </svg>
+              </div>
+              <div class="detail-text">
+                <span class="detail-label">Date</span>
+                <span class="detail-value">23 May 2023</span>
+              </div>
+            </div>
+
+            <div class="detail-row">
+              <div class="detail-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </div>
+              <div class="detail-text">
+                <span class="detail-label">Time</span>
+                <span class="detail-value">Starts at 5:00 PM</span>
+              </div>
+            </div>
+
+            <div class="detail-row">
+              <div class="detail-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </div>
+              <div class="detail-text">
+                <span class="detail-label">Venue</span>
+                <span class="detail-value">Place Party Address Here, City</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Action Buttons -->
+          <div class="actions-stack">
+            <div class="actions-pair">
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Place+Party+Address+Here,+City"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="glossy-btn btn-magenta"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                </svg>
+                <span>Get Directions</span>
+              </a>
+
+              <button id="addToCalendarBtn" type="button" class="glossy-btn btn-violet">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 2v4" />
+                  <path d="M16 2v4" />
+                  <rect width="18" height="18" x="3" y="4" rx="2" />
+                  <path d="M3 10h18" />
+                  <path d="M12 14v4" />
+                  <path d="M10 16h4" />
+                </svg>
+                <span>Add to Calendar</span>
+              </button>
+            </div>
+
+            <button id="backToInviteBtn" type="button" class="glossy-btn btn-glass-back">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m18 15-6-6-6 6" />
+              </svg>
+              <span>Back to Invitation</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /**
+     * Glossy 3D Balloons Birthday Reel Controller
+     * 1. Smooth scroll navigation between Screen 1 & Screen 2.
+     * 2. Live countdown timer to May 23, 2027 17:00:00.
+     * 3. .ics calendar file download.
+     * 4. Ambient floating sparkles + tap-anywhere & balloon-tap confetti bursts.
+     */
+    (function () {
+      const shell = document.getElementById('reelShell');
+      const screen1 = document.getElementById('screen1');
+      const screen2 = document.getElementById('screen2');
+      const canvas = document.getElementById('motion-canvas');
+      const ctx = canvas.getContext('2d');
+
+      /* =======================================================
+         1. SMOOTH SCROLL NAVIGATION
+         ======================================================= */
+      document.getElementById('scrollToDetailsBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        screen2.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('backToInviteBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        screen1.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      /* =======================================================
+         2. LIVE COUNTDOWN TIMER (May 23, 2027 17:00:00)
+         ======================================================= */
+      const targetTime = new Date('2027-05-23T17:00:00').getTime();
+      const elDays = document.getElementById('cd-days');
+      const elHours = document.getElementById('cd-hours');
+      const elMins = document.getElementById('cd-mins');
+      const elSecs = document.getElementById('cd-secs');
+
+      let prevSecs = '';
+
+      function updateCountdown() {
+        const diff = Math.max(0, targetTime - Date.now());
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        elDays.textContent = String(days).padStart(2, '0');
+        elHours.textContent = String(hours).padStart(2, '0');
+        elMins.textContent = String(mins).padStart(2, '0');
+
+        const sStr = String(secs).padStart(2, '0');
+        if (sStr !== prevSecs) {
+          elSecs.textContent = sStr;
+          elSecs.classList.remove('tick-pop');
+          void elSecs.offsetWidth;
+          elSecs.classList.add('tick-pop');
+          prevSecs = sStr;
+        }
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      /* =======================================================
+         3. ADD TO CALENDAR (.ICS DOWNLOAD)
+         ======================================================= */
+      document.getElementById('addToCalendarBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const icsContent = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Birthday Party Invitation//EN',
+          'CALSCALE:GREGORIAN',
+          'BEGIN:VEVENT',
+          'SUMMARY:Birthday Party',
+          'DTSTART:20270523T170000',
+          'DTEND:20270523T210000',
+          'LOCATION:Place Party Address Here, City',
+          'DESCRIPTION:You are invited to my Birthday Party! Starts at 5:00 PM.',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Birthday-Party-Invitation.ics';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      /* =======================================================
+         4. AMBIENT SPARKLES + CONFETTI BURST CANVAS
+         ======================================================= */
+      const confettiColors = ['#75F2FD', '#FFA800', '#FF00E8', '#D400FF', '#74E7B6', '#FFFFFF'];
+      let width = 0;
+      let height = 0;
+      let sparkles = [];
+      let bursts = [];
+
+      function resizeCanvas() {
+        const rect = shell.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (sparkles.length === 0) {
+          for (let i = 0; i < 24; i++) {
+            sparkles.push(createSparkle(true));
+          }
+        }
+      }
+
+      function createSparkle(randomY) {
+        return {
+          x: Math.random() * (width || 400),
+          y: randomY ? Math.random() * (height || 720) : (height || 720) + 12,
+          r: 1.2 + Math.random() * 2.2,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: -(0.25 + Math.random() * 0.45),
+          phase: Math.random() * Math.PI * 2,
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+          baseAlpha: 0.25 + Math.random() * 0.4
+        };
+      }
+
+      function spawnBurst(x, y, count = 20) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const speed = 2.0 + Math.random() * 3.4;
+          bursts.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.6,
+            size: 4.5 + Math.random() * 5,
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.26,
+            color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+            life: 0,
+            maxLife: 42 + Math.random() * 22
+          });
+        }
+      }
+
+      function animateCanvas() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Ambient floating sparkles
+        for (let i = 0; i < sparkles.length; i++) {
+          const s = sparkles[i];
+          s.phase += 0.035;
+          s.x += s.vx + Math.sin(s.phase) * 0.2;
+          s.y += s.vy;
+
+          if (s.y < -14) {
+            sparkles[i] = createSparkle(false);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = s.baseAlpha * (0.6 + 0.4 * Math.sin(s.phase * 1.6));
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Interactive confetti bursts
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const p = bursts[i];
+          p.life += 1;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.1;
+          p.vx *= 0.97;
+          p.rotation += p.vRot;
+
+          const alpha = Math.max(0, 0.95 * (1 - p.life / p.maxLife));
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size * 0.32, p.size, p.size * 0.64);
+          ctx.restore();
+
+          if (p.life >= p.maxLife) {
+            bursts.splice(i, 1);
+          }
+        }
+
+        requestAnimationFrame(animateCanvas);
+      }
+
+      // Interactive balloon bounce + confetti burst
+      document.querySelectorAll('[data-interactive="balloon"]').forEach((balloon) => {
+        balloon.addEventListener('click', (event) => {
+          event.stopPropagation();
+          balloon.classList.remove('bounce-active');
+          void balloon.getBoundingClientRect();
+          balloon.classList.add('bounce-active');
+          setTimeout(() => balloon.classList.remove('bounce-active'), 580);
+
+          const rect = shell.getBoundingClientRect();
+          spawnBurst(event.clientX - rect.left, event.clientY - rect.top, 22);
+        });
+      });
+
+      // Tap anywhere on the reel for a confetti burst
+      shell.addEventListener('click', (event) => {
+        if (event.target.closest('button, a')) return;
+        const rect = shell.getBoundingClientRect();
+        spawnBurst(event.clientX - rect.left, event.clientY - rect.top, 14);
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        animateCanvas();
+      });
+      resizeCanvas();
+      animateCanvas();
+    })();
+  </script>
+</body>
+</html>
