@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Lydia's Birthday Party Invitation</title>
+
+  <!-- Google Fonts: Playfair Display, Great Vibes, and Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS for responsive utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================
+       BASE & DESKTOP / MOBILE REEL SHELL
+       ========================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #FAF6F0 0%, #EFE8DE 62%, #E4D9CC 100%);
+      font-family: 'Playfair Display', Georgia, serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sleek 9:16 Mobile Reel Container on desktop, 100% edge-to-edge on mobile */
+    .reel-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      background-color: #FFFFFF;
+      overflow: hidden;
+      box-shadow:
+        0 24px 64px rgba(72, 56, 40, 0.18),
+        0 6px 20px rgba(72, 56, 40, 0.08);
+      container-type: inline-size;
+    }
+
+    @media (max-width: 480px) {
+      .reel-shell {
+        max-width: 100%;
+        box-shadow: none;
+      }
+    }
+
+    /* Vertical Snap Scroll Container (2 Full-Height Screens) */
+    .reel-scroller {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow-y: scroll;
+      overflow-x: hidden;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      z-index: 2;
+    }
+
+    .reel-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Individual Full-Screen Reel Section */
+    .reel-screen {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      background-color: #FFFFFF;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle warm ambient golden shimmer & paper grain */
+    .ambient-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 22% 14%, rgba(255, 208, 92, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(250, 154, 28, 0.10) 0%, transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(46, 139, 135, 0.06) 0%, transparent 48%);
+      animation: ambientShimmer 7s ease-in-out infinite alternate;
+    }
+
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: radial-gradient(#8b7e74 0.6px, transparent 0.6px);
+      background-size: 10px 10px;
+      z-index: 25;
+    }
+
+    /* Persistent Ambient Gold Sparkles + Interactive Burst Canvas */
+    #motion-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* Full-bleed SVG artwork layers */
+    .art-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 3;
+    }
+
+    /* =========================================================
+       SCREEN 1: MAIN INVITATION TYPOGRAPHY
+       ========================================================= */
+    .s1-text-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .s1-header-invite {
+      position: absolute;
+      top: 8.6%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88%;
+      text-align: center;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(11px, 3.5cqw, 15px);
+      letter-spacing: 0.24em;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      text-shadow: 0 1px 7px rgba(150, 88, 10, 0.42), 0 0 2px rgba(130, 75, 5, 0.28);
+      opacity: 0;
+    }
+
+    .s1-title-block {
+      position: absolute;
+      top: 29.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .s1-host-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(30px, 9.2cqw, 42px);
+      line-height: 1.05;
+      color: #2E8B87;
+      letter-spacing: 0.015em;
+      margin-bottom: 1.2cqw;
+      opacity: 0;
+    }
+
+    .s1-event-script {
+      font-family: 'Great Vibes', cursive;
+      font-weight: 400;
+      color: #7D4199;
+      line-height: 0.86;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      -webkit-text-stroke: 0.22cqw #7D4199;
+      text-shadow: 0 2px 6px rgba(125, 65, 153, 0.14);
+    }
+
+    .s1-script-line-1 {
+      font-size: clamp(64px, 21.5cqw, 94px);
+      padding-right: 2cqw;
+      opacity: 0;
+    }
+
+    .s1-script-line-2 {
+      font-size: clamp(62px, 21.2cqw, 92px);
+      margin-top: -1.6cqw;
+      padding-left: 1.5cqw;
+      opacity: 0;
+    }
+
+    .s1-details-block {
+      position: absolute;
+      top: 63.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3.4cqw;
+      color: #2E8B7E;
+      opacity: 0;
+      white-space: nowrap;
+    }
+
+    .s1-details-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      line-height: 1.02;
+    }
+
+    .s1-detail-day {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(20px, 6.2cqw, 27px);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .s1-detail-date {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(12px, 3.6cqw, 16px);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .s1-details-divider {
+      width: 1px;
+      height: clamp(34px, 10cqw, 44px);
+      background-color: #2E8B87;
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .s1-details-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      line-height: 1.24;
+    }
+
+    .s1-detail-venue {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(14px, 4.2cqw, 18px);
+      letter-spacing: 0.01em;
+    }
+
+    .s1-detail-time {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(11px, 3.1cqw, 13.5px);
+      letter-spacing: 0.015em;
+      margin-top: 2px;
+    }
+
+    .s1-footer-block {
+      position: absolute;
+      top: 74.8%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64%;
+      text-align: center;
+      color: #2E8B7E;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(9.5px, 2.4cqw, 11.5px);
+      line-height: 1.45;
+      letter-spacing: 0.01em;
+      opacity: 0;
+    }
+
+    /* Floating Scroll Hint at Bottom Center of Screen 1 */
+    .scroll-hint-btn {
+      position: absolute;
+      bottom: max(10px, env(safe-area-inset-bottom, 10px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(46, 139, 135, 0.22);
+      border-radius: 9999px;
+      padding: 6px 14px 5px;
+      color: #2E8B87;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 14px rgba(46, 139, 135, 0.12);
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+      animation: hintBounce 2.2s ease-in-out infinite;
+    }
+
+    .scroll-hint-btn:hover {
+      background: #FFFFFF;
+    }
+
+    /* =========================================================
+       SCREEN 2: COUNTDOWN, DETAILS & ACTIONS
+       ========================================================= */
+    .s2-content {
+      position: relative;
+      z-index: 12;
+      width: 100%;
+      height: 100%;
+      padding: max(20px, env(safe-area-inset-top, 16px)) 20px max(22px, env(safe-area-inset-bottom, 18px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .back-hint-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(212, 164, 38, 0.35);
+      color: #2E8B87;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(150, 92, 12, 0.08);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .back-hint-btn:hover {
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .s2-header {
+      text-align: center;
+      margin-top: 6px;
+      opacity: 0;
+    }
+
+    .s2-kicker {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(10.5px, 2.8cqw, 12px);
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      color: #D4951E;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .s2-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(40px, 12.2cqw, 52px);
+      line-height: 1.02;
+      color: #7D4199;
+      -webkit-text-stroke: 0.14cqw #7D4199;
+      text-shadow: 0 2px 6px rgba(125, 65, 153, 0.12);
+    }
+
+    /* Countdown Grid */
+    .countdown-grid {
+      width: 100%;
+      max-width: 360px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      opacity: 0;
+    }
+
+    .countdown-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 249, 236, 0.85) 100%);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(224, 168, 46, 0.38);
+      border-radius: 14px;
+      padding: 11px 4px 9px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(180, 134, 30, 0.09);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .countdown-num {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(22px, 6.4cqw, 28px);
+      line-height: 1.05;
+      color: #2E8B87;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .countdown-num.tick-pop {
+      animation: numTick 0.35s ease;
+    }
+
+    .countdown-label {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #8B7355;
+      margin-top: 3px;
+    }
+
+    /* Event Details Card */
+    .details-card {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(46, 139, 135, 0.20);
+      border-radius: 18px;
+      padding: 16px 16px;
+      box-shadow:
+        0 10px 28px rgba(46, 139, 135, 0.08),
+        0 2px 6px rgba(125, 65, 153, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      opacity: 0;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .detail-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(46, 139, 135, 0.12), rgba(242, 201, 76, 0.16));
+      color: #2E8B87;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .detail-text-group {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .detail-row-label {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #D4951E;
+    }
+
+    .detail-row-value {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #255E5B;
+    }
+
+    .detail-note-box {
+      margin-top: 2px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(46, 139, 135, 0.22);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #5C4B68;
+      text-align: center;
+    }
+
+    /* Action Buttons */
+    .actions-row {
+      width: 100%;
+      max-width: 360px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      opacity: 0;
+      margin-bottom: 6px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .action-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, #8F4AAD 0%, #7D4199 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(125, 65, 153, 0.28);
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #359E99 0%, #2E8B87 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(46, 139, 135, 0.28);
+    }
+
+    /* =========================================================
+       CONTINUOUS MOTION & ENTRANCE KEYFRAMES
+       ========================================================= */
+    @keyframes ambientShimmer {
+      0% { opacity: 0.72; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.03); }
+    }
+
+    @keyframes fadeDownIn {
+      0% { opacity: 0; transform: translate(-50%, -12px); }
+      100% { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    @keyframes fadeUpIn {
+      0% { opacity: 0; transform: translateY(16px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUpCenter {
+      0% { opacity: 0; transform: translate(-50%, 16px); }
+      100% { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    @keyframes scriptReveal {
+      0% { opacity: 0; transform: translateY(12px) scale(0.94); filter: blur(2.5px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes scriptBreathe {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.022) translateY(-2px); }
+    }
+
+    @keyframes balloonEnter {
+      0% { opacity: 0; transform: translateY(-54px) scale(0.9); }
+      72% { opacity: 1; transform: translateY(5px) scale(1.015); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes balloonBobA {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      50% { transform: translate(3px, -7px) rotate(1.6deg); }
+    }
+
+    @keyframes balloonBobB {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      50% { transform: translate(-3.5px, -8px) rotate(-1.7deg); }
+    }
+
+    @keyframes stringSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(1.4deg); }
+    }
+
+    @keyframes giftPopIn {
+      0% { opacity: 0; transform: translateY(26px) scale(0.8); }
+      68% { opacity: 1; transform: translateY(-4px) scale(1.04); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes giftIdleWiggle {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      35% { transform: translateY(-3px) rotate(-1.6deg) scale(1.015); }
+      70% { transform: translateY(-1.5px) rotate(1.6deg) scale(1.01); }
+    }
+
+    @keyframes confettiDrift {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); opacity: 0.85; }
+      33% { transform: translate(3.5px, -5px) rotate(12deg); opacity: 1; }
+      66% { transform: translate(-3px, 3px) rotate(-10deg); opacity: 0.72; }
+    }
+
+    @keyframes ribbonSway {
+      0%, 100% { transform: translateY(0) rotate(0deg) scaleX(1); }
+      50% { transform: translateY(-2.5px) rotate(2deg) scaleX(1.03); }
+    }
+
+    @keyframes playfulWiggle {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.09) rotate(-5deg); }
+      50% { transform: scale(1.05) rotate(5deg); }
+      75% { transform: scale(1.02) rotate(-2.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes hintBounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -5px); }
+    }
+
+    @keyframes numTick {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.14); color: #7D4199; }
+      100% { transform: scale(1); }
+    }
+
+    /* =========================================================
+       INTERSECTION-TRIGGERED ANIMATION STATES
+       ========================================================= */
+    .reel-screen.in-view .s1-header-invite {
+      animation: fadeDownIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+    }
+
+    .reel-screen.in-view .s1-host-name {
+      animation: fadeUpIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+    }
+
+    .reel-screen.in-view .s1-script-line-1 {
+      animation:
+        scriptReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.78s forwards,
+        scriptBreathe 4.6s ease-in-out 1.8s infinite;
+    }
+
+    .reel-screen.in-view .s1-script-line-2 {
+      animation:
+        scriptReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.98s forwards,
+        scriptBreathe 4.6s ease-in-out 2.05s infinite;
+    }
+
+    .reel-screen.in-view .s1-details-block {
+      animation: fadeUpCenter 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.25s forwards;
+    }
+
+    .reel-screen.in-view .s1-footer-block {
+      animation: fadeUpCenter 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.48s forwards;
+    }
+
+    /* Screen 2 staggered entrance */
+    .reel-screen.in-view .s2-header {
+      animation: fadeUpIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+    }
+
+    .reel-screen.in-view .countdown-grid {
+      animation: fadeUpIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+    }
+
+    .reel-screen.in-view .details-card {
+      animation: fadeUpIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+    }
+
+    .reel-screen.in-view .actions-row {
+      animation: fadeUpIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards;
+    }
+
+    /* SVG Motion Classes */
+    .balloon-wrap {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center center;
+    }
+
+    .reel-screen.in-view .balloon-wrap {
+      animation: balloonEnter 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.08s) forwards;
+    }
+
+    .balloon-bob {
+      cursor: pointer;
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: var(--bob-anim, balloonBobA) var(--bob-dur, 4.6s) ease-in-out var(--bob-delay, 0s) infinite;
+    }
+
+    .string-sway {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: stringSway var(--s-dur, 5.2s) ease-in-out var(--s-delay, 0s) infinite;
+    }
+
+    /* Inner motion wrapper ONLY — never applied to an element with an SVG transform attribute */
+    .gift-motion {
+      cursor: pointer;
+      transform-box: fill-box;
+      transform-origin: center center;
+      animation: giftIdleWiggle var(--g-dur, 5.2s) ease-in-out var(--g-delay, 0s) infinite;
+    }
+
+    .wiggle-active {
+      animation: playfulWiggle 0.55s ease-in-out !important;
+    }
+
+    .confetti-piece {
+      transform-box: fill-box;
+      transform-origin: center center;
+      animation: confettiDrift var(--c-dur, 4.4s) ease-in-out var(--c-delay, 0s) infinite;
+    }
+
+    .ribbon-curl {
+      transform-box: fill-box;
+      transform-origin: center center;
+      animation: ribbonSway var(--r-dur, 5.0s) ease-in-out var(--r-delay, 0s) infinite;
+    }
+  </style>
+<meta property="og:image" content="https://falakabid1848.github.io/vivahcard-invites/covers/lydia-s-birthday-party-invitation-1.png" />
+</head>
+<body>
+  <div class="reel-shell" id="reelShell">
+    <!-- Persistent ambient sparkles + tap confetti burst canvas -->
+    <canvas id="motion-canvas" aria-hidden="true"></canvas>
+
+    <!-- Subtle watercolor paper texture -->
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <!-- Vertical 2-Screen Snap Scroller -->
+    <main class="reel-scroller" id="reelScroller">
+
+      <!-- =======================================================
+           SCREEN 1: MAIN WATERCOLOR BIRTHDAY INVITATION
+           ======================================================= -->
+      <section class="reel-screen" id="screen1" aria-label="Lydia's Birthday Party Invitation">
+        <div class="ambient-glow" aria-hidden="true"></div>
+
+        <!-- Screen 1 Watercolor SVG Artwork -->
+        <svg class="art-svg" viewBox="0 0 421 595" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Watercolor balloons, confetti, ribbons, and gift boxes">
+          <defs>
+            <!-- Organic watercolor edge displacement filter -->
+            <filter id="wc-edge" x="-12%" y="-12%" width="124%" height="124%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="7" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="displaced" />
+              <feGaussianBlur in="displaced" stdDeviation="0.45" />
+            </filter>
+
+            <filter id="wc-bloom" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.6" />
+            </filter>
+
+            <!-- Balloon Watercolor Gradients -->
+            <radialGradient id="grad-gold-olive" cx="35%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#F6C84C" stop-opacity="0.93" />
+              <stop offset="48%" stop-color="#D4A426" stop-opacity="0.91" />
+              <stop offset="85%" stop-color="#B88A1E" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="#9A7014" stop-opacity="0.88" />
+            </radialGradient>
+
+            <radialGradient id="grad-orange-amber" cx="34%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#FFD056" stop-opacity="0.95" />
+              <stop offset="42%" stop-color="#FFAE22" stop-opacity="0.92" />
+              <stop offset="80%" stop-color="#FA9A1C" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="#E86B1A" stop-opacity="0.9" />
+            </radialGradient>
+
+            <radialGradient id="grad-orange-red" cx="36%" cy="30%" r="66%">
+              <stop offset="0%" stop-color="#FFBE3B" stop-opacity="0.92" />
+              <stop offset="45%" stop-color="#F5861D" stop-opacity="0.92" />
+              <stop offset="88%" stop-color="#E25E18" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="#C94B12" stop-opacity="0.88" />
+            </radialGradient>
+
+            <radialGradient id="grad-mustard" cx="38%" cy="28%" r="68%">
+              <stop offset="0%" stop-color="#FFE07D" stop-opacity="0.95" />
+              <stop offset="46%" stop-color="#F3AA2B" stop-opacity="0.92" />
+              <stop offset="85%" stop-color="#D4951E" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="#B57B14" stop-opacity="0.88" />
+            </radialGradient>
+
+            <radialGradient id="grad-white-grey" cx="34%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.97" />
+              <stop offset="48%" stop-color="#F5F3F0" stop-opacity="0.89" />
+              <stop offset="82%" stop-color="#D8D3CC" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#B8B1A6" stop-opacity="0.82" />
+            </radialGradient>
+
+            <!-- Gift Box Gradients -->
+            <linearGradient id="teal-front" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#43AABB" />
+              <stop offset="55%" stop-color="#2E8B87" />
+              <stop offset="100%" stop-color="#1E6F6C" />
+            </linearGradient>
+            <linearGradient id="teal-side" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#247C79" />
+              <stop offset="100%" stop-color="#175A58" />
+            </linearGradient>
+            <linearGradient id="teal-top" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#69C4C1" />
+              <stop offset="100%" stop-color="#359A96" />
+            </linearGradient>
+
+            <linearGradient id="purple-front" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#9E57B5" />
+              <stop offset="55%" stop-color="#7D4199" />
+              <stop offset="100%" stop-color="#622D7B" />
+            </linearGradient>
+            <linearGradient id="purple-side" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6F348A" />
+              <stop offset="100%" stop-color="#512166" />
+            </linearGradient>
+            <linearGradient id="purple-top" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#BA78CF" />
+              <stop offset="100%" stop-color="#8C49A8" />
+            </linearGradient>
+
+            <linearGradient id="ribbon-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FCE07A" />
+              <stop offset="50%" stop-color="#F2C94C" />
+              <stop offset="100%" stop-color="#D49E24" />
+            </linearGradient>
+            <linearGradient id="ribbon-teal" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#5DC3C0" />
+              <stop offset="50%" stop-color="#2E8B87" />
+              <stop offset="100%" stop-color="#1F6966" />
+            </linearGradient>
+          </defs>
+
+          <!-- Delicate Balloon Strings -->
+          <g fill="none" stroke="#8E8A8A" stroke-width="0.95" stroke-linecap="round" opacity="0.6">
+            <path class="string-sway" style="--s-dur: 5.4s; --s-delay: 0.2s;" d="M 46 190 Q 54 268 49 348 Q 45 390 52 432" />
+            <path class="string-sway" style="--s-dur: 4.8s; --s-delay: 0.6s;" d="M 38 96 Q 46 146 42 204" opacity="0.45" />
+            <path class="string-sway" style="--s-dur: 5.1s; --s-delay: 0.4s;" d="M 96 128 Q 90 182 94 238" opacity="0.4" />
+            <path class="string-sway" style="--s-dur: 4.6s; --s-delay: 0.1s;" d="M 164 122 Q 160 165 165 212" opacity="0.35" />
+            <path class="string-sway" style="--s-dur: 5.3s; --s-delay: 0.7s;" d="M 218 124 Q 224 168 219 218" opacity="0.35" />
+            <path class="string-sway" style="--s-dur: 4.9s; --s-delay: 0.3s;" d="M 274 132 Q 270 178 276 232" opacity="0.38" />
+            <path class="string-sway" style="--s-dur: 5.5s; --s-delay: 0.8s;" d="M 328 166 Q 322 224 327 288" opacity="0.45" />
+            <path class="string-sway" style="--s-dur: 5.0s; --s-delay: 0.5s;" d="M 378 220 Q 370 290 375 366 Q 379 412 372 454" />
+          </g>
+
+          <!-- Top Watercolor Balloons Cluster -->
+          <g>
+            <!-- Back-center mustard-gold -->
+            <g class="balloon-wrap" style="--delay: 0.04s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobA; --bob-dur: 4.9s; --bob-delay: 0.1s;">
+                <ellipse cx="166" cy="52" rx="46" ry="54" fill="url(#grad-mustard)" filter="url(#wc-edge)" />
+                <ellipse cx="152" cy="38" rx="14" ry="20" fill="#FFF7D6" opacity="0.32" filter="url(#wc-bloom)" transform="rotate(-18 152 38)" />
+                <path d="M 162 106 L 170 106 L 166 112 Z" fill="#C28618" opacity="0.85" />
+              </g>
+            </g>
+
+            <!-- Top-center orange-red -->
+            <g class="balloon-wrap" style="--delay: 0.1s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobB; --bob-dur: 5.4s; --bob-delay: 0.4s;">
+                <ellipse cx="264" cy="50" rx="48" ry="56" fill="url(#grad-orange-red)" filter="url(#wc-edge)" />
+                <ellipse cx="250" cy="34" rx="15" ry="22" fill="#FFE0A3" opacity="0.28" filter="url(#wc-bloom)" transform="rotate(-16 250 34)" />
+                <path d="M 260 106 L 268 106 L 264 112 Z" fill="#C94B12" opacity="0.85" />
+              </g>
+            </g>
+
+            <!-- Top-right peeking white/cream -->
+            <g class="balloon-wrap" style="--delay: 0.14s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobA; --bob-dur: 5.2s; --bob-delay: 0.7s;">
+                <ellipse cx="326" cy="26" rx="44" ry="48" fill="url(#grad-white-grey)" filter="url(#wc-edge)" />
+                <ellipse cx="314" cy="16" rx="14" ry="18" fill="#FFFFFF" opacity="0.55" filter="url(#wc-bloom)" />
+              </g>
+            </g>
+
+            <!-- Top-left gold/olive-gold -->
+            <g class="balloon-wrap" style="--delay: 0.06s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobB; --bob-dur: 4.5s; --bob-delay: 0.2s;">
+                <ellipse cx="34" cy="38" rx="46" ry="54" fill="url(#grad-gold-olive)" filter="url(#wc-edge)" />
+                <ellipse cx="20" cy="26" rx="14" ry="20" fill="#FFF3BD" opacity="0.34" filter="url(#wc-bloom)" transform="rotate(-20 20 26)" />
+                <path d="M 31 92 L 39 92 L 35 98 Z" fill="#9E7316" opacity="0.85" />
+              </g>
+            </g>
+
+            <!-- Hero center amber-orange (behind YOU'RE INVITED TO) -->
+            <g class="balloon-wrap" style="--delay: 0.18s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobA; --bob-dur: 5.7s; --bob-delay: 0.3s;">
+                <ellipse cx="215" cy="60" rx="50" ry="58" fill="url(#grad-orange-amber)" filter="url(#wc-edge)" />
+                <ellipse cx="198" cy="42" rx="16" ry="24" fill="#FFF2B8" opacity="0.34" filter="url(#wc-bloom)" transform="rotate(-18 198 42)" />
+                <path d="M 211 118 L 219 118 L 215 124 Z" fill="#D97814" opacity="0.85" />
+              </g>
+            </g>
+
+            <!-- Upper-left bright orange-gold -->
+            <g class="balloon-wrap" style="--delay: 0.22s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobB; --bob-dur: 4.2s; --bob-delay: 0.8s;">
+                <ellipse cx="98" cy="64" rx="44" ry="52" fill="url(#grad-orange-amber)" filter="url(#wc-edge)" />
+                <ellipse cx="83" cy="48" rx="13" ry="20" fill="#FFF4C2" opacity="0.38" filter="url(#wc-bloom)" transform="rotate(-22 83 48)" />
+                <path d="M 94 116 L 102 116 L 98 122 Z" fill="#D87B16" opacity="0.85" />
+              </g>
+            </g>
+
+            <!-- Top-right corner bright orange-yellow -->
+            <g class="balloon-wrap" style="--delay: 0.26s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobB; --bob-dur: 4.8s; --bob-delay: 0.5s;">
+                <ellipse cx="388" cy="50" rx="46" ry="55" fill="url(#grad-orange-amber)" filter="url(#wc-edge)" />
+                <ellipse cx="372" cy="34" rx="14" ry="20" fill="#FFF3BD" opacity="0.38" filter="url(#wc-bloom)" transform="rotate(-20 372 34)" />
+                <path d="M 384 105 L 392 105 L 388 111 Z" fill="#D87B16" opacity="0.85" />
+              </g>
+            </g>
+
+            <!-- Lower right-of-center glossy gold -->
+            <g class="balloon-wrap" style="--delay: 0.3s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobA; --bob-dur: 3.9s; --bob-delay: 1.0s;">
+                <ellipse cx="326" cy="102" rx="42" ry="50" fill="url(#grad-mustard)" filter="url(#wc-edge)" />
+                <ellipse cx="310" cy="86" rx="11" ry="18" fill="#FFFFFF" opacity="0.45" filter="url(#wc-bloom)" transform="rotate(-20 310 86)" />
+                <path d="M 322 152 L 330 152 L 326 158 Z" fill="#B57B14" opacity="0.88" />
+              </g>
+            </g>
+
+            <!-- Prominent left pearl-white watercolor balloon -->
+            <g class="balloon-wrap" style="--delay: 0.34s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobA; --bob-dur: 5.1s; --bob-delay: 0.6s;">
+                <ellipse cx="44" cy="128" rx="46" ry="56" fill="url(#grad-white-grey)" filter="url(#wc-edge)" />
+                <path d="M 74 102 A 42 52 0 0 1 56 178 A 44 54 0 0 0 74 102 Z" fill="#B8B1A6" opacity="0.28" filter="url(#wc-bloom)" />
+                <ellipse cx="28" cy="110" rx="13" ry="21" fill="#FFFFFF" opacity="0.65" filter="url(#wc-bloom)" transform="rotate(-18 28 110)" />
+                <path d="M 41 184 L 49 184 L 45 190 Z" fill="#B5AFA6" opacity="0.9" />
+              </g>
+            </g>
+
+            <!-- Prominent right pearl-white watercolor balloon -->
+            <g class="balloon-wrap" style="--delay: 0.38s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobB; --bob-dur: 4.7s; --bob-delay: 0.9s;">
+                <ellipse cx="378" cy="156" rx="46" ry="56" fill="url(#grad-white-grey)" filter="url(#wc-edge)" />
+                <path d="M 408 130 A 42 52 0 0 1 390 206 A 44 54 0 0 0 408 130 Z" fill="#B8B1A6" opacity="0.28" filter="url(#wc-bloom)" />
+                <ellipse cx="362" cy="138" rx="13" ry="21" fill="#FFFFFF" opacity="0.65" filter="url(#wc-bloom)" transform="rotate(-18 362 138)" />
+                <path d="M 374 212 L 382 212 L 378 219 Z" fill="#B5AFA6" opacity="0.9" />
+              </g>
+            </g>
+          </g>
+
+          <!-- Scattered Floating Watercolor Confetti (outer static transform, inner CSS motion) -->
+          <g filter="url(#wc-edge)" opacity="0.9">
+            <g transform="rotate(24 112 185)"><rect class="confetti-piece" style="--c-dur: 4.1s; --c-delay: 0.1s;" x="108" y="182" width="9" height="6" rx="1.2" fill="#F2C94C" /></g>
+            <g transform="rotate(-32 297 201)"><rect class="confetti-piece" style="--c-dur: 4.8s; --c-delay: 0.6s;" x="292" y="198" width="10" height="6.5" rx="1.2" fill="#E0A82E" /></g>
+            <polygon class="confetti-piece" style="--c-dur: 4.5s; --c-delay: 0.3s;" points="78,274 86,270 89,278 81,282" fill="#F2C94C" />
+            <g transform="rotate(18 332 297)"><rect class="confetti-piece" style="--c-dur: 5.1s; --c-delay: 0.9s;" x="328" y="294" width="9.5" height="6" rx="1.2" fill="#F2C94C" /></g>
+            <polygon class="confetti-piece" style="--c-dur: 4.3s; --c-delay: 1.2s;" points="68,356 76,351 80,358 72,363" fill="#E0A82E" />
+            <g transform="rotate(-22 350 350)"><rect class="confetti-piece" style="--c-dur: 4.7s; --c-delay: 0.4s;" x="346" y="348" width="9" height="5.5" rx="1.2" fill="#F2C94C" /></g>
+            <polygon class="confetti-piece" style="--c-dur: 5.0s; --c-delay: 0.7s;" points="132,422 140,418 143,425 135,429" fill="#F2C94C" />
+            <g transform="rotate(35 288 416)"><rect class="confetti-piece" style="--c-dur: 4.2s; --c-delay: 1.0s;" x="284" y="414" width="8.5" height="5.5" rx="1.2" fill="#E0A82E" /></g>
+            <g transform="rotate(-14 200 168)"><rect class="confetti-piece" style="--c-dur: 4.6s; --c-delay: 0.2s;" x="196" y="166" width="8" height="5" rx="1" fill="#F2C94C" /></g>
+
+            <!-- Soft silver-taupe watercolor confetti -->
+            <g transform="rotate(-28 140 220)"><rect class="confetti-piece" style="--c-dur: 4.9s; --c-delay: 0.5s;" x="136" y="218" width="8.5" height="5.5" rx="1.2" fill="#B5ABA0" opacity="0.82" /></g>
+            <polygon class="confetti-piece" style="--c-dur: 4.4s; --c-delay: 1.1s;" points="266,178 273,174 276,181 269,185" fill="#B5ABA0" opacity="0.78" />
+            <g transform="rotate(42 100 330)"><rect class="confetti-piece" style="--c-dur: 5.2s; --c-delay: 0.2s;" x="96" y="328" width="8" height="5.5" rx="1.2" fill="#B5ABA0" opacity="0.8" /></g>
+            <polygon class="confetti-piece" style="--c-dur: 4.6s; --c-delay: 0.8s;" points="322,334 330,330 333,337 325,341" fill="#B5ABA0" opacity="0.8" />
+            <g transform="rotate(-18 136 458)"><rect class="confetti-piece" style="--c-dur: 4.8s; --c-delay: 1.3s;" x="132" y="456" width="9" height="5.5" rx="1.2" fill="#B5ABA0" opacity="0.75" /></g>
+            <g transform="rotate(26 284 446)"><rect class="confetti-piece" style="--c-dur: 4.3s; --c-delay: 0.6s;" x="280" y="444" width="8.5" height="5.5" rx="1.2" fill="#B5ABA0" opacity="0.78" /></g>
+          </g>
+
+          <!-- Curled Golden Watercolor Ribbons -->
+          <g fill="none" stroke="#E8C65E" stroke-linecap="round" opacity="0.92">
+            <path class="ribbon-curl" style="--r-dur: 5.2s; --r-delay: 0.2s;" d="M 164 388 C 176 380, 188 394, 198 386 C 208 378, 214 390, 224 384 C 234 378, 246 388, 256 382" stroke-width="2.4" />
+            <path class="ribbon-curl" style="--r-dur: 5.6s; --r-delay: 0.5s;" d="M 52 468 C 66 460, 76 474, 88 466 C 96 460, 104 470, 112 464" stroke-width="2.2" />
+            <path class="ribbon-curl" style="--r-dur: 4.9s; --r-delay: 0.8s;" d="M 308 466 C 320 458, 330 472, 342 464 C 352 458, 360 468, 370 462" stroke-width="2.2" />
+            <path class="ribbon-curl" style="--r-dur: 5.8s; --r-delay: 0.4s;" d="M 136 558 C 152 548, 168 564, 186 556 C 204 548, 220 564, 238 556 C 254 549, 270 562, 286 554" stroke-width="2.3" />
+          </g>
+
+          <!-- ALL 8 WATERCOLOR 3D GIFT BOXES (4 Lower-Left, 4 Lower-Right; outer static <g>, inner animated <g>) -->
+          <g id="gift-boxes-layer" opacity="1">
+            <!-- ==================== LOWER-LEFT CLUSTER (4 GIFTS) ==================== -->
+
+            <!-- Gift #1: Teal 3D cube at x≈32, y≈398 -->
+            <g transform="translate(6, 372) rotate(-8 34 34)">
+              <g class="gift-motion" data-interactive="gift" style="--g-dur: 4.8s; --g-delay: 0.1s;">
+                <ellipse cx="34" cy="66" rx="26" ry="5" fill="#2E8B87" opacity="0.14" />
+                <rect x="6" y="18" width="44" height="42" rx="5" fill="url(#teal-front)" />
+                <path d="M 50 18 L 62 12 L 62 52 Q 62 56 58 58 L 50 60 Z" fill="url(#teal-side)" />
+                <path d="M 6 18 L 18 11 L 62 12 L 50 18 Z" fill="url(#teal-top)" />
+                <path d="M 10 22 L 24 22 L 10 38 Z" fill="#FFFFFF" opacity="0.16" />
+                <rect x="24" y="18" width="8" height="42" fill="url(#ribbon-gold)" />
+                <rect x="6" y="34" width="44" height="7" fill="url(#ribbon-gold)" opacity="0.92" />
+                <polygon points="50,34 62,28 62,35 50,41" fill="#D49E24" opacity="0.9" />
+                <polygon points="24,18 32,18 42,11.5 34,11.5" fill="#FCE07A" />
+                <path d="M 33 13 C 21 1, 13 10, 24 14.5 Z" fill="url(#ribbon-gold)" />
+                <path d="M 34 13 C 46 1, 53 10, 42 14.5 Z" fill="url(#ribbon-gold)" />
+                <circle cx="33.5" cy="13.5" r="3.2" fill="#E5B02B" />
+              </g>
+            </g>
+
+            <!-- Gift #2: Purple 3D cube at x≈82, y≈448 -->
+            <g transform="translate(56, 422) rotate(6 28 28)">
+              <g class="gift-motion" data-interactive="gift" style="--g-dur: 5.3s; --g-delay: 0.4s;">
+                <ellipse cx="30" cy="57" rx="22" ry="4.5" fill="#7D4199" opacity="0.14" />
+                <rect x="6" y="16" width="38" height="36" rx="5" fill="url(#purple-front)" />
+                <path d="M 44 16 L 54 11 L 54 46 Q 54 49 51 51 L 44 52 Z" fill="url(#purple-side)" />
+                <path d="M 6 16 L 16 10 L 54 11 L 44 16 Z" fill="url(#purple-top)" />
+                <path d="M 9 20 L 21 20 L 9 33 Z" fill="#FFFFFF" opacity="0.16" />
+                <rect x="21" y="16" width="7" height="36" fill="url(#ribbon-teal)" />
+                <rect x="6" y="30" width="38" height="6" fill="url(#ribbon-teal)" opacity="0.92" />
+                <polygon points="44,30 54,25 54,31 44,36" fill="#1F6966" opacity="0.9" />
+                <polygon points="21,16 28,16 37,10.5 30,10.5" fill="#5DC3C0" />
+                <path d="M 29 12 C 19 2, 12 9, 22 13.5 Z" fill="url(#ribbon-teal)" />
+                <path d="M 30 12 C 40 2, 47 9, 37 13.5 Z" fill="url(#ribbon-teal)" />
+                <circle cx="29.5" cy="12.5" r="2.8" fill="#1F6966" />
+              </g>
+            </g>
+
+            <!-- Gift #3: Purple 3D cube at x≈30, y≈502 -->
+            <g transform="translate(4, 474) rotate(-4 34 34)">
+              <g class="gift-motion" data-interactive="gift" style="--g-dur: 5.0s; --g-delay: 0.7s;">
+                <ellipse cx="36" cy="69" rx="28" ry="5.5" fill="#7D4199" opacity="0.14" />
+                <rect x="6" y="18" width="48" height="46" rx="6" fill="url(#purple-front)" />
+                <path d="M 54 18 L 66 12 L 66 56 Q 66 60 62 62 L 54 64 Z" fill="url(#purple-side)" />
+                <path d="M 6 18 L 18 11 L 66 12 L 54 18 Z" fill="url(#purple-top)" />
+                <path d="M 10 22 L 26 22 L 10 40 Z" fill="#FFFFFF" opacity="0.16" />
+                <rect x="26" y="18" width="8.5" height="46" fill="url(#ribbon-teal)" />
+                <rect x="6" y="36" width="48" height="7.5" fill="url(#ribbon-teal)" opacity="0.92" />
+                <polygon points="54,36 66,30 66,37.5 54,43.5" fill="#1F6966" opacity="0.9" />
+                <polygon points="26,18 34.5,18 45.5,11.5 37,11.5" fill="#5DC3C0" />
+                <path d="M 36 13 C 24 1, 15 10, 26 14.5 Z" fill="url(#ribbon-teal)" />
+                <path d="M 37 13 C 49 1, 57 10, 46 14.5 Z" fill="url(#ribbon-teal)" />
+                <circle cx="36.5" cy="13.5" r="3.4" fill="#1F6966" />
+              </g>
+            </g>
+
+            <!-- Gift #4: Teal 3D cube at x≈90, y≈514 -->
+            <g transform="translate(64, 488) rotate(5 28 28)">
+              <g class="gift-motion" data-interactive="gift" style="--g-dur: 5.6s; --g-delay: 0.2s;">
+                <ellipse cx="32" cy="61" rx="24" ry="4.8" fill="#2E8B87" opacity="0.14" />
+                <rect x="6" y="16" width="42" height="40" rx="5" fill="url(#teal-front)" />
+                <path d="M 48 16 L 59 11 L 59 49 Q 59 53 56 54 L 48 56 Z" fill="url(#teal-side)" />
+                <path d="M 6 16 L 17 10 L 59 11 L 48 16 Z" fill="url(#teal-top)" />
+                <path d="M 10 20 L 23 20 L 10 34 Z" fill="#FFFFFF" opacity="0.16" />
+                <rect x="23" y="16" width="7.5" height="40" fill="url(#ribbon-gold)" />
+                <rect x="6" y="32" width="42" height="6.5" fill="url(#ribbon-gold)" opacity="0.92" />
+                <polygon points="48,32 59,27 59,33.5 48,38.5" fill="#D49E24" opacity="0.9" />
+                <polygon points="23,16 30.5,16 40.5,10.5 33,10.5" fill="#FCE07A" />
+                <path d="M 32 12 C 21 2, 14 9, 24 13.5 Z" fill="url(#ribbon-gold)" />
+                <path d="M 33 12 C 44 2, 50 9, 41 13.5 Z" fill="url(#ribbon-gold)" />
+                <circle cx="32.5" cy="12.5" r="3" fill="#D49E24" />
+              </g>
+            </g>
+
+            <!-- ==================== LOWER-RIGHT CLUSTER (4 GIFTS) ==================== -->
+
+            <!-- Gift #5: Purple 3D cube at x≈392, y≈412 -->
+            <g transform="translate(358, 384) rotate(8 34 34)">
+              <g class="gift-motion" data-interactive="gift" style="--g-dur: 5.1s; --g-delay: 0.3s;">
+                <ellipse cx="32" cy="66" rx="26" ry="5" fill="#7D4199" opacity="0.14" />
+                <rect x="12" y="18" width="44" height="42" rx="5" fill="url(#purple-front)" />
+                <path d="M 12 18 L 1 12 L 1 52 Q 1 56 5 58 L 12 60 Z" fill="url(#purple-side)" />
+                <path d="M 12 18 L 1 12 L 45 11 L 56 18 Z" fill="url(#purple-top)" />
+                <path d="M 52 22 L 38 22 L 52 38 Z" fill="#FFFFFF" opacity="0.16" />
+                <rect x="30" y="18" width="8" height="42" fill="url(#ribbon-teal)" />
+                <rect x="12" y="34" width="44" height="7" fill="url(#ribbon-teal)" opacity="0.92" />
+                <polygon points="12,34 1,28 1,35 12,41" fill="#1F6966" opacity="0.9" />
+                <polygon points="30,18 38,18 28,11.5 20,11.5" fill="#5DC3C0" />
+                <path d="M 28 13 C 17 2, 10 10, 20 14.5 Z" fill="url(#ribbon-teal)" />
+                <path d="M 29 13 C 40 2, 47 10, 37 14.5 Z" fill="url(#ribbon-teal)" />
+                <circle cx="28.5" cy="13.5" r="3.2" fill="#1F6966" />
+              </g>
+            </g>
+
+            <!-- Gift #6: Teal 3D cube at x≈338, y≈448 -->
+            <g transform="translate(310, 422) rotate(-6 28 28)">
+              <g class="gift-motion" data-interactive="gift" style="--g-dur: 4.7s; --g-delay: 0.6s;">
+                <ellipse cx="26" cy="57" rx="22" ry="4.5" fill="#2E8B87" opacity="0.14" />
+                <rect x="10" y="16" width="38" height="36" rx="5" fill="url(#teal-front)" />
+                <path d="M 10 16 L 1 11 L 1 46 Q 1 49 4 51 L 10 52 Z" fill="url(#teal-side)" />
+                <path d="M 10 16 L 1 11 L 39 10 L 48 16 Z" fill="url(#teal-top)" />
+                <path d="M 44 20 L 32 20 L 44 33 Z" fill="#FFFFFF" opacity="0.16" />
+                <rect x="25" y="16" width="7" height="36" fill="url(#ribbon-gold)" />
+                <rect x="10" y="30" width="38" height="6" fill="url(#ribbon-gold)" opacity="0.92" />
+                <polygon points="10,30 1,25 1,31 10,36" fill="#D49E24" opacity="0.9" />
+                <polygon points="25,16 32,16 23,10.5 16,10.5" fill="#FCE07A" />
+                <path d="M 24 12 C 14 2, 8 9, 17 13.5 Z" fill="url(#ribbon-gold)" />
+                <path d="M 25 12 C 35 2, 41 9, 32 13.5 Z" fill="url(#ribbon-gold)" />
+                <circle cx="24.5" cy="12.5" r="2.8" fill="#D49E24" />
+              </g>
+            </g>
+
+            <!-- Gift #7: Teal 3D cube at x≈396, y≈508 -->
+            <g transform="translate(360, 480) rotate(4 34 34)">
+              <g class="gift-motion" data-interactive="gift" style="--g-dur: 5.2s; --g-delay: 0.5s;">
+                <ellipse cx="32" cy="69" rx="28" ry="5.5" fill="#2E8B87" opacity="0.14" />
+                <rect x="12" y="18" width="48" height="46" rx="6" fill="url(#teal-front)" />
+                <path d="M 12 18 L 1 12 L 1 56 Q 1 60 5 62 L 12 64 Z" fill="url(#teal-side)" />
+                <path d="M 12 18 L 1 12 L 49 11 L 60 18 Z" fill="url(#teal-top)" />
+                <path d="M 56 22 L 40 22 L 56 40 Z" fill="#FFFFFF" opacity="0.16" />
+                <rect x="32" y="18" width="8.5" height="46" fill="url(#ribbon-gold)" />
+                <rect x="12" y="36" width="48" height="7.5" fill="url(#ribbon-gold)" opacity="0.92" />
+                <polygon points="12,36 1,30 1,37.5 12,43.5" fill="#D49E24" opacity="0.9" />
+                <polygon points="32,18 40.5,18 29.5,11.5 21,11.5" fill="#FCE07A" />
+                <path d="M 30 13 C 18 1, 10 10, 21 14.5 Z" fill="url(#ribbon-gold)" />
+                <path d="M 31 13 C 43 1, 51 10, 40 14.5 Z" fill="url(#ribbon-gold)" />
+                <circle cx="30.5" cy="13.5" r="3.4" fill="#D49E24" />
+              </g>
+            </g>
+
+            <!-- Gift #8: Purple 3D cube at x≈346, y≈526 -->
+            <g transform="translate(322, 502) rotate(-5 24 24)">
+              <g class="gift-motion" data-interactive="gift" style="--g-dur: 5.5s; --g-delay: 0.9s;">
+                <ellipse cx="22" cy="52" rx="19" ry="4" fill="#7D4199" opacity="0.14" />
+                <rect x="8" y="14" width="34" height="34" rx="5" fill="url(#purple-front)" />
+                <path d="M 8 14 L 0 9 L 0 42 Q 0 45 3 47 L 8 48 Z" fill="url(#purple-side)" />
+                <path d="M 8 14 L 0 9 L 34 8 L 42 14 Z" fill="url(#purple-top)" />
+                <path d="M 38 18 L 28 18 L 38 29 Z" fill="#FFFFFF" opacity="0.16" />
+                <rect x="21" y="14" width="6.5" height="34" fill="url(#ribbon-teal)" />
+                <rect x="8" y="27" width="34" height="5.5" fill="url(#ribbon-teal)" opacity="0.92" />
+                <polygon points="8,27 0,22 0,27.5 8,32.5" fill="#1F6966" opacity="0.9" />
+                <polygon points="21,14 27.5,14 19.5,8.5 13,8.5" fill="#5DC3C0" />
+                <path d="M 20 10 C 11 1, 6 7, 14 11.5 Z" fill="url(#ribbon-teal)" />
+                <path d="M 21 10 C 30 1, 35 7, 27 11.5 Z" fill="url(#ribbon-teal)" />
+                <circle cx="20.5" cy="10.5" r="2.5" fill="#1F6966" />
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Screen 1 Typography Overlay -->
+        <div class="s1-text-layer">
+          <div class="s1-header-invite">YOU'RE INVITED TO</div>
+
+          <div class="s1-title-block">
+            <div class="s1-host-name">Lydia's</div>
+            <div class="s1-event-script">
+              <span class="s1-script-line-1">Birthday</span>
+              <span class="s1-script-line-2">Party</span>
+            </div>
+          </div>
+
+          <div class="s1-details-block">
+            <div class="s1-details-left">
+              <span class="s1-detail-day">SAT</span>
+              <span class="s1-detail-date">13 NOV</span>
+            </div>
+            <div class="s1-details-divider" aria-hidden="true"></div>
+            <div class="s1-details-right">
+              <span class="s1-detail-venue">@PartyVenue</span>
+              <span class="s1-detail-time">party starts at 11am</span>
+            </div>
+          </div>
+
+          <div class="s1-footer-block">
+            <div>Lorem ipsum dolor sit amet, consectetuer</div>
+            <div>adipiscing elit, sed diam nonummy nibh</div>
+          </div>
+        </div>
+
+        <!-- Floating Scroll Hint to Screen 2 -->
+        <button id="scrollToDetailsBtn" class="scroll-hint-btn" type="button" aria-label="Scroll for details">
+          <span>Scroll for details</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- =======================================================
+           SCREEN 2: COUNTDOWN, DETAILS & ACTIONS
+           ======================================================= -->
+      <section class="reel-screen" id="screen2" aria-label="Event Countdown and Details">
+        <div class="ambient-glow" aria-hidden="true"></div>
+
+        <!-- Screen 2 Matching Watercolor Accents SVG -->
+        <svg class="art-svg" viewBox="0 0 421 748" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Peeking Top Balloons -->
+          <g>
+            <g class="balloon-wrap" style="--delay: 0.05s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobA; --bob-dur: 4.8s; --bob-delay: 0.1s;">
+                <ellipse cx="42" cy="14" rx="44" ry="48" fill="url(#grad-orange-amber)" filter="url(#wc-edge)" opacity="0.88" />
+                <ellipse cx="28" cy="4" rx="12" ry="16" fill="#FFF4C2" opacity="0.35" filter="url(#wc-bloom)" />
+              </g>
+            </g>
+
+            <g class="balloon-wrap" style="--delay: 0.12s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobB; --bob-dur: 5.3s; --bob-delay: 0.5s;">
+                <ellipse cx="116" cy="-4" rx="40" ry="44" fill="url(#grad-white-grey)" filter="url(#wc-edge)" opacity="0.9" />
+              </g>
+            </g>
+
+            <g class="balloon-wrap" style="--delay: 0.16s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobA; --bob-dur: 5.0s; --bob-delay: 0.3s;">
+                <ellipse cx="312" cy="-2" rx="42" ry="46" fill="url(#grad-mustard)" filter="url(#wc-edge)" opacity="0.88" />
+              </g>
+            </g>
+
+            <g class="balloon-wrap" style="--delay: 0.2s;">
+              <g class="balloon-bob" data-interactive="balloon" style="--bob-anim: balloonBobB; --bob-dur: 4.4s; --bob-delay: 0.7s;">
+                <ellipse cx="384" cy="18" rx="44" ry="50" fill="url(#grad-white-grey)" filter="url(#wc-edge)" opacity="0.9" />
+                <ellipse cx="368" cy="6" rx="12" ry="18" fill="#FFFFFF" opacity="0.6" filter="url(#wc-bloom)" />
+              </g>
+            </g>
+          </g>
+
+          <!-- Drifting Gold & Taupe Confetti (outer static transform, inner CSS motion) -->
+          <g filter="url(#wc-edge)" opacity="0.82">
+            <g transform="rotate(22 52 140)"><rect class="confetti-piece" style="--c-dur: 4.5s; --c-delay: 0.2s;" x="48" y="138" width="9" height="5.5" rx="1.2" fill="#F2C94C" /></g>
+            <g transform="rotate(-26 362 158)"><rect class="confetti-piece" style="--c-dur: 5.1s; --c-delay: 0.6s;" x="358" y="156" width="9" height="5.5" rx="1.2" fill="#E0A82E" /></g>
+            <polygon class="confetti-piece" style="--c-dur: 4.8s; --c-delay: 0.4s;" points="28,312 36,308 39,315 31,319" fill="#B5ABA0" opacity="0.75" />
+            <g transform="rotate(30 386 350)"><rect class="confetti-piece" style="--c-dur: 4.9s; --c-delay: 0.9s;" x="382" y="348" width="8.5" height="5" rx="1.2" fill="#F2C94C" /></g>
+            <polygon class="confetti-piece" style="--c-dur: 5.3s; --c-delay: 0.3s;" points="44,548 52,544 55,551 47,555" fill="#F2C94C" />
+            <g transform="rotate(-18 368 534)"><rect class="confetti-piece" style="--c-dur: 4.6s; --c-delay: 0.8s;" x="364" y="532" width="8.5" height="5" rx="1.2" fill="#B5ABA0" opacity="0.78" /></g>
+          </g>
+
+          <!-- Subtle Curled Golden Ribbons -->
+          <g fill="none" stroke="#E8C65E" stroke-linecap="round" filter="url(#wc-edge)" opacity="0.85">
+            <path class="ribbon-curl" style="--r-dur: 5.4s; --r-delay: 0.2s;" d="M 152 124 C 166 116, 178 130, 192 122 C 206 114, 218 128, 232 120 C 244 114, 256 124, 268 118" stroke-width="2" />
+            <path class="ribbon-curl" style="--r-dur: 5.9s; --r-delay: 0.6s;" d="M 156 718 C 170 710, 184 724, 198 716 C 212 708, 226 724, 240 716 C 252 710, 264 720, 274 714" stroke-width="2.1" />
+          </g>
+
+          <!-- Mini Watercolor Gift Accents at Bottom Corners (outer static <g>, inner animated <g>) -->
+          <g opacity="1">
+            <!-- Bottom-Left Mini Teal Gift -->
+            <g transform="translate(12, 670) rotate(-7 24 24)">
+              <g class="gift-motion" data-interactive="gift" style="--g-dur: 5.2s; --g-delay: 0.2s;">
+                <rect x="4" y="14" width="34" height="32" rx="4" fill="url(#teal-front)" />
+                <path d="M 38 14 L 47 9 L 47 40 Q 47 43 44 45 L 38 46 Z" fill="url(#teal-side)" />
+                <path d="M 4 14 L 13 8 L 47 9 L 38 14 Z" fill="url(#teal-top)" />
+                <rect x="18" y="14" width="6" height="32" fill="url(#ribbon-gold)" />
+                <path d="M 24 10 C 16 2, 10 8, 18 11 Z" fill="url(#ribbon-gold)" />
+                <path d="M 25 10 C 33 2, 39 8, 31 11 Z" fill="url(#ribbon-gold)" />
+                <circle cx="24.5" cy="10.5" r="2.3" fill="#D49E24" />
+              </g>
+            </g>
+
+            <!-- Bottom-Right Mini Purple Gift -->
+            <g transform="translate(360, 668) rotate(7 24 24)">
+              <g class="gift-motion" data-interactive="gift" style="--g-dur: 5.6s; --g-delay: 0.5s;">
+                <rect x="10" y="14" width="34" height="32" rx="4" fill="url(#purple-front)" />
+                <path d="M 10 14 L 1 9 L 1 40 Q 1 43 4 45 L 10 46 Z" fill="url(#purple-side)" />
+                <path d="M 10 14 L 1 9 L 35 8 L 44 14 Z" fill="url(#purple-top)" />
+                <rect x="24" y="14" width="6" height="32" fill="url(#ribbon-teal)" />
+                <path d="M 23 10 C 15 2, 9 8, 17 11 Z" fill="url(#ribbon-teal)" />
+                <path d="M 24 10 C 32 2, 38 8, 30 11 Z" fill="url(#ribbon-teal)" />
+                <circle cx="23.5" cy="10.5" r="2.3" fill="#1F6966" />
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Screen 2 Foreground Content -->
+        <div class="s2-content">
+          <!-- Back to Invitation Hint -->
+          <button id="backToInviteBtn" class="back-hint-btn" type="button" aria-label="Back to Invitation">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m18 15-6-6-6 6" />
+            </svg>
+            <span>Back to Invitation</span>
+          </button>
+
+          <!-- Header -->
+          <header class="s2-header">
+            <div class="s2-kicker">SAVE THE DATE</div>
+            <h2 class="s2-title">Celebrate With Lydia</h2>
+          </header>
+
+          <!-- Live Animated Countdown Timer -->
+          <div class="countdown-grid" aria-label="Countdown to Lydia's Birthday Party">
+            <div class="countdown-card">
+              <span class="countdown-num" id="cd-days">000</span>
+              <span class="countdown-label">Days</span>
+            </div>
+            <div class="countdown-card">
+              <span class="countdown-num" id="cd-hours">00</span>
+              <span class="countdown-label">Hours</span>
+            </div>
+            <div class="countdown-card">
+              <span class="countdown-num" id="cd-mins">00</span>
+              <span class="countdown-label">Mins</span>
+            </div>
+            <div class="countdown-card">
+              <span class="countdown-num" id="cd-secs">00</span>
+              <span class="countdown-label">Secs</span>
+            </div>
+          </div>
+
+          <!-- Event Details Card -->
+          <div class="details-card">
+            <div class="detail-row">
+              <div class="detail-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                  <line x1="16" x2="16" y1="2" y2="6" />
+                  <line x1="8" x2="8" y1="2" y2="6" />
+                  <line x1="3" x2="21" y1="10" y2="10" />
+                </svg>
+              </div>
+              <div class="detail-text-group">
+                <span class="detail-row-label">Date</span>
+                <span class="detail-row-value">Saturday, 13 November</span>
+              </div>
+            </div>
+
+            <div class="detail-row">
+              <div class="detail-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </div>
+              <div class="detail-text-group">
+                <span class="detail-row-label">Time</span>
+                <span class="detail-row-value">Party starts at 11:00 AM</span>
+              </div>
+            </div>
+
+            <div class="detail-row">
+              <div class="detail-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </div>
+              <div class="detail-text-group">
+                <span class="detail-row-label">Venue</span>
+                <span class="detail-row-value">@PartyVenue</span>
+              </div>
+            </div>
+
+            <div class="detail-note-box">
+              “Come celebrate with cake, music, and wonderful memories!”
+            </div>
+          </div>
+
+          <!-- Interactive Action Buttons -->
+          <div class="actions-row">
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Party+Venue"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="action-btn btn-purple"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="3 11 22 2 13 21 11 13 3 11" />
+              </svg>
+              <span>Get Directions</span>
+            </a>
+
+            <button id="addToCalendarBtn" type="button" class="action-btn btn-teal">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2v4" />
+                <path d="M16 2v4" />
+                <rect width="18" height="18" x="3" y="4" rx="2" />
+                <path d="M3 10h18" />
+                <path d="M12 14v4" />
+                <path d="M10 16h4" />
+              </svg>
+              <span>Add to Calendar</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /**
+     * Lydia's Birthday Party Reel Controller
+     * Handles:
+     * 1. IntersectionObserver for synchronized screen entrance animations.
+     * 2. Continuous ambient floating gold sparkles + tap confetti bursts on canvas.
+     * 3. Interactive balloon & gift wiggle animations.
+     * 4. Live countdown timer to Saturday, 13 November 2027 at 11:00 AM.
+     * 5. Smooth navigation between Screen 1 & Screen 2 and .ics calendar download.
+     */
+    (function () {
+      const shell = document.getElementById('reelShell');
+      const scroller = document.getElementById('reelScroller');
+      const screen1 = document.getElementById('screen1');
+      const screen2 = document.getElementById('screen2');
+      const canvas = document.getElementById('motion-canvas');
+      const ctx = canvas.getContext('2d');
+
+      /* =======================================================
+         1. INTERSECTION OBSERVER FOR SCREEN ENTRANCE MOTIONS
+         ======================================================= */
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in-view');
+            }
+          });
+        },
+        { root: scroller, threshold: 0.45 }
+      );
+
+      observer.observe(screen1);
+      observer.observe(screen2);
+      // Immediately activate Screen 1 on load
+      screen1.classList.add('in-view');
+
+      /* =======================================================
+         2. SMOOTH SCROLL NAVIGATION BETWEEN SCREENS
+         ======================================================= */
+      document.getElementById('scrollToDetailsBtn').addEventListener('click', () => {
+        screen2.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('backToInviteBtn').addEventListener('click', () => {
+        screen1.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      /* =======================================================
+         3. LIVE COUNTDOWN TIMER (Sat, 13 Nov 2027, 11:00 AM)
+         ======================================================= */
+      const targetDate = new Date('2027-11-13T11:00:00').getTime();
+      const elDays = document.getElementById('cd-days');
+      const elHours = document.getElementById('cd-hours');
+      const elMins = document.getElementById('cd-mins');
+      const elSecs = document.getElementById('cd-secs');
+
+      let prevSecs = '';
+
+      function updateCountdown() {
+        const now = Date.now();
+        const diff = Math.max(0, targetDate - now);
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        const dStr = String(days).padStart(2, '0');
+        const hStr = String(hours).padStart(2, '0');
+        const mStr = String(mins).padStart(2, '0');
+        const sStr = String(secs).padStart(2, '0');
+
+        elDays.textContent = dStr;
+        elHours.textContent = hStr;
+        elMins.textContent = mStr;
+
+        if (sStr !== prevSecs) {
+          elSecs.textContent = sStr;
+          elSecs.classList.remove('tick-pop');
+          void elSecs.offsetWidth;
+          elSecs.classList.add('tick-pop');
+          prevSecs = sStr;
+        }
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      /* =======================================================
+         4. ADD TO CALENDAR (.ICS DOWNLOAD)
+         ======================================================= */
+      document.getElementById('addToCalendarBtn').addEventListener('click', () => {
+        const icsLines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Lydia Birthday Invitation//EN',
+          'CALSCALE:GREGORIAN',
+          'BEGIN:VEVENT',
+          'SUMMARY:Lydia\'s Birthday Party',
+          'DTSTART:20271113T110000',
+          'DTEND:20271113T150000',
+          'LOCATION:@PartyVenue',
+          'DESCRIPTION:Come celebrate Lydia\'s Birthday Party with cake, music, and wonderful memories!',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+
+        const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'Lydias-Birthday-Party.ics';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      /* =======================================================
+         5. AMBIENT FLOATING SPARKLES + INTERACTIVE CONFETTI BURST
+         ======================================================= */
+      const palette = ['#F2C94C', '#FA9A1C', '#2E8B87', '#7D4199', '#E8C65E', '#D8D3CC'];
+      let burstParticles = [];
+      let ambientParticles = [];
+      let width = 0;
+      let height = 0;
+
+      function resizeCanvas() {
+        const rect = shell.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (ambientParticles.length === 0) {
+          for (let i = 0; i < 22; i++) {
+            ambientParticles.push(createAmbientParticle(true));
+          }
+        }
+      }
+
+      function createAmbientParticle(randomY) {
+        return {
+          x: Math.random() * (width || 400),
+          y: randomY ? Math.random() * (height || 700) : (height || 700) + 12,
+          r: 1.4 + Math.random() * 2.4,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: -(0.22 + Math.random() * 0.42),
+          phase: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.35 ? '#F2C94C' : '#E8B84B',
+          baseAlpha: 0.22 + Math.random() * 0.36
+        };
+      }
+
+      function spawnBurst(x, y) {
+        const count = 18;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const speed = 1.8 + Math.random() * 3.0;
+          burstParticles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.4,
+            size: 4.5 + Math.random() * 4.5,
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.24,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            alpha: 0.95,
+            life: 0,
+            maxLife: 40 + Math.random() * 22
+          });
+        }
+      }
+
+      function animateCanvas() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Ambient floating gold sparkles
+        for (let i = 0; i < ambientParticles.length; i++) {
+          const a = ambientParticles[i];
+          a.phase += 0.03;
+          a.x += a.vx + Math.sin(a.phase) * 0.18;
+          a.y += a.vy;
+
+          if (a.y < -14) {
+            ambientParticles[i] = createAmbientParticle(false);
+            continue;
+          }
+
+          const twinkle = a.baseAlpha * (0.65 + 0.35 * Math.sin(a.phase * 1.5));
+          ctx.save();
+          ctx.globalAlpha = twinkle;
+          ctx.fillStyle = a.color;
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Interactive tap confetti bursts
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          const p = burstParticles[i];
+          p.life += 1;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.09;
+          p.vx *= 0.97;
+          p.rotation += p.vRot;
+          p.alpha = Math.max(0, 0.95 * (1 - p.life / p.maxLife));
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size * 0.32, p.size, p.size * 0.64);
+          ctx.restore();
+
+          if (p.life >= p.maxLife) {
+            burstParticles.splice(i, 1);
+          }
+        }
+
+        requestAnimationFrame(animateCanvas);
+      }
+
+      // Attach interactive wiggle + burst to all balloons and gift boxes
+      const interactiveItems = document.querySelectorAll('[data-interactive]');
+      interactiveItems.forEach((el) => {
+        el.addEventListener('click', (event) => {
+          event.stopPropagation();
+          el.classList.remove('wiggle-active');
+          void el.getBoundingClientRect();
+          el.classList.add('wiggle-active');
+          setTimeout(() => el.classList.remove('wiggle-active'), 580);
+
+          const rect = shell.getBoundingClientRect();
+          spawnBurst(event.clientX - rect.left, event.clientY - rect.top);
+        });
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        animateCanvas();
+      });
+      resizeCanvas();
+      animateCanvas();
+    })();
+  </script>
+</body>
+</html>
