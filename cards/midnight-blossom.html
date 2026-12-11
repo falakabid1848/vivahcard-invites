@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Emily &amp; David — Wedding Invitation | November 20, 2027</title>
+
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ocean: {
+              outer: '#043743',
+              base: '#064C5C',
+              light: '#075668',
+              dark: '#053E4B',
+              glass: '#08596B',
+              frame: '#008783',
+            },
+            cream: {
+              butter: '#FCF4C8',
+              warm: '#FFF9DC',
+              mint: '#D4E8E6',
+            },
+            floral: {
+              pink: '#D69AC4',
+              blush: '#F5B9D5',
+              petal: '#F2A1C6',
+              vein: '#AB5284',
+              stamen: '#F8AA14',
+            },
+            leaf: {
+              mid: '#4E8E33',
+              olive: '#7C992A',
+              deep: '#1F4A22',
+              fern: '#707A25',
+              fernDark: '#576022',
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================
+       GLOBAL RESET & MOBILE-FIRST FOUNDATION
+    ========================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: #043743;
+      color: #FCF4C8;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 3px Fixed Top Pink-Rose Reading Progress Bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #D69AC4 0%, #F2A1C6 55%, #F5B9D5 100%);
+      z-index: 60;
+      transition: width 0.08s linear;
+      pointer-events: none;
+    }
+
+    /* Dedicated Mobile E-Invite Column (100% on phones, 440px centered on larger screens) */
+    .mobile-invite-shell {
+      background: radial-gradient(ellipse at 50% 20%, #075668 0%, #064C5C 55%, #053E4B 100%);
+      min-height: 100svh;
+      width: 100%;
+      max-width: 440px;
+      margin-inline: auto;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 480px) {
+      .mobile-invite-shell {
+        box-shadow:
+          0 25px 75px -12px rgba(2, 24, 30, 0.72),
+          0 0 0 1px rgba(0, 135, 131, 0.35);
+      }
+    }
+
+    /* Rich Translucent Teal Glass Card Surface */
+    .teal-glass-card {
+      background: rgba(8, 89, 107, 0.72);
+      border: 1px solid rgba(0, 135, 131, 0.43);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Full-Viewport Hero Surface */
+    .hero-surface {
+      background: radial-gradient(ellipse at 50% 45%, #075668 0%, #064C5C 58%, #053E4B 100%);
+      min-height: 100svh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Strictly Centered Hero Safe-Zone Overlay */
+    .hero-safe-zone {
+      width: 72%;
+      max-width: 300px;
+      margin-inline: auto;
+      text-align: center;
+      text-wrap: balance;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 15;
+    }
+
+    .text-balance {
+      text-wrap: balance;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================
+       INLINE SVG BOTANICAL HERO ANIMATIONS (60fps)
+    ========================================================== */
+    .botanical-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .svg-shadow {
+      filter: drop-shadow(2px 4px 6px rgba(2, 26, 33, 0.45));
+    }
+
+    /* L-Shaped Double-Line Teal Corner Frame Draw-In */
+    @keyframes frameDraw {
+      from { stroke-dashoffset: 1000; }
+      to { stroke-dashoffset: 0; }
+    }
+    .frame-line {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: frameDraw 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+    }
+    .frame-line-inner {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: frameDraw 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+    }
+
+    /* Choreographed Floral Bloom-In + Gentle Breeze Sway */
+    @keyframes bloomEntrance {
+      0% { opacity: 0; transform: scale(0.75); }
+      70% { opacity: 1; transform: scale(1.03); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes breezeSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(2.6deg); }
+    }
+    @keyframes breezeSwayAlt {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-2.8deg); }
+    }
+    @keyframes fernSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(3.4deg); }
+    }
+
+    .corner-bloom-tl {
+      transform-origin: 70px 70px;
+      animation: bloomEntrance 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+                 breezeSway 8s ease-in-out 0.9s infinite;
+    }
+    .corner-bloom-tr {
+      transform-origin: 540px 60px;
+      animation: bloomEntrance 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards,
+                 breezeSwayAlt 8.5s ease-in-out 1.05s infinite;
+    }
+    .corner-bloom-bl {
+      transform-origin: 45px 815px;
+      animation: bloomEntrance 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards,
+                 breezeSway 9s ease-in-out 1.1s infinite;
+    }
+    .corner-bloom-br {
+      transform-origin: 550px 780px;
+      animation: bloomEntrance 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards,
+                 breezeSwayAlt 7.8s ease-in-out 1.1s infinite;
+    }
+    .fern-frond-1 {
+      transform-origin: 560px 760px;
+      animation: fernSway 6.5s ease-in-out infinite;
+    }
+    .fern-frond-2 {
+      transform-origin: 580px 690px;
+      animation: fernSway 7.2s ease-in-out infinite reverse;
+    }
+
+    /* Interactive Tap-to-Bloom on SVG Flowers */
+    .flower-interactive {
+      pointer-events: auto;
+      cursor: pointer;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes tapSpinBloom {
+      0% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.18) rotate(22deg); }
+      70% { transform: scale(0.95) rotate(-8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .tap-bloom-active {
+      animation: tapSpinBloom 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    /* =========================================================
+       HERO TYPOGRAPHY & HEARTBEAT ANIMATION
+    ========================================================== */
+    @keyframes heroFadeUp {
+      0% { opacity: 0; transform: translateY(16px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.09); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.06); }
+      60% { transform: scale(1); }
+    }
+
+    .hero-anim-1 { opacity: 0; animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards; }
+    .hero-anim-2 { opacity: 0; animation: heroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards; }
+    .hero-anim-3 { opacity: 0; animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards; }
+    .heart-pulse {
+      animation: heartPulse 2.8s ease-in-out infinite;
+    }
+
+    /* Ambient Drifting Pink Petals */
+    @keyframes ambientDrift {
+      0% { transform: translateY(-10%) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.52; }
+      85% { opacity: 0.42; }
+      100% { transform: translateY(105vh) translateX(38px) rotate(310deg); opacity: 0; }
+    }
+    .ambient-petal {
+      position: absolute;
+      top: -18px;
+      pointer-events: none;
+      z-index: 8;
+      border-radius: 60% 40% 60% 40% / 70% 30% 70% 30%;
+      animation: ambientDrift linear infinite;
+    }
+
+    /* Gentle Downward Scroll Chevron */
+    @keyframes chevronFloat {
+      0%, 100% { transform: translate(-50%, 0); opacity: 0.55; }
+      50% { transform: translate(-50%, 6px); opacity: 1; }
+    }
+    .animate-chevron {
+      animation: chevronFloat 2.2s ease-in-out infinite;
+    }
+
+    /* =========================================================
+       SCROLL REVEALS, COUNTDOWN, TIMELINE & BUTTON SHEEN
+    ========================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes digitTick {
+      0% { transform: scale(1.12); color: #F5B9D5; }
+      100% { transform: scale(1); color: #FCF4C8; }
+    }
+    .digit-tick {
+      animation: digitTick 0.32s ease-out;
+    }
+
+    /* 2-Column CSS Grid Timeline Rail */
+    .timeline-grid-item {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .timeline-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+    }
+    .timeline-line {
+      width: 2px;
+      flex: 1;
+      min-height: 28px;
+      margin-top: 6px;
+      background: linear-gradient(180deg, rgba(214, 154, 196, 0.65), rgba(0, 135, 131, 0.35));
+      transform-origin: top;
+      transform: scaleY(0);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+    }
+    .reveal.visible .timeline-line {
+      transform: scaleY(1);
+    }
+
+    /* Sheen Sweep Animation for Action Buttons */
+    .btn-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-sheen::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 249, 220, 0.28), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.6s ease;
+    }
+    .btn-sheen:hover::after,
+    .btn-sheen:active::after {
+      left: 140%;
+    }
+
+    /* Attendance Radio Toggle Active State */
+    .attend-radio:checked + label {
+      background-color: #D69AC4;
+      border-color: #F5B9D5;
+      color: #053E4B;
+      font-weight: 600;
+      box-shadow: 0 6px 18px -4px rgba(214, 154, 196, 0.45);
+      transform: scale(1.01);
+    }
+
+    /* Self-Drawing RSVP Checkmark */
+    @keyframes drawCheck {
+      0% { stroke-dashoffset: 48; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .check-draw {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: drawCheck 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+    }
+
+    /* Falling Pink Petal Burst */
+    @keyframes petalFall {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(0.7); }
+      75% { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.1); }
+    }
+    .petal-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      animation: petalFall var(--dur) cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+    }
+
+    /* Newly Posted Guestbook Bloom */
+    @keyframes wishBloom {
+      0% { opacity: 0; transform: translateY(-10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .wish-bloom {
+      animation: wishBloom 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Footer Safe Area */
+    .invite-footer {
+      padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Full Reduced Motion Accessibility Fallback */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal, .hero-anim-1, .hero-anim-2, .hero-anim-3 {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .frame-line, .frame-line-inner {
+        stroke-dashoffset: 0 !important;
+      }
+      .timeline-line {
+        transform: none !important;
+      }
+      .ambient-petal {
+        display: none !important;
+      }
+    }
+  </style>
+<meta property="og:image" content="https://falakabid1848.github.io/vivahcard-invites/covers/midnight-blossom.png" />
+</head>
+<body class="selection:bg-floral-pink/40 selection:text-cream-warm">
+
+  <!-- 3px Fixed Top Pink-Rose Reading Progress Bar -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" role="status" aria-live="polite"
+       class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-cream-butter text-ocean-dark shadow-xl border border-floral-pink/40 opacity-0 translate-y-10 transition-all duration-300 pointer-events-none whitespace-nowrap">
+    <svg class="w-4 h-4 text-floral-vein shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-message" class="text-sm font-semibold tracking-wide">Copied!</span>
+  </div>
+
+  <!-- =========================================================
+       MOBILE-ORIENTED SHELL (Zero Header / Zero Navbar)
+  ========================================================== -->
+  <div class="mobile-invite-shell">
+
+    <!-- =======================================================
+         1. FULL-SCREEN DEEP OCEAN-TEAL BOTANICAL HERO CARD
+    ======================================================== -->
+    <section class="hero-surface w-full px-4 py-20">
+
+      <!-- Ambient Drifting Pink Petals -->
+      <div class="ambient-petal w-2.5 h-3.5 bg-floral-blush/60" style="left: 18%; animation-duration: 11.5s; animation-delay: 0s;"></div>
+      <div class="ambient-petal w-2 h-3 bg-floral-pink/55" style="left: 52%; animation-duration: 14s; animation-delay: 3.2s;"></div>
+      <div class="ambient-petal w-2.5 h-3.5 bg-floral-petal/50" style="left: 80%; animation-duration: 12.5s; animation-delay: 6.4s;"></div>
+
+      <!-- FULL-BLEED ANIMATED SVG BOTANICAL LAYER -->
+      <svg class="botanical-svg-layer" viewBox="0 0 595.28 841.89" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <!-- Reusable 5-Petal Pink Blossom Symbol -->
+          <g id="pink-blossom">
+            <!-- 5 Layered Petals -->
+            <path d="M0,0 C-14,-10 -22,-34 -10,-46 C-3,-53 3,-53 10,-46 C22,-34 14,-10 0,0 Z" fill="#D69AC4" />
+            <path d="M0,-2 C-9,-14 -14,-34 -6,-44 C-2,-48 2,-48 6,-44 C14,-34 9,-14 0,-2 Z" fill="#F5B9D5" opacity="0.7" />
+            <path d="M0,-4 L0,-36 M0,-14 L-6,-26 M0,-14 L6,-26" stroke="#AB5284" stroke-width="1.3" stroke-linecap="round" opacity="0.7" />
+
+            <g transform="rotate(72)">
+              <path d="M0,0 C-14,-10 -22,-34 -10,-46 C-3,-53 3,-53 10,-46 C22,-34 14,-10 0,0 Z" fill="#D69AC4" />
+              <path d="M0,-2 C-9,-14 -14,-34 -6,-44 C-2,-48 2,-48 6,-44 C14,-34 9,-14 0,-2 Z" fill="#F2A1C6" opacity="0.7" />
+              <path d="M0,-4 L0,-36 M0,-14 L-6,-26 M0,-14 L6,-26" stroke="#AB5284" stroke-width="1.3" stroke-linecap="round" opacity="0.7" />
+            </g>
+            <g transform="rotate(144)">
+              <path d="M0,0 C-14,-10 -22,-34 -10,-46 C-3,-53 3,-53 10,-46 C22,-34 14,-10 0,0 Z" fill="#D69AC4" />
+              <path d="M0,-2 C-9,-14 -14,-34 -6,-44 C-2,-48 2,-48 6,-44 C14,-34 9,-14 0,-2 Z" fill="#F5B9D5" opacity="0.7" />
+              <path d="M0,-4 L0,-36 M0,-14 L-6,-26 M0,-14 L6,-26" stroke="#AB5284" stroke-width="1.3" stroke-linecap="round" opacity="0.7" />
+            </g>
+            <g transform="rotate(216)">
+              <path d="M0,0 C-14,-10 -22,-34 -10,-46 C-3,-53 3,-53 10,-46 C22,-34 14,-10 0,0 Z" fill="#D69AC4" />
+              <path d="M0,-2 C-9,-14 -14,-34 -6,-44 C-2,-48 2,-48 6,-44 C14,-34 9,-14 0,-2 Z" fill="#F2A1C6" opacity="0.7" />
+              <path d="M0,-4 L0,-36 M0,-14 L-6,-26 M0,-14 L6,-26" stroke="#AB5284" stroke-width="1.3" stroke-linecap="round" opacity="0.7" />
+            </g>
+            <g transform="rotate(288)">
+              <path d="M0,0 C-14,-10 -22,-34 -10,-46 C-3,-53 3,-53 10,-46 C22,-34 14,-10 0,0 Z" fill="#D69AC4" />
+              <path d="M0,-2 C-9,-14 -14,-34 -6,-44 C-2,-48 2,-48 6,-44 C14,-34 9,-14 0,-2 Z" fill="#F5B9D5" opacity="0.7" />
+              <path d="M0,-4 L0,-36 M0,-14 L-6,-26 M0,-14 L6,-26" stroke="#AB5284" stroke-width="1.3" stroke-linecap="round" opacity="0.7" />
+            </g>
+
+            <!-- Deep Rose Center & Golden Stamen Dots -->
+            <circle cx="0" cy="0" r="6.5" fill="#AB5284" />
+            <circle cx="0" cy="0" r="2.2" fill="#F8AA14" />
+            <circle cx="3.2" cy="-2" r="1.4" fill="#F8AA14" />
+            <circle cx="-3.2" cy="-2" r="1.4" fill="#F8AA14" />
+            <circle cx="2.5" cy="3" r="1.4" fill="#F8AA14" />
+            <circle cx="-2.5" cy="3" r="1.4" fill="#F8AA14" />
+            <circle cx="0" cy="-4" r="1.2" fill="#F5B9D5" />
+          </g>
+
+          <!-- Reusable Serrated Green Leaf Symbol -->
+          <g id="serrated-leaf">
+            <path d="M0,0 C-22,-18 -24,-62 0,-96 C24,-62 22,-18 0,0 Z" fill="#4E8E33" />
+            <path d="M0,0 C-18,-18 -19,-58 0,-94 C10,-62 12,-24 0,0 Z" fill="#7C992A" opacity="0.65" />
+            <path d="M0,0 L0,-92 M0,-20 L-12,-32 M0,-20 L12,-32 M0,-40 L-14,-52 M0,-40 L14,-52 M0,-60 L-11,-70 M0,-60 L11,-70"
+                  stroke="#1F4A22" stroke-width="1.6" stroke-linecap="round" fill="none" />
+          </g>
+
+          <!-- Reusable Delicate Olive Fern Frond Symbol -->
+          <g id="fern-frond">
+            <path d="M0,0 Q-12,-65 8,-145" stroke="#576022" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M-4,-24 Q-26,-34 -34,-48 Q-16,-40 -4,-24 Z" fill="#707A25" />
+            <path d="M-3,-26 Q18,-36 28,-50 Q10,-42 -3,-26 Z" fill="#707A25" />
+            <path d="M-6,-48 Q-30,-60 -38,-74 Q-18,-64 -6,-48 Z" fill="#707A25" />
+            <path d="M-4,-50 Q20,-62 30,-76 Q10,-66 -4,-50 Z" fill="#707A25" />
+            <path d="M-5,-74 Q-28,-86 -34,-100 Q-16,-90 -5,-74 Z" fill="#707A25" />
+            <path d="M-2,-76 Q20,-88 28,-102 Q10,-92 -2,-76 Z" fill="#707A25" />
+            <path d="M-1,-100 Q-20,-112 -24,-124 Q-10,-114 -1,-100 Z" fill="#707A25" />
+            <path d="M2,-102 Q20,-114 24,-126 Q10,-116 2,-102 Z" fill="#707A25" />
+            <path d="M4,-124 Q-10,-134 -12,-144 Q-2,-136 4,-124 Z" fill="#707A25" />
+            <path d="M6,-126 Q18,-136 20,-146 Q10,-138 6,-126 Z" fill="#707A25" />
+          </g>
+        </defs>
+
+        <!-- EXACT L-SHAPED DOUBLE-LINE TEAL CORNER FRAMES (#008783, opacity 0.43) -->
+        <g opacity="0.43">
+          <polyline class="frame-line" fill="none" stroke="#008783" stroke-width="4.45" stroke-miterlimit="10"
+                    points="238.67,803.56 36.06,803.56 36.06,205.67" />
+          <polyline class="frame-line" fill="none" stroke="#008783" stroke-width="4.45" stroke-miterlimit="10"
+                    points="186.65,38.11 559.14,38.11 559.14,421.02" />
+          <polyline class="frame-line-inner" fill="none" stroke="#008783" stroke-width="2.15" stroke-miterlimit="10"
+                    points="216.41,795.31 47.00,795.31 47.00,237.70" />
+          <polyline class="frame-line-inner" fill="none" stroke="#008783" stroke-width="2.15" stroke-miterlimit="10"
+                    points="217.74,46.35 548.20,46.35 548.20,392.75" />
+        </g>
+
+        <!-- TOP-LEFT FLORAL CLUSTER (3 Serrated Leaves + Large 5-Petal Pink Blossom) -->
+        <g class="corner-bloom-tl svg-shadow">
+          <use href="#serrated-leaf" transform="translate(76, 68) rotate(72) scale(1.02)" />
+          <use href="#serrated-leaf" transform="translate(64, 82) rotate(188) scale(1.06)" />
+          <use href="#serrated-leaf" transform="translate(92, 92) rotate(118) scale(0.62)" />
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(70, 70) rotate(-18) scale(1.04)" />
+          </g>
+        </g>
+
+        <!-- TOP-RIGHT SCATTERED FLORALS & LEAVES -->
+        <g class="corner-bloom-tr svg-shadow">
+          <use href="#serrated-leaf" transform="translate(442, 4) rotate(-112) scale(0.42)" />
+          <use href="#serrated-leaf" transform="translate(524, 60) rotate(-108) scale(0.46)" />
+          <use href="#serrated-leaf" transform="translate(534, 70) rotate(-152) scale(0.62)" />
+          <use href="#serrated-leaf" transform="translate(572, 52) rotate(148) scale(0.42)" />
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(490, -2) rotate(15) scale(0.58)" />
+          </g>
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(476, 110) rotate(-25) scale(0.34)" />
+          </g>
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(596, 18) rotate(10) scale(0.36)" />
+          </g>
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(598, 158) rotate(-12) scale(0.60)" />
+          </g>
+        </g>
+
+        <!-- BOTTOM-LEFT SCATTERED FLORALS & LEAVES -->
+        <g class="corner-bloom-bl svg-shadow">
+          <use href="#serrated-leaf" transform="translate(18, 774) rotate(-24) scale(0.72)" />
+          <use href="#serrated-leaf" transform="translate(110, 780) rotate(-32) scale(0.36)" />
+          <use href="#serrated-leaf" transform="translate(126, 780) rotate(24) scale(0.26)" />
+          <use href="#serrated-leaf" transform="translate(102, 836) rotate(78) scale(0.36)" />
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(14, 838) rotate(12) scale(0.52)" />
+          </g>
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(70, 826) rotate(-15) scale(0.32)" />
+          </g>
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(198, 804) rotate(20) scale(0.32)" />
+          </g>
+        </g>
+
+        <!-- BOTTOM-RIGHT ABUNDANT LAYERED CLUSTER (Ferns + Large Leaves + Large/Medium Blossoms) -->
+        <g class="corner-bloom-br svg-shadow">
+          <!-- Olive Fern Fronds -->
+          <g class="fern-frond-2">
+            <use href="#fern-frond" transform="translate(585, 675) rotate(-16) scale(1.12)" />
+          </g>
+          <g class="fern-frond-1">
+            <use href="#fern-frond" transform="translate(552, 765) rotate(-52) scale(1.15)" />
+          </g>
+          <g class="fern-frond-1">
+            <use href="#fern-frond" transform="translate(422, 850) rotate(-42) scale(0.92)" />
+          </g>
+
+          <!-- Layered Serrated Green Leaves -->
+          <use href="#serrated-leaf" transform="translate(512, 640) rotate(-44) scale(0.76)" />
+          <use href="#serrated-leaf" transform="translate(562, 496) rotate(18) scale(0.38)" />
+          <use href="#serrated-leaf" transform="translate(550, 496) rotate(-22) scale(0.24)" />
+          <use href="#serrated-leaf" transform="translate(580, 818) rotate(-16) scale(1.85)" />
+          <use href="#serrated-leaf" transform="translate(572, 815) rotate(-66) scale(1.55)" />
+          <use href="#serrated-leaf" transform="translate(410, 778) rotate(-72) scale(0.62)" />
+          <use href="#serrated-leaf" transform="translate(415, 766) rotate(-25) scale(0.35)" />
+          <use href="#serrated-leaf" transform="translate(288, 818) rotate(-84) scale(0.38)" />
+
+          <!-- Medium & Small Blossoms -->
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(492, 516) rotate(18) scale(0.34)" />
+          </g>
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(594, 540) rotate(-12) scale(0.50)" />
+          </g>
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(590, 658) rotate(14) scale(1.10)" />
+          </g>
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(373, 727) rotate(-18) scale(0.34)" />
+          </g>
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(335, 834) rotate(22) scale(0.52)" />
+          </g>
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(458, 822) rotate(-14) scale(1.06)" />
+          </g>
+          <!-- Hero Large Bottom-Right Blossom -->
+          <g class="flower-interactive" data-flower="true">
+            <use href="#pink-blossom" transform="translate(566, 792) rotate(10) scale(1.56)" />
+          </g>
+        </g>
+      </svg>
+
+      <!-- STRICTLY CENTERED SAFE-ZONE HERO TYPOGRAPHY -->
+      <div class="hero-safe-zone">
+        <p class="hero-anim-1 text-balance font-serif text-[12px] sm:text-[13px] uppercase tracking-[0.22em] text-cream-butter leading-[1.75]">
+          PLEASE JOIN US FOR<br />THE WEDDING OF
+        </p>
+
+        <!-- Couple Names + Warm Butter-Cream Heart & Deep-Teal Ampersand -->
+        <h1 class="hero-anim-2 my-6 flex flex-col items-center justify-center select-none w-full">
+          <span class="font-serif text-[64px] sm:text-[74px] font-medium text-cream-butter leading-[1.02] tracking-tight">
+            Emily
+          </span>
+
+          <!-- Butter-Cream Heart SVG with Deep-Teal & -->
+          <span class="heart-pulse inline-flex items-center justify-center my-2" aria-label="and">
+            <svg class="w-16 h-14 drop-shadow-md" viewBox="0 0 80 72" xmlns="http://www.w3.org/2000/svg">
+              <path fill="#FCF4C8" d="M40,68 C40,68 6,46 6,22 C6,10 15.5,2 26.5,2 C33,2 37.8,5.5 40,10.5 C42.2,5.5 47,2 53.5,2 C64.5,2 74,10 74,22 C74,46 40,68 40,68 Z" />
+              <text x="40" y="45" text-anchor="middle" fill="#064C5C" font-family="'Playfair Display', Georgia, serif" font-size="31" font-style="italic" font-weight="600">&amp;</text>
+            </svg>
+          </span>
+
+          <span class="font-serif text-[64px] sm:text-[74px] font-medium text-cream-butter leading-[1.02] tracking-tight">
+            David
+          </span>
+        </h1>
+
+        <!-- Date Block -->
+        <div class="hero-anim-3 mt-4 space-y-1 text-balance font-serif text-[14px] sm:text-[15px] tracking-[0.16em] text-cream-butter leading-[1.7]">
+          <p>Saturday</p>
+          <p class="font-medium">November 20</p>
+          <p>2027</p>
+        </div>
+      </div>
+
+      <!-- Gentle Animated Downward Scroll Chevron -->
+      <a href="#countdown-section" aria-label="Scroll to wedding details"
+         class="absolute bottom-5 left-1/2 z-20 p-2 text-cream-butter/75 hover:text-floral-blush transition-colors animate-chevron">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </a>
+    </section>
+
+    <!-- =======================================================
+         VERTICAL MOBILE CONTENT FLOW
+    ======================================================== -->
+    <main class="px-5 pt-6 pb-8 space-y-10">
+
+      <!-- 2. LIVE COUNTDOWN SECTION -->
+      <section id="countdown-section" class="reveal text-center space-y-4">
+        <div class="space-y-1">
+          <p class="text-balance font-sans text-[11px] font-semibold uppercase tracking-[0.24em] text-floral-blush">
+            Counting Down to Forever
+          </p>
+          <h2 class="text-balance font-serif text-2xl text-cream-butter">
+            Until We Say &ldquo;I Do&rdquo;
+          </h2>
+          <p class="text-balance text-xs text-cream-mint/80">
+            Saturday, November 20, 2027 &middot; 4:00 PM
+          </p>
+        </div>
+
+        <!-- 4-Column Equal-Width Grid with Tabular Numbers -->
+        <div class="grid grid-cols-4 gap-2.5" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+          <div class="teal-glass-card rounded-2xl py-3.5 px-1 text-center shadow-sm">
+            <div id="cd-days" class="tabular-nums font-serif text-2xl font-semibold text-cream-butter leading-tight">00</div>
+            <div class="font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-floral-blush mt-1">DAYS</div>
+          </div>
+          <div class="teal-glass-card rounded-2xl py-3.5 px-1 text-center shadow-sm">
+            <div id="cd-hours" class="tabular-nums font-serif text-2xl font-semibold text-cream-butter leading-tight">00</div>
+            <div class="font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-floral-blush mt-1">HRS</div>
+          </div>
+          <div class="teal-glass-card rounded-2xl py-3.5 px-1 text-center shadow-sm">
+            <div id="cd-mins" class="tabular-nums font-serif text-2xl font-semibold text-cream-butter leading-tight">00</div>
+            <div class="font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-floral-blush mt-1">MIN</div>
+          </div>
+          <div class="teal-glass-card rounded-2xl py-3.5 px-1 text-center shadow-sm">
+            <div id="cd-secs" class="tabular-nums font-serif text-2xl font-semibold text-cream-butter leading-tight">00</div>
+            <div class="font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-floral-blush mt-1">SEC</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SCHEDULE / ORDER OF EVENTS SECTION (2-Column CSS Grid Rail) -->
+      <section class="reveal teal-glass-card rounded-3xl p-6 shadow-md space-y-6">
+        <div class="text-center space-y-1">
+          <p class="text-balance font-sans text-[11px] font-semibold uppercase tracking-[0.24em] text-floral-blush">
+            The Celebration
+          </p>
+          <h2 class="text-balance font-serif text-2xl text-cream-butter">
+            Order of Events
+          </h2>
+        </div>
+
+        <div class="space-y-5">
+          <!-- Event 1 -->
+          <div class="timeline-grid-item">
+            <div class="timeline-rail">
+              <span class="w-3.5 h-3.5 rounded-full bg-floral-pink ring-4 ring-floral-pink/20 mt-1 shrink-0"></span>
+              <div class="timeline-line"></div>
+            </div>
+            <div class="text-left pb-2">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-floral-pink/15 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-floral-blush">
+                04:00 PM
+              </span>
+              <h3 class="font-serif text-base font-medium text-cream-butter mt-1.5 leading-snug">
+                Ceremony
+              </h3>
+              <p class="text-xs text-cream-mint/85 mt-1 leading-[1.6]">
+                Exchange of vows beneath the glass conservatory dome surrounded by candlelight and fresh botanicals.
+              </p>
+            </div>
+          </div>
+
+          <!-- Event 2 -->
+          <div class="timeline-grid-item">
+            <div class="timeline-rail">
+              <span class="w-3.5 h-3.5 rounded-full bg-floral-blush ring-4 ring-floral-blush/20 mt-1 shrink-0"></span>
+              <div class="timeline-line"></div>
+            </div>
+            <div class="text-left pb-2">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-floral-pink/15 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-floral-blush">
+                05:00 PM
+              </span>
+              <h3 class="font-serif text-base font-medium text-cream-butter mt-1.5 leading-snug">
+                Garden Cocktails
+              </h3>
+              <p class="text-xs text-cream-mint/85 mt-1 leading-[1.6]">
+                Signature botanical cocktails, hors d&rsquo;oeuvres, and live string melodies in the emerald courtyard.
+              </p>
+            </div>
+          </div>
+
+          <!-- Event 3 -->
+          <div class="timeline-grid-item">
+            <div class="timeline-rail">
+              <span class="w-3.5 h-3.5 rounded-full bg-floral-stamen ring-4 ring-floral-stamen/20 mt-1 shrink-0"></span>
+            </div>
+            <div class="text-left">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-floral-pink/15 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-floral-blush">
+                06:30 PM
+              </span>
+              <h3 class="font-serif text-base font-medium text-cream-butter mt-1.5 leading-snug">
+                Dinner &amp; Dancing
+              </h3>
+              <p class="text-xs text-cream-mint/85 mt-1 leading-[1.6]">
+                An evening of candlelit dining, heartfelt toasts, and dancing under the stars until midnight.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. VENUE & ACTIONS SECTION -->
+      <section class="reveal teal-glass-card rounded-3xl p-6 shadow-md text-center space-y-5">
+        <div class="space-y-1.5">
+          <p class="text-balance font-sans text-[11px] font-semibold uppercase tracking-[0.24em] text-floral-blush">
+            Location
+          </p>
+          <h2 class="text-balance font-serif text-xl font-medium text-cream-butter">
+            The Emerald Pavilion &amp; Conservatory
+          </h2>
+          <p class="text-balance text-sm text-cream-mint/85 leading-relaxed max-w-[260px] mx-auto">
+            420 Botanical Way
+          </p>
+        </div>
+
+        <!-- Full-Width Thumb-Friendly Action Buttons with Sheen Sweep -->
+        <div class="space-y-3 pt-1">
+          <button id="save-date-btn" type="button"
+                  class="btn-sheen w-full py-3.5 px-5 rounded-2xl bg-floral-pink active:scale-[0.98] hover:bg-floral-blush text-ocean-dark font-sans text-xs font-semibold uppercase tracking-[0.18em] shadow-md transition-all flex items-center justify-center gap-2 text-center">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Save the Date (.ics)</span>
+          </button>
+
+          <button id="copy-address-btn" type="button"
+                  class="btn-sheen w-full py-3.5 px-5 rounded-2xl bg-ocean-dark/60 active:scale-[0.98] hover:bg-ocean-frame/40 text-cream-butter border border-ocean-frame/60 font-sans text-xs font-semibold uppercase tracking-[0.18em] transition-all flex items-center justify-center gap-2 text-center">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Copy Address</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 5. INTERACTIVE RSVP SECTION -->
+      <section class="reveal teal-glass-card rounded-3xl p-6 shadow-md">
+        <div class="text-center space-y-1 mb-6">
+          <p class="text-balance font-sans text-[11px] font-semibold uppercase tracking-[0.24em] text-floral-blush">
+            Kindly Respond
+          </p>
+          <h2 class="text-balance font-serif text-2xl text-cream-butter">RSVP</h2>
+        </div>
+
+        <form id="rsvp-form" class="space-y-5 text-left">
+          <!-- Equal 2-Column Attendance Pill Toggle -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <input type="radio" id="attend-yes" name="attending" value="yes" checked class="sr-only attend-radio" />
+              <label for="attend-yes"
+                     class="flex items-center justify-center text-center min-h-[52px] px-3 py-2.5 rounded-2xl border border-ocean-frame/60 bg-ocean-dark/50 text-cream-butter cursor-pointer font-sans text-xs font-medium uppercase tracking-[0.1em] transition-all">
+                Joyfully Accepts
+              </label>
+            </div>
+            <div>
+              <input type="radio" id="attend-no" name="attending" value="no" class="sr-only attend-radio" />
+              <label for="attend-no"
+                     class="flex items-center justify-center text-center min-h-[52px] px-3 py-2.5 rounded-2xl border border-ocean-frame/60 bg-ocean-dark/50 text-cream-butter cursor-pointer font-sans text-xs font-medium uppercase tracking-[0.1em] transition-all">
+                Regretfully Declines
+              </label>
+            </div>
+          </div>
+
+          <!-- Strictly Left-Aligned Label & 16px Input -->
+          <div class="text-left">
+            <label for="rsvp-name" class="block text-left font-sans text-xs font-semibold uppercase tracking-[0.14em] text-cream-mint mb-1.5">
+              Full Name <span class="text-floral-blush">*</span>
+            </label>
+            <input id="rsvp-name" type="text" required placeholder="e.g., Oliver &amp; Claire Brooks"
+                   class="w-full text-left px-4 py-3.5 rounded-2xl bg-ocean-dark/60 border border-ocean-frame/60 text-[16px] text-cream-butter placeholder:text-cream-mint/45 focus:outline-none focus:border-floral-blush focus:ring-2 focus:ring-floral-pink/25" />
+          </div>
+
+          <!-- Guest Count Stepper & Dietary Notes -->
+          <div id="guest-fields" class="space-y-5 transition-opacity">
+            <div class="flex items-center justify-between bg-ocean-dark/60 border border-ocean-frame/60 rounded-2xl px-4 py-2.5">
+              <span class="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-cream-mint text-left">Guest Count</span>
+              <div class="flex items-center gap-3">
+                <button id="guest-minus" type="button" aria-label="Decrease guest count"
+                        class="w-10 h-10 rounded-xl bg-ocean-frame/35 active:scale-95 text-cream-butter font-bold text-lg flex items-center justify-center transition-transform">
+                  &minus;
+                </button>
+                <span id="guest-count-display" class="tabular-nums font-serif text-lg font-semibold text-floral-blush w-7 text-center">2</span>
+                <button id="guest-plus" type="button" aria-label="Increase guest count"
+                        class="w-10 h-10 rounded-xl bg-ocean-frame/35 active:scale-95 text-cream-butter font-bold text-lg flex items-center justify-center transition-transform">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div class="text-left">
+              <label for="rsvp-dietary" class="block text-left font-sans text-xs font-semibold uppercase tracking-[0.14em] text-cream-mint mb-1.5">
+                Dietary Notes
+              </label>
+              <input id="rsvp-dietary" type="text" placeholder="Vegetarian, gluten-free, none..."
+                     class="w-full text-left px-4 py-3.5 rounded-2xl bg-ocean-dark/60 border border-ocean-frame/60 text-[16px] text-cream-butter placeholder:text-cream-mint/45 focus:outline-none focus:border-floral-blush focus:ring-2 focus:ring-floral-pink/25" />
+            </div>
+          </div>
+
+          <!-- Full-Width Centered Submit Button -->
+          <button type="submit"
+                  class="btn-sheen w-full py-4 px-6 rounded-2xl bg-cream-butter active:scale-[0.98] hover:bg-cream-warm text-ocean-dark font-sans text-xs font-bold uppercase tracking-[0.2em] shadow-md transition-all flex items-center justify-center text-center">
+            Send RSVP
+          </button>
+        </form>
+
+        <!-- Centered Confirmation State with Self-Drawing Checkmark -->
+        <div id="rsvp-confirmation" class="hidden text-center py-4 space-y-4">
+          <div class="w-14 h-14 mx-auto rounded-full bg-floral-pink/20 text-floral-blush flex items-center justify-center">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path class="check-draw" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h3 id="confirm-title" class="text-balance font-serif text-2xl text-cream-butter">Thank You!</h3>
+          <p id="confirm-message" class="text-balance text-sm text-cream-mint/90 leading-relaxed"></p>
+          <button id="rsvp-edit-btn" type="button"
+                  class="w-full py-3 px-5 rounded-2xl border border-ocean-frame/70 text-cream-butter font-sans text-xs font-semibold uppercase tracking-[0.16em] hover:bg-ocean-frame/30 transition-colors flex items-center justify-center text-center">
+            Edit RSVP
+          </button>
+        </div>
+      </section>
+
+      <!-- 6. WISHES & GUESTBOOK SECTION -->
+      <section class="reveal space-y-5">
+        <div class="text-center space-y-1">
+          <p class="text-balance font-sans text-[11px] font-semibold uppercase tracking-[0.24em] text-floral-blush">
+            Love &amp; Blessings
+          </p>
+          <h2 class="text-balance font-serif text-2xl text-cream-butter">
+            Wishes &amp; Guestbook
+          </h2>
+        </div>
+
+        <!-- Left-Aligned Wish Form -->
+        <form id="wish-form" class="teal-glass-card rounded-3xl p-5 shadow-md space-y-3 text-left">
+          <input id="wish-name" type="text" required placeholder="Your Name"
+                 class="w-full text-left px-4 py-3 rounded-2xl bg-ocean-dark/60 border border-ocean-frame/60 text-[16px] text-cream-butter placeholder:text-cream-mint/45 focus:outline-none focus:border-floral-blush" />
+          <textarea id="wish-message" rows="2" required placeholder="Leave a warm blessing for Emily &amp; David..."
+                    class="w-full text-left px-4 py-3 rounded-2xl bg-ocean-dark/60 border border-ocean-frame/60 text-[16px] text-cream-butter placeholder:text-cream-mint/45 focus:outline-none focus:border-floral-blush resize-none"></textarea>
+          <button type="submit"
+                  class="btn-sheen w-full py-3.5 px-5 rounded-2xl bg-floral-pink active:scale-[0.98] hover:bg-floral-blush text-ocean-dark font-sans text-xs font-bold uppercase tracking-[0.18em] transition-all flex items-center justify-center text-center">
+            Post Blessing
+          </button>
+        </form>
+
+        <!-- Vertical Stack of Guestbook Cards (Header flex space-between) -->
+        <div id="wishes-stack" class="space-y-3.5">
+          <article class="teal-glass-card rounded-2xl p-5 shadow-sm text-left">
+            <div class="flex justify-between items-baseline gap-3 mb-2">
+              <span class="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-floral-blush">Hannah &amp; Marcus</span>
+              <span class="text-[11px] text-cream-mint/60 shrink-0">Dec 11</span>
+            </div>
+            <p class="text-sm text-cream-mint/90 italic leading-[1.6]">
+              &ldquo;So overjoyed for you two! Wishing you a lifetime of laughter, adventure, and endless love.&rdquo;
+            </p>
+          </article>
+
+          <article class="teal-glass-card rounded-2xl p-5 shadow-sm text-left">
+            <div class="flex justify-between items-baseline gap-3 mb-2">
+              <span class="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-floral-blush">Aunt Margaret</span>
+              <span class="text-[11px] text-cream-mint/60 shrink-0">Dec 10</span>
+            </div>
+            <p class="text-sm text-cream-mint/90 italic leading-[1.6]">
+              &ldquo;Cannot wait to celebrate your beautiful love story at The Emerald Pavilion!&rdquo;
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 7. CENTERED MONOGRAM FOOTER WITH SAFE-AREA PADDING -->
+      <footer class="invite-footer pt-6 text-center flex flex-col items-center space-y-2">
+        <div class="flex items-center justify-center gap-3 mb-1" aria-hidden="true">
+          <div class="h-px w-12 bg-ocean-frame/60"></div>
+          <span class="font-serif italic text-2xl text-cream-butter tracking-wide">E &amp; D</span>
+          <div class="h-px w-12 bg-ocean-frame/60"></div>
+        </div>
+        <p class="text-balance font-serif text-xs uppercase tracking-[0.22em] text-floral-blush">
+          November 20, 2027
+        </p>
+        <p class="text-balance text-[11px] text-cream-mint/65">
+          With love &amp; gratitude from Emily &amp; David
+        </p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT (Zero external dependencies)
+  ========================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* 1. 3px Top Pink-Rose Reading Progress Bar */
+      const progressEl = document.getElementById('scroll-progress');
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+        if (progressEl) progressEl.style.width = pct + '%';
+      }, { passive: true });
+
+      /* 2. Toast Notification Helper */
+      const toastEl = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        if (!toastEl || !toastMsg) return;
+        toastMsg.textContent = msg;
+        toastEl.classList.remove('opacity-0', 'translate-y-10');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+          toastEl.classList.add('opacity-0', 'translate-y-10');
+        }, 3000);
+      }
+
+      /* 3. Falling Pink Petal Burst Helper */
+      function spawnPetals(originX, originY, count) {
+        const colors = ['#D69AC4', '#F5B9D5', '#F2A1C6', '#AB5284', '#FCF4C8'];
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('div');
+          p.className = 'petal-particle';
+          const size = 8 + Math.random() * 9;
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 50 + Math.random() * 140;
+
+          p.style.left = originX + 'px';
+          p.style.top = originY + 'px';
+          p.style.width = size + 'px';
+          p.style.height = (size * 1.4) + 'px';
+          p.style.background = colors[Math.floor(Math.random() * colors.length)];
+          p.style.borderRadius = '60% 40% 60% 40% / 70% 30% 70% 30%';
+          p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+          p.style.setProperty('--ty', (Math.sin(angle) * dist + 105) + 'px');
+          p.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+          p.style.setProperty('--dur', (1.0 + Math.random() * 0.8).toFixed(2) + 's');
+
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 2000);
+        }
+      }
+
+      /* 4. Interactive Tap-to-Bloom on SVG Flowers */
+      document.querySelectorAll('[data-flower="true"]').forEach((flower) => {
+        flower.addEventListener('click', (e) => {
+          flower.classList.remove('tap-bloom-active');
+          void flower.offsetWidth;
+          flower.classList.add('tap-bloom-active');
+          spawnPetals(e.clientX, e.clientY, 7);
+          setTimeout(() => flower.classList.remove('tap-bloom-active'), 700);
+        });
+      });
+
+      /* 5. Live Countdown to Saturday, November 20, 2027 at 4:00 PM */
+      const targetTime = new Date(2027, 10, 20, 16, 0, 0).getTime();
+      const elDays = document.getElementById('cd-days');
+      const elHours = document.getElementById('cd-hours');
+      const elMins = document.getElementById('cd-mins');
+      const elSecs = document.getElementById('cd-secs');
+
+      function setDigit(el, val) {
+        if (!el || el.textContent === val) return;
+        el.textContent = val;
+        el.classList.remove('digit-tick');
+        void el.offsetWidth;
+        el.classList.add('digit-tick');
+      }
+
+      function updateCountdown() {
+        const diff = Math.max(0, targetTime - Date.now());
+        setDigit(elDays, String(Math.floor(diff / 86400000)).padStart(2, '0'));
+        setDigit(elHours, String(Math.floor((diff / 3600000) % 24)).padStart(2, '0'));
+        setDigit(elMins, String(Math.floor((diff / 60000) % 60)).padStart(2, '0'));
+        setDigit(elSecs, String(Math.floor((diff / 1000) % 60)).padStart(2, '0'));
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      /* 6. Save the Date (.ics Download) */
+      document.getElementById('save-date-btn').addEventListener('click', () => {
+        try {
+          const ics = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Emily & David Wedding//EN',
+            'CALSCALE:GREGORIAN',
+            'METHOD:PUBLISH',
+            'BEGIN:VEVENT',
+            'UID:emily-david-20271120@emeraldpavilion',
+            'DTSTAMP:20261211T100000Z',
+            'DTSTART:20271120T160000',
+            'DTEND:20271120T235900',
+            'SUMMARY:Wedding of Emily & David',
+            'DESCRIPTION:Please join us for the wedding ceremony, garden cocktails, and dinner & dancing of Emily & David.',
+            'LOCATION:The Emerald Pavilion & Conservatory, 420 Botanical Way',
+            'END:VEVENT',
+            'END:VCALENDAR'
+          ].join('\r\n');
+
+          const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'Emily-and-David-Wedding.ics';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Calendar invite downloaded!');
+        } catch (err) {
+          showToast('Unable to download calendar file.');
+        }
+      });
+
+      /* 7. Copy Address (iframe-safe execCommand) */
+      document.getElementById('copy-address-btn').addEventListener('click', () => {
+        const address = 'The Emerald Pavilion & Conservatory, 420 Botanical Way';
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = address;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Address copied to clipboard!');
+        } catch (err) {
+          showToast(address);
+        }
+      });
+
+      /* 8. Guest Count Stepper & RSVP Form */
+      let guestCount = 2;
+      const countDisplay = document.getElementById('guest-count-display');
+      const guestFields = document.getElementById('guest-fields');
+
+      document.getElementById('guest-minus').addEventListener('click', () => {
+        if (guestCount > 1) {
+          guestCount--;
+          countDisplay.textContent = guestCount;
+        }
+      });
+
+      document.getElementById('guest-plus').addEventListener('click', () => {
+        if (guestCount < 8) {
+          guestCount++;
+          countDisplay.textContent = guestCount;
+        }
+      });
+
+      document.querySelectorAll('input[name="attending"]').forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+          const declining = e.target.value === 'no';
+          guestFields.classList.toggle('opacity-40', declining);
+          guestFields.classList.toggle('pointer-events-none', declining);
+        });
+      });
+
+      const rsvpForm = document.getElementById('rsvp-form');
+      const rsvpConfirm = document.getElementById('rsvp-confirmation');
+      const confirmTitle = document.getElementById('confirm-title');
+      const confirmMsg = document.getElementById('confirm-message');
+
+      rsvpForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('rsvp-name').value.trim();
+        const attending = document.querySelector('input[name="attending"]:checked').value;
+
+        if (attending === 'yes') {
+          confirmTitle.textContent = `See You Soon, ${name}!`;
+          confirmMsg.textContent = `We've joyfully reserved ${guestCount} ${guestCount === 1 ? 'seat' : 'seats'} for you on Saturday, November 20, 2027 at The Emerald Pavilion & Conservatory.`;
+          spawnPetals(window.innerWidth / 2, window.innerHeight * 0.45, 28);
+        } else {
+          confirmTitle.textContent = `We'll Miss You, ${name}`;
+          confirmMsg.textContent = `Thank you for letting us know. You will be warmly in our hearts on our wedding day.`;
+        }
+
+        rsvpForm.classList.add('hidden');
+        rsvpConfirm.classList.remove('hidden');
+        showToast('RSVP received!');
+      });
+
+      document.getElementById('rsvp-edit-btn').addEventListener('click', () => {
+        rsvpConfirm.classList.add('hidden');
+        rsvpForm.classList.remove('hidden');
+      });
+
+      /* 9. Wishes & Guestbook (Flex space-between header + blooming animation) */
+      const wishForm = document.getElementById('wish-form');
+      const wishesStack = document.getElementById('wishes-stack');
+
+      wishForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('wish-name');
+        const msgInput = document.getElementById('wish-message');
+        const name = nameInput.value.trim();
+        const msg = msgInput.value.trim();
+        if (!name || !msg) return;
+
+        const card = document.createElement('article');
+        card.className = 'wish-bloom teal-glass-card rounded-2xl p-5 shadow-sm text-left border-floral-pink/50';
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'flex justify-between items-baseline gap-3 mb-2';
+
+        const authorSpan = document.createElement('span');
+        authorSpan.className = 'font-sans text-xs font-semibold uppercase tracking-[0.12em] text-floral-blush';
+        authorSpan.textContent = name;
+
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'text-[11px] text-cream-mint/60 shrink-0';
+        timeSpan.textContent = 'Just now';
+
+        const pText = document.createElement('p');
+        pText.className = 'text-sm text-cream-mint/90 italic leading-[1.6]';
+        pText.textContent = `\u201C${msg}\u201D`;
+
+        headerRow.appendChild(authorSpan);
+        headerRow.appendChild(timeSpan);
+        card.appendChild(headerRow);
+        card.appendChild(pText);
+        wishesStack.prepend(card);
+
+        nameInput.value = '';
+        msgInput.value = '';
+        showToast('Blessing posted to the guestbook!');
+      });
+
+      /* 10. Scroll-Triggered Staggered Reveals */
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1 }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('visible'));
+      }
+    })();
+  </script>
+</body>
+</html>
