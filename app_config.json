@@ -8,8 +8,9 @@
   "adCooldownSeconds": 10,
   "upiId": "abidkavanur-3@oksbi",
   "upiPayeeName": "Abid KT",
-  "upiPriceInr": 1,
-  "upiPdfPriceInr": 1,
-  "upiVideoPriceInr": 1,
-  "updatedAt": 1796716325629
+  "upiPriceInr": 299,
+  "upiPdfPriceInr": 199,
+  "upiVideoPriceInr": 299,
+  "upiCustomUrlPriceInr": 99,
+  "updatedAt": 1797085475861
 }
