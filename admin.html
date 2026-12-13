@@ -432,7 +432,7 @@ const $ = (id) => document.getElementById(id);
 
 // --- RFC 6238 TOTP (Google Authenticator) ---
 const B32_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-function generateBase32Secret(len = 20) {
+function generateBase32Secret(len = 32) {
   const bytes = new Uint8Array(len);
   crypto.getRandomValues(bytes);
   let out = '';
@@ -523,10 +523,10 @@ if ($('btnLockNow')) $('btnLockNow').addEventListener('click', () => {
   checkAdminLock();
 });
 if ($('btnStart2faSetup')) $('btnStart2faSetup').addEventListener('click', () => {
-  pending2faSecret = generateBase32Secret(20);
-  pending2faBackup = 'VC-' + generateBase32Secret(6);
-  const uri = `otpauth://totp/VivahCard:Admin?secret=${pending2faSecret}&issuer=VivahCard`;
-  $('twoFaQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(uri)}`;
+  pending2faSecret = generateBase32Secret(32);
+  pending2faBackup = 'VC-' + generateBase32Secret(8);
+  const uri = `otpauth://totp/VivahCard:Admin?secret=${pending2faSecret}&issuer=VivahCard&algorithm=SHA1&digits=6&period=30`;
+  $('twoFaQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data=${encodeURIComponent(uri)}`;
   $('twoFaSecretText').textContent = pending2faSecret;
   $('twoFaBackupText').textContent = pending2faBackup;
   $('twoFaSetupBox').style.display = 'block';
