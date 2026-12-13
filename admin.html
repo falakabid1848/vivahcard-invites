@@ -334,10 +334,14 @@
         <div class="card" style="margin-top:18px;">
           <h2>Video Ad Controller</h2>
           <p class="desc">Control how many rewarded video ads users must watch (0 to disable) and the cooling period between ads for free PDF downloads &amp; public links.</p>
-          <label for="requiredVideoAdsInput">Number of Video Ads Required (0–10)</label>
+          <label for="requiredVideoAdsInput">Android App: Video Ads Required (0–10)</label>
           <input type="number" id="requiredVideoAdsInput" min="0" max="10" value="5" />
-          <label for="adCooldownInput">Cooling Period Between Ads (seconds)</label>
+          <label for="adCooldownInput">Android App: Cooling Period Between Ads (seconds)</label>
           <input type="number" id="adCooldownInput" min="0" max="60" value="10" />
+          <label for="webFreeAdCountInput">Website: Ads Required for 1 Free Template (0 to disable)</label>
+          <input type="number" id="webFreeAdCountInput" min="0" max="10" value="3" />
+          <label for="webFreeAdSecondsInput">Website: Seconds per Ad</label>
+          <input type="number" id="webFreeAdSecondsInput" min="2" max="30" value="5" />
           <button class="btn btn-primary" id="saveAdControllerBtn" style="margin-top:10px;">Save Ad Controller</button>
         </div>
       </div>
@@ -1043,6 +1047,8 @@ async function loadForceUpdateConfig() {
     if (data.playStoreUrl) $('playStoreUrlInput').value = data.playStoreUrl;
     if (typeof data.requiredVideoAds === 'number') $('requiredVideoAdsInput').value = data.requiredVideoAds;
     if (typeof data.adCooldownSeconds === 'number') $('adCooldownInput').value = data.adCooldownSeconds;
+    if (typeof data.webFreeAdCount === 'number') $('webFreeAdCountInput').value = data.webFreeAdCount;
+    if (typeof data.webFreeAdSeconds === 'number') $('webFreeAdSecondsInput').value = data.webFreeAdSeconds;
     if (typeof data.upiId === 'string') $('upiIdInput').value = data.upiId;
     if (data.upiPayeeName) $('upiPayeeInput').value = data.upiPayeeName;
     if (typeof data.upiPriceInr === 'number') $('upiPriceInput').value = data.upiPriceInr;
@@ -1060,6 +1066,8 @@ async function saveAppConfig(statusMsg) {
   }
   const reqAds = Math.max(0, Math.min(10, parseInt($('requiredVideoAdsInput').value || '5', 10) || 0));
   const cooldown = Math.max(0, Math.min(60, parseInt($('adCooldownInput').value || '10', 10) || 0));
+  const webFreeAdCount = Math.max(0, Math.min(10, parseInt($('webFreeAdCountInput').value || '3', 10) || 0));
+  const webFreeAdSeconds = Math.max(2, Math.min(30, parseInt($('webFreeAdSecondsInput').value || '5', 10) || 5));
   const upiPrice = Math.max(1, parseInt($('upiPriceInput').value || '299', 10) || 299);
   const upiPdfPrice = Math.max(1, parseInt($('upiPdfPriceInput').value || '99', 10) || 99);
   const upiVideoPrice = Math.max(1, parseInt($('upiVideoPriceInput').value || '499', 10) || 499);
@@ -1072,6 +1080,8 @@ async function saveAppConfig(statusMsg) {
     playStoreUrl: $('playStoreUrlInput').value.trim() || 'https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite',
     requiredVideoAds: reqAds,
     adCooldownSeconds: cooldown,
+    webFreeAdCount,
+    webFreeAdSeconds,
     upiId: $('upiIdInput').value.trim(),
     upiPayeeName: $('upiPayeeInput').value.trim() || 'VivahCard',
     upiPriceInr: upiPrice,
