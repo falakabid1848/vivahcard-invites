@@ -415,14 +415,6 @@
 
   <div class="ad-carousel" id="adCarousel"></div>
 
-  <div id="freeAdUnlockBar" style="margin:10px 0 14px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#fffaf2,#fdf0dc);border:1.5px solid #d4af37;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 4px 14px rgba(200,155,60,0.12);">
-    <div>
-      <div id="freeAdBarTitle" style="font-weight:800;font-size:14px;color:#4d091d;">🎁 View Ads for 1 Free Template</div>
-      <div id="freeAdBarSub" style="font-size:12px;color:#6f5d60;">Watch <span id="freeAdReqCount">3</span> quick ads to generate 1 standard invite link for free (Custom Branded URL excluded).</div>
-    </div>
-    <button type="button" id="btnStartWatchAds" class="btn primary" style="flex:0 0 auto;min-width:auto;padding:10px 16px;border-radius:12px;font-size:13px;">▶ Watch Ads (<span id="freeAdBtnCount">3</span>)</button>
-  </div>
-
   <div class="search-wrap">
     <span class="search-icon">🔍</span>
     <input class="search-input" id="searchInput" type="text" placeholder="Search wedding, birthday, house warming..." />
@@ -437,23 +429,6 @@
   <div class="chips" id="categoryChips"></div>
   <div class="grid" id="cardGrid">
     <div class="empty">Loading latest templates...</div>
-  </div>
-</div>
-
-<!-- Watch Ads for Free Template Modal -->
-<div class="modal" id="watchAdsModal" style="z-index:210;">
-  <div class="modal-box" style="max-width:460px;height:auto;max-height:90vh;overflow-y:auto;">
-    <div class="modal-head">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <h2 style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--wine-dark);">Watch Ads for 1 Free Template</h2>
-        <span id="watchAdStepPill" style="background:#fdf1dc;color:#6a1b2e;border:1px solid #d4af37;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;">Ad 1 of 3</span>
-      </div>
-      <button class="pill-btn" id="closeWatchAdsBtn">✕ Close</button>
-    </div>
-    <div style="padding:18px;display:flex;flex-direction:column;gap:14px;">
-      <div id="watchAdStage" style="border-radius:14px;overflow:hidden;border:1px solid #e6d8cc;background:#fffaf3;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;"></div>
-      <button type="button" id="btnNextWatchAd" class="btn primary" style="width:100%;padding:12px 14px;border-radius:12px;" disabled>Wait 5s...</button>
-    </div>
   </div>
 </div>
 
@@ -618,35 +593,6 @@ async function loadMusicLibrary() {
 }
 loadMusicLibrary();
 
-let siteWebFreeAdCount = 3;
-let siteWebFreeAdSeconds = 5;
-let siteAdBanners = [];
-let freeAdUnlockActive = false;
-try { freeAdUnlockActive = localStorage.getItem('vc_free_ad_unlock') === '1'; } catch {}
-
-function updateFreeAdBarUi() {
-  const bar = $('freeAdUnlockBar');
-  if (!bar) return;
-  if (siteWebFreeAdCount <= 0 && !freeAdUnlockActive) {
-    bar.style.display = 'none';
-    return;
-  }
-  bar.style.display = 'flex';
-  if (freeAdUnlockActive) {
-    $('freeAdBarTitle').textContent = '🎉 1 Free Template Unlocked!';
-    $('freeAdBarSub').textContent = 'Open any template & generate 1 standard link for free (excludes Custom Branded URL). Resets after 1 link.';
-    $('btnStartWatchAds').textContent = '✓ Free Link Ready';
-    $('btnStartWatchAds').disabled = true;
-    $('btnStartWatchAds').style.background = '#15803d';
-  } else {
-    $('freeAdBarTitle').textContent = '🎁 View Ads for 1 Free Template';
-    $('freeAdBarSub').innerHTML = `Watch <span id="freeAdReqCount">${siteWebFreeAdCount}</span> quick ads to generate 1 standard invite link for free (Custom Branded URL excluded).`;
-    $('btnStartWatchAds').innerHTML = `▶ Watch Ads (<span id="freeAdBtnCount">${siteWebFreeAdCount}</span>)`;
-    $('btnStartWatchAds').disabled = false;
-    $('btnStartWatchAds').style.background = '';
-  }
-}
-
 async function loadSitePaymentConfig() {
   const urls = [
     `${BASE}/app_config.json?t=${Date.now()}`,
@@ -663,14 +609,11 @@ async function loadSitePaymentConfig() {
         if (typeof d.upiPdfPriceInr === 'number' && d.upiPdfPriceInr > 0) sitePdfPriceInr = d.upiPdfPriceInr;
         if (typeof d.upiVideoPriceInr === 'number' && d.upiVideoPriceInr > 0) siteVideoPriceInr = d.upiVideoPriceInr;
         if (typeof d.upiCustomUrlPriceInr === 'number' && d.upiCustomUrlPriceInr >= 0) siteCustomUrlPriceInr = d.upiCustomUrlPriceInr;
-        if (typeof d.webFreeAdCount === 'number') siteWebFreeAdCount = d.webFreeAdCount;
-        if (typeof d.webFreeAdSeconds === 'number' && d.webFreeAdSeconds >= 2) siteWebFreeAdSeconds = d.webFreeAdSeconds;
         if (d.playStoreUrl) sitePlayUrl = d.playStoreUrl.trim();
         break;
       }
     } catch {}
   }
-  updateFreeAdBarUi();
 }
 loadSitePaymentConfig();
 
@@ -807,7 +750,6 @@ async function loadAdBanners() {
     list = (single && single.enabled && single.imageUrl) ? [single] : [];
   }
   const active = list.filter(b => b && b.enabled !== false && b.imageUrl);
-  siteAdBanners = active;
   const el = $('adCarousel');
   if (!active.length) { el.style.display = 'none'; return; }
   el.style.display = 'block';
@@ -1286,16 +1228,6 @@ function buildEditorFields() {
       }
       if (activeTab === 'pdf' || activeTab === 'video') p.set('mode', activeTab);
       pendingCustomUrl = `${BASE}/view.html?${p.toString()}`;
-      const usingCustomSlug = !!($('chkCustomSlug') && $('chkCustomSlug').checked);
-      if (freeAdUnlockActive && !usingCustomSlug) {
-        $('customUrlOutput').value = pendingCustomUrl;
-        $('btnOpenCustomUrl').href = pendingCustomUrl;
-        $('customUrlBox').style.display = 'block';
-        freeAdUnlockActive = false;
-        try { localStorage.removeItem('vc_free_ad_unlock'); } catch {}
-        updateFreeAdBarUi();
-        return;
-      }
       openPayGateModal(activeTab === 'pdf' ? 'pdf' : activeTab === 'video' ? 'video' : 'link');
     });
     $('btnCopyCustomUrl').addEventListener('click', () => {
@@ -1615,75 +1547,6 @@ $('closePayGateBtn').addEventListener('click', () => {
 $('payGateModal').addEventListener('click', (e) => {
   if (e.target === $('payGateModal')) $('payGateModal').classList.remove('open');
 });
-
-let watchAdTimer = null;
-let watchAdIdx = 0;
-function renderWatchAdStep() {
-  clearInterval(watchAdTimer);
-  const total = Math.max(1, siteWebFreeAdCount);
-  $('watchAdStepPill').textContent = `Ad ${watchAdIdx + 1} of ${total}`;
-  const stage = $('watchAdStage');
-  if (siteAdBanners.length) {
-    const ad = siteAdBanners[watchAdIdx % siteAdBanners.length];
-    stage.innerHTML = `
-      <a href="${escapeHtml(ad.linkUrl || sitePlayUrl)}" target="_blank" rel="noopener" style="display:block;width:100%;text-decoration:none;color:inherit;">
-        <img src="${escapeHtml(ad.imageUrl)}" alt="${escapeHtml(ad.title || 'Sponsored Ad')}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;display:block;margin-bottom:8px;" />
-        <div style="font-size:12px;font-weight:700;color:#4d091d;">${escapeHtml(ad.title || 'Sponsored Promotion')}</div>
-      </a>
-    `;
-  } else {
-    stage.innerHTML = `
-      <div style="padding:18px 10px;">
-        <div style="font-size:28px;margin-bottom:8px;">💌</div>
-        <div style="font-weight:800;font-size:16px;color:#4d091d;margin-bottom:6px;">VivahCard Royal Invitations</div>
-        <div style="font-size:12.5px;color:#6f5d60;line-height:1.5;">Create stunning digital wedding cards, PDFs &amp; video invites — or get our Android App free on Google Play.</div>
-      </div>
-    `;
-  }
-  const btn = $('btnNextWatchAd');
-  let secs = siteWebFreeAdSeconds;
-  btn.disabled = true;
-  btn.textContent = `Wait ${secs}s...`;
-  watchAdTimer = setInterval(() => {
-    secs--;
-    if (secs > 0) {
-      btn.textContent = `Wait ${secs}s...`;
-    } else {
-      clearInterval(watchAdTimer);
-      btn.disabled = false;
-      btn.textContent = (watchAdIdx + 1 < total) ? 'Next Ad →' : '🎉 Claim 1 Free Template';
-    }
-  }, 1000);
-}
-if ($('btnStartWatchAds')) {
-  $('btnStartWatchAds').addEventListener('click', () => {
-    if (freeAdUnlockActive || siteWebFreeAdCount <= 0) return;
-    watchAdIdx = 0;
-    $('watchAdsModal').classList.add('open');
-    renderWatchAdStep();
-  });
-}
-if ($('closeWatchAdsBtn')) {
-  $('closeWatchAdsBtn').addEventListener('click', () => {
-    clearInterval(watchAdTimer);
-    $('watchAdsModal').classList.remove('open');
-  });
-}
-if ($('btnNextWatchAd')) {
-  $('btnNextWatchAd').addEventListener('click', () => {
-    const total = Math.max(1, siteWebFreeAdCount);
-    if (watchAdIdx + 1 < total) {
-      watchAdIdx++;
-      renderWatchAdStep();
-    } else {
-      clearInterval(watchAdTimer);
-      $('watchAdsModal').classList.remove('open');
-      freeAdUnlockActive = true;
-      try { localStorage.setItem('vc_free_ad_unlock', '1'); } catch {}
-      updateFreeAdBarUi();
-    }
-  });
-}
 
 $('btnSubmitPayment').addEventListener('click', async () => {
   const txId = $('payTxId').value.trim();
