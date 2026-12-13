@@ -1065,11 +1065,11 @@ function buildEditorFields() {
     currentExtraTexts = extractAllEditableTexts(currentRawHtml, currentTemplateDefaults);
     const d0 = currentTemplateDefaults;
     pane.innerHTML = `
-      <div class="field"><label>Title / Occasion</label><input id="edTitle" value="${escapeHtml(d0.title || 'Marriage Reception')}" /></div>
       <div class="field"><label>Groom / First Name</label><input id="edGroom" value="${escapeHtml(d0.groom || 'Suvaid')}" /></div>
       <div class="field"><label>Bride / Second Name</label><input id="edBride" value="${escapeHtml(d0.bride || 'Meharban')}" /></div>
-      <div class="field"><label>Date</label><input id="edDate" value="${escapeHtml(d0.date || '10 January 2027')}" /></div>
+      <div class="field"><label>Event Date</label><input id="edDate" value="${escapeHtml(d0.date || '10 January 2027')}" /></div>
       <div class="field"><label>Event Time (Optional)</label><input id="edTime" placeholder="e.g. 7:00 PM onwards" /></div>
+      <div class="field"><label>Title / Occasion</label><input id="edTitle" value="${escapeHtml(d0.title || 'Marriage Reception')}" /></div>
       <div class="field"><label>Venue</label><input id="edVenue" value="${escapeHtml(d0.venue || 'At Home')}" /></div>
       <div class="field"><label>Address (Optional)</label><input id="edAddress" value="${escapeHtml(d0.addr)}" placeholder="e.g. MG Road, Kochi, Kerala" /></div>
       ${(() => {
