@@ -370,6 +370,14 @@
           <button class="btn btn-outline" id="publishCnameBtn">Publish CNAME File</button>
         </div>
       </div>
+
+      <div class="card">
+        <h2>Google AdSense (Website Ads)</h2>
+        <p class="desc">Once your AdSense account is approved for <code>vivahcard.online</code>, enter your Publisher ID (e.g. <code>ca-pub-1234567890123456</code>) to enable Auto Ads and update <code>ads.txt</code>.</p>
+        <label for="adsenseClientInput">AdSense Publisher ID (ca-pub-...)</label>
+        <input type="text" id="adsenseClientInput" placeholder="e.g. ca-pub-1234567890123456" />
+        <button class="btn btn-primary" id="saveAdsenseBtn" style="margin-top:10px;">Save &amp; Publish ads.txt</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1049,6 +1057,7 @@ async function loadForceUpdateConfig() {
     if (typeof data.upiPdfPriceInr === 'number') $('upiPdfPriceInput').value = data.upiPdfPriceInr;
     if (typeof data.upiVideoPriceInr === 'number') $('upiVideoPriceInput').value = data.upiVideoPriceInr;
     if (typeof data.upiCustomUrlPriceInr === 'number') $('upiCustomUrlPriceInput').value = data.upiCustomUrlPriceInr;
+    if (typeof data.adsenseClientId === 'string' && $('adsenseClientInput')) $('adsenseClientInput').value = data.adsenseClientId;
   } catch {}
 }
 
@@ -1078,6 +1087,7 @@ async function saveAppConfig(statusMsg) {
     upiPdfPriceInr: upiPdfPrice,
     upiVideoPriceInr: upiVideoPrice,
     upiCustomUrlPriceInr: upiCustomUrlPrice,
+    adsenseClientId: $('adsenseClientInput') ? $('adsenseClientInput').value.trim() : '',
     updatedAt: Date.now()
   };
   let sha = null;
@@ -1237,6 +1247,22 @@ if ($('publishCnameBtn')) $('publishCnameBtn').addEventListener('click', async (
     showToast(`Published CNAME (${dom})!`);
   } else {
     showToast('Failed to publish CNAME.');
+  }
+});
+if ($('saveAdsenseBtn')) $('saveAdsenseBtn').addEventListener('click', async () => {
+  const cid = ($('adsenseClientInput').value || '').trim();
+  if (cid && !/^ca-pub-\d{10,}$/i.test(cid)) {
+    showToast('Enter a valid ID like ca-pub-1234567890123456');
+    return;
+  }
+  await saveAppConfig('Save AdSense configuration');
+  if (cid) {
+    const pubId = cid.replace(/^ca-/i, '');
+    let sha = null;
+    const ex = await ghGet('ads.txt');
+    if (ex.ok) { try { sha = (await ex.json()).sha; } catch {} }
+    await ghPut('ads.txt', toBase64Utf8(`google.com, ${pubId}, DIRECT, f08c47fec0942fa0\n`), `Update ads.txt for ${pubId}`, sha);
+    showToast('AdSense saved & ads.txt published!');
   }
 });
 

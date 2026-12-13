@@ -524,10 +524,38 @@
     <div class="skeleton-card"></div>
     <div class="skeleton-card"></div>
   </div>
-  <footer style="margin-top:34px;padding:20px 14px;border-top:1px solid #e6d8cc;text-align:center;color:#6f5d60;font-size:12px;line-height:1.6;">
+  <section style="margin-top:34px;background:#fff;border:1px solid #e6d8cc;border-radius:18px;padding:22px 20px;line-height:1.7;color:#3b2b2e;">
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:24px;color:#4d091d;margin-bottom:8px;">Create Royal Digital Wedding Invitations in Minutes</h2>
+    <p style="font-size:13.5px;color:#5c4b4e;margin-bottom:14px;">
+      VivahCard helps couples and families design interactive wedding invitations, Nikah cards, reception invites, birthday cards, and house-warming announcements without graphic design skills. Pick any template above, customize the bride and groom names, event date, Muhurat timing, venue, Google Maps location, and background music, and preview your card live on a phone frame before sharing.
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px;">
+      <div style="background:#faf6f1;border:1px solid #eadfd4;border-radius:12px;padding:12px;">
+        <div style="font-weight:800;font-size:13px;color:#6a1b2e;margin-bottom:4px;">1. Choose a Design</div>
+        <div style="font-size:12px;color:#6f5d60;">Browse traditional, floral, royal maroon, emerald, and modern minimal templates across Web, PDF, and Video formats.</div>
+      </div>
+      <div style="background:#faf6f1;border:1px solid #eadfd4;border-radius:12px;padding:12px;">
+        <div style="font-weight:800;font-size:13px;color:#6a1b2e;margin-bottom:4px;">2. Customize Every Text</div>
+        <div style="font-size:12px;color:#6f5d60;">Edit couple names, dates, timings, addresses, and screen-wise texts with live instant preview.</div>
+      </div>
+      <div style="background:#faf6f1;border:1px solid #eadfd4;border-radius:12px;padding:12px;">
+        <div style="font-weight:800;font-size:13px;color:#6a1b2e;margin-bottom:4px;">3. Share on WhatsApp</div>
+        <div style="font-size:12px;color:#6f5d60;">Generate a custom branded URL like <code>vivahcard.online/i/bride-weds-groom</code>, a printable PDF, or an MP4 video invite.</div>
+      </div>
+    </div>
+    <h3 style="font-size:15px;color:#4d091d;margin-bottom:6px;">Frequently Asked Questions</h3>
+    <p style="font-size:12.5px;color:#5c4b4e;margin-bottom:6px;"><strong>Can guests open the invitation without installing an app?</strong> Yes. All web invitation links open directly in any mobile or desktop browser with music, countdowns, and Google Maps directions.</p>
+    <p style="font-size:12.5px;color:#5c4b4e;margin-bottom:0;"><strong>How do I get a Custom Branded URL?</strong> Click <em>Create Link</em> in the editor and choose your preferred couple name slug such as <code>/i/rahul-weds-priya</code>.</p>
+  </section>
+
+  <footer style="margin-top:26px;padding:20px 14px;border-top:1px solid #e6d8cc;text-align:center;color:#6f5d60;font-size:12px;line-height:1.6;">
     <p style="font-weight:700;color:#4d091d;margin-bottom:4px;">VivahCard — Digital Wedding, Nikah, Reception, Birthday &amp; Event Invitation Studio</p>
     <p>Create interactive web links, printable PDF cards, and animated video invitations with custom music and branded URLs.</p>
     <p style="margin-top:8px;">
+      <a href="about.html" style="color:#6a1b2e;font-weight:700;text-decoration:none;">About Us</a>
+      &nbsp;·&nbsp;
+      <a href="contact.html" style="color:#6a1b2e;font-weight:700;text-decoration:none;">Contact Us</a>
+      &nbsp;·&nbsp;
       <a href="privacy.html" style="color:#6a1b2e;font-weight:700;text-decoration:none;">Terms of Use &amp; Privacy Policy</a>
       &nbsp;·&nbsp;
       <a href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener" style="color:#6a1b2e;font-weight:700;text-decoration:none;">VivahCard Android App</a>
@@ -767,6 +795,14 @@ async function loadSitePaymentConfig() {
         if (typeof d.upiVideoPriceInr === 'number' && d.upiVideoPriceInr > 0) siteVideoPriceInr = d.upiVideoPriceInr;
         if (typeof d.upiCustomUrlPriceInr === 'number' && d.upiCustomUrlPriceInr >= 0) siteCustomUrlPriceInr = d.upiCustomUrlPriceInr;
         if (d.playStoreUrl) sitePlayUrl = d.playStoreUrl.trim();
+        if (d.adsenseClientId && /^ca-pub-\d{10,}$/i.test(d.adsenseClientId.trim()) && !document.getElementById('vcAdsenseScript')) {
+          const s = document.createElement('script');
+          s.id = 'vcAdsenseScript';
+          s.async = true;
+          s.crossOrigin = 'anonymous';
+          s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(d.adsenseClientId.trim())}`;
+          document.head.appendChild(s);
+        }
         break;
       }
     } catch {}
