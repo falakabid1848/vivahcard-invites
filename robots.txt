@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /admin.html
 
-Sitemap: https://falakabid1848.github.io/vivahcard-invites/sitemap.xml
+Sitemap: https://vivahcard.online/sitemap.xml

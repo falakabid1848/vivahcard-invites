@@ -400,7 +400,7 @@ function loadCfgInputs() {
   const cfg = getCfg();
   $('ghOwner').value = cfg.owner || 'falakabid1848';
   $('ghRepo').value = cfg.repo || 'vivahcard-invites';
-  if ($('customDomainInput')) $('customDomainInput').value = cfg.customDomain || '';
+  if ($('customDomainInput')) $('customDomainInput').value = cfg.customDomain || 'vivahcard.online';
   if (cfg.token) {
     $('ghToken').value = cfg.token;
     $('ghSettingsCard').style.display = 'none';
@@ -1151,7 +1151,7 @@ async function publishShortInvitePage(item) {
   const filePath = `${shortDir}/index.html`;
   const pageTitle = g && b ? `${g} & ${b} — ${t}` : `VivahCard — ${t}`;
   const descParts = ['You are cordially invited!', d, v].filter(Boolean).join(' · ');
-  const cleanDomain = (cfg.customDomain || '').replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  const cleanDomain = (cfg.customDomain || 'vivahcard.online').replace(/^https?:\/\//i, '').replace(/\/+$/, '');
   const siteBase = cleanDomain ? `https://${cleanDomain}` : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}`;
   const ogImgTag = tpl ? `<meta property="og:image" content="${siteBase}/covers/${encodeURIComponent(tpl)}.jpg" />\n<meta name="twitter:card" content="summary_large_image" />` : '';
   const wrapperHtml = `<!DOCTYPE html>
