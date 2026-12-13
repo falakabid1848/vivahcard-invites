@@ -432,6 +432,46 @@
   </div>
 </div>
 
+<!-- Cool Custom Branded URL Offer Modal -->
+<div class="modal" id="customUrlOfferModal" style="z-index:205;">
+  <div class="modal-box" style="max-width:480px;height:auto;max-height:92vh;overflow-y:auto;border:1.5px solid #d4af37;box-shadow:0 24px 60px rgba(77,9,29,0.28);">
+    <div style="background:linear-gradient(135deg,#6a1b2e,#3d0615);color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(212,175,55,0.2);border:1px solid rgba(212,175,55,0.55);color:#f9e29c;padding:2px 10px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:0.5px;margin-bottom:6px;">✨ UPGRADE YOUR LINK</div>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:23px;color:#fff;margin:0;line-height:1.15;">Choose a Custom Branded URL?</h2>
+      </div>
+      <button type="button" class="pill-btn" id="closeCustomOfferBtn" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.25);">✕</button>
+    </div>
+    <div style="padding:18px;display:flex;flex-direction:column;gap:13px;background:linear-gradient(180deg,#fffaf4,#ffffff);">
+      <div style="background:#f8f1ea;border:1px dashed #d6c3b3;border-radius:12px;padding:10px 12px;">
+        <div style="font-size:10.5px;font-weight:800;color:#8c7377;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:3px;">Standard Link (Long)</div>
+        <div id="offerLongUrlText" style="font-family:monospace;font-size:11px;color:#7a676a;word-break:break-all;line-height:1.35;max-height:46px;overflow:hidden;"></div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#fffdf8,#fdf2da);border:1.5px solid #d4af37;border-radius:14px;padding:13px;box-shadow:0 6px 18px rgba(200,155,60,0.16);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <span style="font-size:11px;font-weight:800;color:#6a1b2e;text-transform:uppercase;letter-spacing:0.4px;">✨ Short Custom Branded Link</span>
+          <span id="offerShortPricePill" style="background:#6a1b2e;color:#f9e29c;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;">+ ₹99</span>
+        </div>
+        <div id="offerShortPreview" style="font-size:13px;font-weight:800;color:#166534;word-break:break-all;margin-bottom:9px;"></div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="offerSlugInput" placeholder="e.g. rahul-weds-priya" style="flex:1;padding:9px 11px;border-radius:10px;border:1.5px solid #d4af37;font-size:13px;font-weight:600;background:#fff;" />
+          <button type="button" class="btn" id="btnOfferCheckSlug" style="flex:0 0 auto;min-width:auto;padding:9px 13px;border-radius:10px;">Check</button>
+        </div>
+        <div id="offerSlugStatus" style="margin-top:6px;font-size:11.5px;font-weight:700;"></div>
+        <div id="offerSlugSuggestions" style="display:none;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+      </div>
+
+      <button type="button" id="btnAcceptCustomOffer" class="btn primary" style="width:100%;padding:13px 16px;border-radius:13px;font-size:14px;font-weight:800;box-shadow:0 8px 20px rgba(106,27,46,0.26);">
+        ✨ Use Custom Branded URL &amp; Continue
+      </button>
+      <button type="button" id="btnSkipCustomOffer" class="btn" style="width:100%;padding:10px 14px;border-radius:12px;font-size:12.5px;color:#6f5d60;background:#f5eee6;">
+        No thanks, continue with Long Standard Link →
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- Generate Link / Payment Gate Modal -->
 <div class="modal" id="payGateModal" style="z-index:200;">
   <div class="modal-box" style="max-width:520px;height:auto;max-height:92vh;overflow-y:auto;">
@@ -1160,6 +1200,13 @@ function buildEditorFields() {
         }
       }
     };
+    window.vcCheckCustomSlug = async (customInputVal) => {
+      if (typeof customInputVal === 'string' && $('edCustomSlug')) {
+        $('edCustomSlug').value = customInputVal;
+      }
+      await runSlugCheck();
+      return customSlugAvailable;
+    };
     pendingCustomSlug = '';
     customSlugAvailable = false;
     $('btnCustomSlugToggle').addEventListener('click', () => {
@@ -1243,6 +1290,10 @@ function buildEditorFields() {
         p.set('token', Math.random().toString(36).slice(2) + Date.now().toString(36));
       }
       pendingCustomUrl = `${BASE}/view.html?${p.toString()}`;
+      if (activeTab === 'link' && !($('chkCustomSlug') && $('chkCustomSlug').checked)) {
+        openCustomUrlOfferModal();
+        return;
+      }
       openPayGateModal(activeTab === 'pdf' ? 'pdf' : activeTab === 'video' ? 'video' : 'link');
     });
     $('btnCopyCustomUrl').addEventListener('click', () => {
@@ -1493,6 +1544,89 @@ function getActiveOrderPrice() {
   const customFee = pendingCustomSlug ? siteCustomUrlPriceInr : 0;
   return base + customFee;
 }
+
+function openCustomUrlOfferModal() {
+  const gVal = $('edGroom') ? $('edGroom').value.trim() : '';
+  const bVal = $('edBride') ? $('edBride').value.trim() : '';
+  const suggested = [gVal, bVal].filter(Boolean).join('-weds-').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || 'your-names';
+  $('offerLongUrlText').textContent = pendingCustomUrl;
+  $('offerShortPricePill').textContent = `+ ₹${siteCustomUrlPriceInr}`;
+  $('offerSlugInput').value = suggested;
+  $('offerShortPreview').textContent = `${BASE}/i/${suggested}`;
+  $('offerSlugStatus').textContent = '';
+  $('offerSlugSuggestions').style.display = 'none';
+  $('customUrlOfferModal').classList.add('open');
+  syncOfferSlugCheck();
+}
+
+async function syncOfferSlugCheck() {
+  const val = ($('offerSlugInput').value || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
+  $('offerSlugInput').value = val;
+  $('offerShortPreview').textContent = val ? `${BASE}/i/${val}` : `${BASE}/i/your-names`;
+  const st = $('offerSlugStatus');
+  const sugBox = $('offerSlugSuggestions');
+  sugBox.innerHTML = '';
+  sugBox.style.display = 'none';
+  if (!val || val.length < 3) {
+    st.style.color = '#b91c1c';
+    st.textContent = 'Enter at least 3 characters (letters, numbers, hyphens).';
+    customSlugAvailable = false;
+    return false;
+  }
+  st.style.color = '#6f5d60';
+  st.textContent = 'Checking availability...';
+  const ok = window.vcCheckCustomSlug ? await window.vcCheckCustomSlug(val) : false;
+  if ($('slugStatus')) {
+    st.style.color = $('slugStatus').style.color;
+    st.textContent = $('slugStatus').textContent;
+  }
+  if (!ok && $('slugSuggestions') && $('slugSuggestions').children.length) {
+    sugBox.style.display = 'flex';
+    [...$('slugSuggestions').children].forEach(ch => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theme-chip';
+      btn.textContent = ch.textContent;
+      btn.onclick = () => {
+        $('offerSlugInput').value = ch.textContent;
+        syncOfferSlugCheck();
+      };
+      sugBox.appendChild(btn);
+    });
+  }
+  return ok;
+}
+
+$('offerSlugInput').addEventListener('input', () => {
+  const val = ($('offerSlugInput').value || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
+  $('offerShortPreview').textContent = val ? `${BASE}/i/${val}` : `${BASE}/i/your-names`;
+  customSlugAvailable = false;
+});
+$('btnOfferCheckSlug').addEventListener('click', syncOfferSlugCheck);
+$('closeCustomOfferBtn').addEventListener('click', () => $('customUrlOfferModal').classList.remove('open'));
+$('customUrlOfferModal').addEventListener('click', (e) => {
+  if (e.target === $('customUrlOfferModal')) $('customUrlOfferModal').classList.remove('open');
+});
+$('btnAcceptCustomOffer').addEventListener('click', async () => {
+  const ok = await syncOfferSlugCheck();
+  if (!ok) {
+    $('offerSlugInput').focus();
+    return;
+  }
+  if ($('chkCustomSlug') && !$('chkCustomSlug').checked && $('btnCustomSlugToggle')) {
+    $('btnCustomSlugToggle').click();
+  }
+  if ($('edCustomSlug')) $('edCustomSlug').value = $('offerSlugInput').value;
+  pendingCustomSlug = $('offerSlugInput').value;
+  $('customUrlOfferModal').classList.remove('open');
+  openPayGateModal('link');
+});
+$('btnSkipCustomOffer').addEventListener('click', () => {
+  pendingCustomSlug = '';
+  customSlugAvailable = false;
+  $('customUrlOfferModal').classList.remove('open');
+  openPayGateModal('link');
+});
 
 async function openPayGateModal(orderType = 'link') {
   pendingOrderType = orderType;
