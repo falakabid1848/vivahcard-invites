@@ -277,13 +277,56 @@
     .modal-body { grid-template-columns: 1.1fr 0.9fr; }
   }
   .preview-pane {
-    background: #1a0f12; position: relative; min-height: 320px;
-    display: flex; align-items: center; justify-content: center; padding: 12px; overflow: hidden;
+    background: radial-gradient(circle at top, #2c151c, #160a0d); position: relative; min-height: 320px;
+    display: flex; align-items: center; justify-content: center; padding: 16px; overflow: hidden;
+  }
+  .phone-mockup {
+    position: relative; width: 100%; max-width: 390px; height: 100%; max-height: 760px;
+    padding: 12px; border-radius: 38px;
+    background: linear-gradient(145deg, #2b1d20, #12090b);
+    border: 2px solid rgba(212,175,55,0.45);
+    box-shadow: 0 28px 65px rgba(0,0,0,0.55), inset 0 0 0 2px rgba(255,255,255,0.06);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .phone-notch {
+    width: 96px; height: 18px; border-radius: 999px;
+    background: #0d0608; margin-bottom: 8px; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .phone-notch::before {
+    content: ""; width: 34px; height: 4px; border-radius: 999px; background: #2d1e22;
+  }
+  .phone-notch::after {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; background: #3b272c;
   }
   .preview-pane iframe {
-    width: 100%; max-width: 390px; height: 100%; max-height: 760px;
-    border: 0; display: block; border-radius: 16px; background: #fff;
-    box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+    width: 100%; flex: 1; min-height: 0;
+    border: 0; display: block; border-radius: 26px; background: #fff;
+  }
+  @media (max-width: 819px) {
+    .phone-mockup {
+      max-width: none; max-height: none; padding: 0; border-radius: 0;
+      background: transparent; border: none; box-shadow: none;
+    }
+    .phone-notch { display: none; }
+    .preview-pane iframe { border-radius: 0; }
+  }
+  @keyframes vcShimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+  .skeleton-card {
+    aspect-ratio: 9 / 16; border-radius: 18px;
+    border: 1px solid #e6d8cc;
+    background: linear-gradient(90deg, #f3e9de 25%, #fcf6ee 50%, #f3e9de 75%);
+    background-size: 800px 100%;
+    animation: vcShimmer 1.35s infinite linear;
+    position: relative; overflow: hidden;
+  }
+  .skeleton-card::after {
+    content: ""; position: absolute; left: 12px; right: 28%; bottom: 14px; height: 14px;
+    border-radius: 6px; background: rgba(255,255,255,0.6);
   }
   .editor-pane {
     padding: 16px; overflow-y: auto; background: var(--surface);
@@ -428,7 +471,12 @@
 
   <div class="chips" id="categoryChips"></div>
   <div class="grid" id="cardGrid">
-    <div class="empty">Loading latest templates...</div>
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card"></div>
   </div>
 </div>
 
@@ -593,7 +641,10 @@
     </div>
     <div class="modal-body" id="editorModalBody">
       <div class="preview-pane">
-        <iframe id="previewFrame" title="Invitation Preview"></iframe>
+        <div class="phone-mockup">
+          <div class="phone-notch" aria-hidden="true"></div>
+          <iframe id="previewFrame" title="Invitation Preview"></iframe>
+        </div>
       </div>
       <div class="editor-pane" id="editorPane"></div>
     </div>
