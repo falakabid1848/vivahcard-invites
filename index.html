@@ -4,6 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>VivahCard — Wedding &amp; Event Invitation Studio</title>
+<meta name="description" content="Create royal digital wedding invitations, PDF cards, video invites, and custom branded links in minutes." />
+<meta property="og:title" content="VivahCard — Wedding &amp; Event Invitation Studio" />
+<meta property="og:description" content="Create royal digital wedding invitations, PDF cards, video invites, and custom branded links." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#6a1b2e" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -494,6 +499,7 @@
             </div>
           </div>
           <div style="font-size:11.5px;color:#6f5d60;margin-top:6px;">Scan with GPay, PhonePe, Paytm or any UPI app to pay <strong>₹<span id="payAmtLabel">299</span></strong></div>
+          <a id="payUpiDeepLink" href="#" style="display:none;margin-top:10px;padding:10px 16px;border-radius:11px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:13px;font-weight:800;text-decoration:none;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(22,163,74,0.25);">⚡ Pay Directly via UPI App</a>
         </div>
         <div id="payFormFields" style="display:flex;flex-direction:column;gap:10px;">
           <div class="field" style="margin:0;">
@@ -1402,7 +1408,8 @@ function generateEditedHtml() {
     }
   }
   if (currentIncludeRsvp) {
-    const rsvp = `<div style="max-width:480px;margin:18px auto;padding:16px;border-radius:14px;background:#fffaf5;border:1px solid #d4af37;text-align:center;font-family:sans-serif;"><h3 style="color:#6a1b2e;margin-bottom:8px;">RSVP &amp; Wishes</h3><input placeholder="Your Name" style="width:100%;padding:8px;margin-bottom:6px;border-radius:8px;border:1px solid #d4af37;" /><button onclick="this.nextElementSibling.style.display='block'" style="width:100%;padding:10px;border:none;border-radius:8px;background:#6a1b2e;color:#fff;font-weight:bold;">Send RSVP</button><div style="display:none;margin-top:6px;color:#2e7d32;font-size:12px;">Thank you! RSVP recorded.</div></div>`;
+    const coupleLbl = escapeHtml(`${g || 'Groom'} & ${b || 'Bride'}`);
+    const rsvp = `<div id="vcRsvpBox" style="max-width:480px;margin:18px auto;padding:16px;border-radius:14px;background:#fffaf5;border:1px solid #d4af37;text-align:center;font-family:sans-serif;box-sizing:border-box;"><h3 style="color:#6a1b2e;margin:0 0 10px;">RSVP &amp; Wishes</h3><input id="vcRsvpName" placeholder="Your Name *" style="width:100%;padding:9px;margin-bottom:7px;border-radius:8px;border:1px solid #d4af37;box-sizing:border-box;" /><input id="vcRsvpCount" type="number" min="1" max="20" value="1" placeholder="Number of Guests" style="width:100%;padding:9px;margin-bottom:7px;border-radius:8px;border:1px solid #d4af37;box-sizing:border-box;" /><input id="vcRsvpMsg" placeholder="Wishes / Blessing (Optional)" style="width:100%;padding:9px;margin-bottom:9px;border-radius:8px;border:1px solid #d4af37;box-sizing:border-box;" /><button type="button" onclick="(function(btn){var n=document.getElementById('vcRsvpName').value.trim();if(!n){alert('Please enter your name');return;}var c=document.getElementById('vcRsvpCount').value||'1';var m=document.getElementById('vcRsvpMsg').value.trim();btn.disabled=true;btn.textContent='Sending...';fetch('https://ntfy.sh/vivahcard-rsvp-v1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({couple:'${coupleLbl}',name:n,guests:c,message:m,ts:Date.now()})}).catch(function(){}).finally(function(){btn.style.display='none';document.getElementById('vcRsvpOk').style.display='block';});})(this)" style="width:100%;padding:10px;border:none;border-radius:8px;background:#6a1b2e;color:#fff;font-weight:bold;cursor:pointer;">Send RSVP</button><div id="vcRsvpOk" style="display:none;margin-top:8px;color:#166534;font-size:12.5px;font-weight:700;">✓ Thank you! Your RSVP &amp; wishes have been sent.</div></div>`;
     out = out.replace(/<\/body>/i, `${rsvp}</body>`);
   }
   if (activeTab === 'pdf') {
@@ -1514,10 +1521,13 @@ async function openPayGateModal(orderType = 'link') {
     $('payQrBox').style.display = 'inline-block';
     $('payUpiText').textContent = `UPI ID: ${siteUpiId}`;
     $('copyUpiIdBtn').style.display = 'inline-block';
+    $('payUpiDeepLink').href = upiUri;
+    $('payUpiDeepLink').style.display = 'inline-flex';
   } else {
     $('payQrBox').style.display = 'none';
     $('payUpiText').textContent = 'UPI ID not configured yet in Admin Panel.';
     $('copyUpiIdBtn').style.display = 'none';
+    $('payUpiDeepLink').style.display = 'none';
   }
   $('payGateModal').classList.add('open');
 }

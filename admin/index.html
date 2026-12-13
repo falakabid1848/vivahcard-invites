@@ -255,6 +255,19 @@
           <div class="empty">Loading payment requests...</div>
         </div>
       </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin-bottom:4px;">Guest RSVPs &amp; Wishes (<span id="rsvpCount">0</span>)</h2>
+            <p class="desc" style="margin-bottom:0;">Live RSVP submissions from invitation pages with RSVP enabled.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="refreshRsvpsBtn">Refresh RSVPs</button>
+        </div>
+        <div class="list" id="rsvpList" style="margin-top:12px;">
+          <div class="empty">Click "Refresh RSVPs" to load guest responses.</div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -346,6 +359,17 @@
         <input type="text" id="playStoreUrlInput" value="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" />
         <button class="btn btn-primary" id="saveForceUpdateBtn" style="margin-top:10px;">Save Force Update Config</button>
       </div>
+
+      <div class="card">
+        <h2>Custom Domain (e.g. vivahcard.online)</h2>
+        <p class="desc">When your domain DNS points to GitHub Pages, enter it here so short links use your custom domain, or publish a <code>CNAME</code> file.</p>
+        <label for="customDomainInput">Custom Domain (leave blank for GitHub Pages URL)</label>
+        <input type="text" id="customDomainInput" placeholder="e.g. vivahcard.online" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-primary" id="saveCustomDomainBtn">Save Domain Setting</button>
+          <button class="btn btn-outline" id="publishCnameBtn">Publish CNAME File</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -376,6 +400,7 @@ function loadCfgInputs() {
   const cfg = getCfg();
   $('ghOwner').value = cfg.owner || 'falakabid1848';
   $('ghRepo').value = cfg.repo || 'vivahcard-invites';
+  if ($('customDomainInput')) $('customDomainInput').value = cfg.customDomain || '';
   if (cfg.token) {
     $('ghToken').value = cfg.token;
     $('ghSettingsCard').style.display = 'none';
@@ -1109,12 +1134,15 @@ async function publishShortInvitePage(item) {
   const cfg = getCfg();
   if (!cfg.token || !item.customUrl) return item.shortUrl || item.customUrl || '';
   if (item.shortUrl) return item.shortUrl;
-  let g = '', b = '', t = 'Wedding Invitation';
+  let g = '', b = '', t = 'Wedding Invitation', tpl = '', d = '', v = '';
   try {
     const sp = new URL(item.customUrl).searchParams;
     g = (sp.get('g') || '').trim();
     b = (sp.get('b') || '').trim();
     t = (sp.get('t') || 'Wedding Invitation').trim();
+    tpl = (sp.get('tpl') || item.slug || '').trim();
+    d = (sp.get('d') || '').trim();
+    v = (sp.get('v') || '').trim();
   } catch {}
   const baseSlug = [g, b].filter(Boolean).join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'invite';
   const rand = (item.id || String(Date.now())).replace(/[^a-z0-9]/gi, '').slice(-4).toLowerCase() || '1001';
@@ -1122,14 +1150,20 @@ async function publishShortInvitePage(item) {
   const shortDir = customSlug ? `i/${customSlug}` : `i/${baseSlug}-${rand}`;
   const filePath = `${shortDir}/index.html`;
   const pageTitle = g && b ? `${g} & ${b} — ${t}` : `VivahCard — ${t}`;
+  const descParts = ['You are cordially invited!', d, v].filter(Boolean).join(' · ');
+  const cleanDomain = (cfg.customDomain || '').replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  const siteBase = cleanDomain ? `https://${cleanDomain}` : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}`;
+  const ogImgTag = tpl ? `<meta property="og:image" content="${siteBase}/covers/${encodeURIComponent(tpl)}.jpg" />\n<meta name="twitter:card" content="summary_large_image" />` : '';
   const wrapperHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${escapeHtml(pageTitle)}</title>
+<meta property="og:type" content="website" />
 <meta property="og:title" content="${escapeHtml(pageTitle)}" />
-<meta property="og:description" content="You are cordially invited! Tap to open your custom wedding invitation." />
+<meta property="og:description" content="${escapeHtml(descParts)}" />
+${ogImgTag}
 <style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#faf6f1;}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;}</style>
 </head>
 <body>
@@ -1138,11 +1172,73 @@ async function publishShortInvitePage(item) {
 </html>`;
   const putRes = await ghPut(filePath, toBase64Utf8(wrapperHtml), `Create short invite link ${shortDir}`);
   if (putRes.ok) {
-    item.shortUrl = `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/${shortDir}`;
+    item.shortUrl = `${siteBase}/${shortDir}`;
     return item.shortUrl;
   }
   return item.customUrl;
 }
+
+async function loadRsvpsList() {
+  const listEl = $('rsvpList');
+  if (!listEl) return;
+  listEl.innerHTML = '<div class="empty">Loading RSVPs...</div>';
+  try {
+    const res = await fetch('https://ntfy.sh/vivahcard-rsvp-v1/json?poll=1&since=all');
+    const items = [];
+    if (res.ok) {
+      (await res.text()).split('\n').forEach(line => {
+        if (!line.trim()) return;
+        try {
+          const ev = JSON.parse(line);
+          if (ev.event === 'message' && ev.message) items.push(JSON.parse(ev.message));
+        } catch {}
+      });
+    }
+    items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    $('rsvpCount').textContent = items.length;
+    if (!items.length) {
+      listEl.innerHTML = '<div class="empty">No guest RSVPs yet.</div>';
+      return;
+    }
+    listEl.innerHTML = items.map(r => `
+      <div class="card-row" style="align-items:flex-start;">
+        <div style="flex:1;font-size:12.5px;line-height:1.5;">
+          <div style="font-weight:700;color:#4a0e19;">${escapeHtml(r.name || 'Guest')} <span style="font-weight:500;color:#6f5d60;">(${escapeHtml(String(r.guests || 1))} guest${Number(r.guests) === 1 ? '' : 's'})</span></div>
+          <div style="color:#6a1b2e;font-size:11.5px;font-weight:600;">${escapeHtml(r.couple || '')}</div>
+          ${r.message ? `<div style="color:#444;margin-top:2px;">“${escapeHtml(r.message)}”</div>` : ''}
+          <div style="color:#888;font-size:11px;">${r.ts ? new Date(r.ts).toLocaleString() : ''}</div>
+        </div>
+      </div>
+    `).join('');
+  } catch {
+    listEl.innerHTML = '<div class="empty">Could not load RSVPs right now.</div>';
+  }
+}
+
+if ($('refreshRsvpsBtn')) $('refreshRsvpsBtn').addEventListener('click', loadRsvpsList);
+if ($('saveCustomDomainBtn')) $('saveCustomDomainBtn').addEventListener('click', () => {
+  const cfg = getCfg();
+  cfg.customDomain = ($('customDomainInput').value || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  saveCfg(cfg);
+  showToast(cfg.customDomain ? `Custom domain saved: ${cfg.customDomain}` : 'Custom domain cleared (using GitHub Pages URL)');
+});
+if ($('publishCnameBtn')) $('publishCnameBtn').addEventListener('click', async () => {
+  const dom = ($('customDomainInput').value || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  if (!dom) { showToast('Enter a domain name first.'); return; }
+  const cfg = getCfg();
+  if (!cfg.token) { showToast('Connect GitHub token first.'); return; }
+  let sha = null;
+  const ex = await ghGet('CNAME');
+  if (ex.ok) { try { sha = (await ex.json()).sha; } catch {} }
+  const res = await ghPut('CNAME', toBase64Utf8(dom + '\n'), `Set custom domain CNAME to ${dom}`, sha);
+  if (res.ok) {
+    cfg.customDomain = dom;
+    saveCfg(cfg);
+    showToast(`Published CNAME (${dom})!`);
+  } else {
+    showToast('Failed to publish CNAME.');
+  }
+});
 
 function renderPaymentsList() {
   const listEl = $('paymentsList');
