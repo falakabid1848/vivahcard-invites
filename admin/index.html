@@ -153,6 +153,16 @@
 </style>
 </head>
 <body>
+<div id="authLockOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at top,#4d091d,#1a060b);align-items:center;justify-content:center;padding:20px;">
+  <div style="width:100%;max-width:400px;background:#fff;border:2px solid #d4af37;border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+    <div style="width:54px;height:54px;margin:0 auto 12px;border-radius:16px;background:linear-gradient(135deg,#7a0f1f,#4d091d);color:#f9e29c;display:grid;place-items:center;font-size:24px;">🔐</div>
+    <h2 style="font-size:21px;color:#4d091d;margin-bottom:6px;">Admin 2FA Verification</h2>
+    <p style="font-size:12.5px;color:#6f5d60;margin-bottom:16px;">Enter the 6-digit code from <strong>Google Authenticator</strong> (or your Backup Code) to unlock VivahCard Admin.</p>
+    <input id="lockOtpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="6-digit code" style="text-align:center;font-size:20px;font-weight:800;letter-spacing:5px;padding:12px;border-radius:12px;border:1.5px solid #d4af37;margin-bottom:10px;width:100%;" />
+    <div id="lockOtpErr" style="display:none;color:#b91c1c;font-size:12px;font-weight:700;margin-bottom:10px;"></div>
+    <button type="button" id="btnUnlockAdmin" class="btn btn-primary" style="width:100%;padding:12px;border-radius:12px;font-size:14px;">Unlock Admin Panel</button>
+  </div>
+</div>
 <div class="wrap">
   <header>
     <div class="brand">
@@ -162,7 +172,10 @@
         <p class="sub">Free public HTML wedding card &amp; cover photo hosting via GitHub Pages</p>
       </div>
     </div>
-    <span class="pill" id="statusPill" style="cursor:pointer;" title="Go to App & GitHub Settings">Public Cloud Mode</span>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="pill" id="btnLockNow" style="display:none;cursor:pointer;border:1px solid #d4af37;background:#fffaf2;color:#4d091d;font-weight:700;">🔒 Lock</button>
+      <span class="pill" id="statusPill" style="cursor:pointer;" title="Go to App & GitHub Settings">Public Cloud Mode</span>
+    </div>
   </header>
 
   <nav class="admin-nav" id="adminNav">
@@ -378,6 +391,37 @@
         <input type="text" id="adsenseClientInput" placeholder="e.g. ca-pub-1234567890123456" />
         <button class="btn btn-primary" id="saveAdsenseBtn" style="margin-top:10px;">Save &amp; Publish ads.txt</button>
       </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <h2 style="margin:0;">Admin Security (Google Authenticator 2FA)</h2>
+          <span class="pill" id="twoFaStatusPill">Disabled</span>
+        </div>
+        <p class="desc">Protect this Admin Panel with a 6-digit TOTP code from Google Authenticator, Authy, or Microsoft Authenticator.</p>
+        <div id="twoFaOffBox">
+          <button type="button" class="btn btn-primary" id="btnStart2faSetup">Setup Google Authenticator</button>
+        </div>
+        <div id="twoFaSetupBox" style="display:none;margin-top:12px;padding:14px;border-radius:14px;background:#fffaf2;border:1px solid #d4af37;">
+          <div style="font-size:12.5px;font-weight:700;color:#4d091d;margin-bottom:8px;">1. Scan this QR Code in Google Authenticator:</div>
+          <div style="text-align:center;margin-bottom:10px;">
+            <img id="twoFaQrImg" alt="2FA QR Code" style="width:180px;height:180px;border-radius:10px;border:1px solid #e6d8cc;background:#fff;padding:6px;" />
+          </div>
+          <div style="font-size:11.5px;color:#555;margin-bottom:4px;"><strong>Manual Secret Key:</strong> <code id="twoFaSecretText"></code></div>
+          <div style="font-size:11.5px;color:#6a1b2e;margin-bottom:10px;"><strong>Save Backup Recovery Code:</strong> <code id="twoFaBackupText"></code></div>
+          <label for="twoFaVerifyInput">2. Enter 6-digit code from Authenticator to activate</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="twoFaVerifyInput" inputmode="numeric" maxlength="6" placeholder="123456" style="flex:1;margin:0;" />
+            <button type="button" class="btn btn-primary" id="btnConfirm2faEnable">Verify &amp; Enable</button>
+          </div>
+        </div>
+        <div id="twoFaOnBox" style="display:none;margin-top:10px;">
+          <div style="font-size:12.5px;color:#166534;font-weight:700;margin-bottom:8px;">✓ Google Authenticator 2FA is active on this browser.</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="text" id="twoFaDisableInput" placeholder="Enter 6-digit code or backup code" style="flex:1;min-width:180px;margin:0;" />
+            <button type="button" class="btn btn-danger" id="btnDisable2fa">Disable 2FA</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -385,6 +429,139 @@
 <div class="toast" id="toast"></div>
 <script>
 const $ = (id) => document.getElementById(id);
+
+// --- RFC 6238 TOTP (Google Authenticator) ---
+const B32_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function generateBase32Secret(len = 20) {
+  const bytes = new Uint8Array(len);
+  crypto.getRandomValues(bytes);
+  let out = '';
+  for (let i = 0; i < bytes.length; i++) out += B32_CHARS[bytes[i] % 32];
+  return out;
+}
+function base32ToBytes(b32) {
+  const clean = (b32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+  let bits = '';
+  for (const ch of clean) {
+    const val = B32_CHARS.indexOf(ch);
+    if (val >= 0) bits += val.toString(2).padStart(5, '0');
+  }
+  const out = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2));
+  return new Uint8Array(out);
+}
+async function hotpCode(secretBytes, counter) {
+  const buf = new ArrayBuffer(8);
+  const view = new DataView(buf);
+  view.setUint32(0, Math.floor(counter / 0x100000000));
+  view.setUint32(4, counter >>> 0);
+  const key = await crypto.subtle.importKey('raw', secretBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, buf));
+  const offset = sig[sig.length - 1] & 0x0f;
+  const bin = ((sig[offset] & 0x7f) << 24) | ((sig[offset + 1] & 0xff) << 16) | ((sig[offset + 2] & 0xff) << 8) | (sig[offset + 3] & 0xff);
+  return String(bin % 1000000).padStart(6, '0');
+}
+async function verifyTotpCode(secretB32, codeInput) {
+  const code = (codeInput || '').replace(/\s+/g, '');
+  if (!/^\d{6}$/.test(code)) return false;
+  const secretBytes = base32ToBytes(secretB32);
+  if (!secretBytes.length) return false;
+  const step = Math.floor(Date.now() / 1000 / 30);
+  for (const delta of [-1, 0, 1]) {
+    if ((await hotpCode(secretBytes, step + delta)) === code) return true;
+  }
+  return false;
+}
+const TWO_FA_KEYS = { enabled: 'vc_admin_2fa_enabled', secret: 'vc_admin_2fa_secret', backup: 'vc_admin_2fa_backup', session: 'vc_admin_2fa_ok' };
+let pending2faSecret = '';
+let pending2faBackup = '';
+function refresh2faUi() {
+  const enabled = localStorage.getItem(TWO_FA_KEYS.enabled) === '1';
+  if ($('twoFaStatusPill')) {
+    $('twoFaStatusPill').textContent = enabled ? 'Active 🔒' : 'Disabled';
+    $('twoFaStatusPill').style.background = enabled ? 'rgba(22,163,74,0.14)' : '';
+    $('twoFaStatusPill').style.color = enabled ? '#166534' : '';
+  }
+  if ($('twoFaOffBox')) $('twoFaOffBox').style.display = enabled ? 'none' : 'block';
+  if ($('twoFaOnBox')) $('twoFaOnBox').style.display = enabled ? 'block' : 'none';
+  if (enabled && $('twoFaSetupBox')) $('twoFaSetupBox').style.display = 'none';
+  if ($('btnLockNow')) $('btnLockNow').style.display = enabled ? 'inline-block' : 'none';
+}
+function checkAdminLock() {
+  const enabled = localStorage.getItem(TWO_FA_KEYS.enabled) === '1';
+  const unlocked = sessionStorage.getItem(TWO_FA_KEYS.session) === '1';
+  if (enabled && !unlocked) {
+    $('authLockOverlay').style.display = 'flex';
+    setTimeout(() => { if ($('lockOtpInput')) $('lockOtpInput').focus(); }, 60);
+  } else {
+    $('authLockOverlay').style.display = 'none';
+  }
+}
+checkAdminLock();
+refresh2faUi();
+if ($('btnUnlockAdmin')) {
+  const doUnlock = async () => {
+    const val = ($('lockOtpInput').value || '').trim();
+    const secret = localStorage.getItem(TWO_FA_KEYS.secret) || '';
+    const backup = localStorage.getItem(TWO_FA_KEYS.backup) || '';
+    const ok = (backup && val.toUpperCase() === backup.toUpperCase()) || (await verifyTotpCode(secret, val));
+    if (ok) {
+      sessionStorage.setItem(TWO_FA_KEYS.session, '1');
+      $('lockOtpErr').style.display = 'none';
+      $('lockOtpInput').value = '';
+      $('authLockOverlay').style.display = 'none';
+    } else {
+      $('lockOtpErr').textContent = 'Invalid 6-digit code or backup code. Try again.';
+      $('lockOtpErr').style.display = 'block';
+    }
+  };
+  $('btnUnlockAdmin').addEventListener('click', doUnlock);
+  $('lockOtpInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') doUnlock(); });
+}
+if ($('btnLockNow')) $('btnLockNow').addEventListener('click', () => {
+  sessionStorage.removeItem(TWO_FA_KEYS.session);
+  checkAdminLock();
+});
+if ($('btnStart2faSetup')) $('btnStart2faSetup').addEventListener('click', () => {
+  pending2faSecret = generateBase32Secret(20);
+  pending2faBackup = 'VC-' + generateBase32Secret(6);
+  const uri = `otpauth://totp/VivahCard:Admin?secret=${pending2faSecret}&issuer=VivahCard`;
+  $('twoFaQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(uri)}`;
+  $('twoFaSecretText').textContent = pending2faSecret;
+  $('twoFaBackupText').textContent = pending2faBackup;
+  $('twoFaSetupBox').style.display = 'block';
+});
+if ($('btnConfirm2faEnable')) $('btnConfirm2faEnable').addEventListener('click', async () => {
+  const code = ($('twoFaVerifyInput').value || '').trim();
+  if (!(await verifyTotpCode(pending2faSecret, code))) {
+    showToast('Invalid 6-digit code. Check your phone clock & try again.');
+    return;
+  }
+  localStorage.setItem(TWO_FA_KEYS.enabled, '1');
+  localStorage.setItem(TWO_FA_KEYS.secret, pending2faSecret);
+  localStorage.setItem(TWO_FA_KEYS.backup, pending2faBackup);
+  sessionStorage.setItem(TWO_FA_KEYS.session, '1');
+  $('twoFaVerifyInput').value = '';
+  refresh2faUi();
+  showToast('Google Authenticator 2FA enabled!');
+});
+if ($('btnDisable2fa')) $('btnDisable2fa').addEventListener('click', async () => {
+  const val = ($('twoFaDisableInput').value || '').trim();
+  const secret = localStorage.getItem(TWO_FA_KEYS.secret) || '';
+  const backup = localStorage.getItem(TWO_FA_KEYS.backup) || '';
+  const ok = (backup && val.toUpperCase() === backup.toUpperCase()) || (await verifyTotpCode(secret, val));
+  if (!ok) {
+    showToast('Enter a valid 6-digit code or backup code to disable.');
+    return;
+  }
+  localStorage.removeItem(TWO_FA_KEYS.enabled);
+  localStorage.removeItem(TWO_FA_KEYS.secret);
+  localStorage.removeItem(TWO_FA_KEYS.backup);
+  sessionStorage.removeItem(TWO_FA_KEYS.session);
+  $('twoFaDisableInput').value = '';
+  refresh2faUi();
+  showToast('2FA disabled.');
+});
 const STORAGE_KEY = 'vivahcard_gh_cfg_v1';
 let pendingNewCoverFile = null;
 let targetExistingCard = null;
