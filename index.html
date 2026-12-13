@@ -463,10 +463,10 @@
       </div>
 
       <button type="button" id="btnAcceptCustomOffer" class="btn primary" style="width:100%;padding:13px 16px;border-radius:13px;font-size:14px;font-weight:800;box-shadow:0 8px 20px rgba(106,27,46,0.26);">
-        ✨ Use Custom Branded URL &amp; Continue
+        Create Custom URL
       </button>
       <button type="button" id="btnSkipCustomOffer" class="btn" style="width:100%;padding:10px 14px;border-radius:12px;font-size:12.5px;color:#6f5d60;background:#f5eee6;">
-        No thanks, continue with Long Standard Link →
+        Create Standard Link
       </button>
     </div>
   </div>
@@ -567,7 +567,7 @@
           </div>
           <div id="payErrorMsg" style="display:none;color:#b91c1c;font-size:12px;font-weight:700;"></div>
           <button class="btn primary" id="btnSubmitPayment" style="width:100%;padding:12px 14px;border-radius:12px;">
-            Submit Payment Details
+            Submit Payment
           </button>
         </div>
         <div id="paySuccessBox" style="display:none;background:#f0fdf4;border:1px solid #86efac;border-radius:14px;padding:16px;text-align:center;">
@@ -1070,7 +1070,7 @@ function buildEditorFields() {
         </div>
       </div>
       <div class="actions-bar">
-        <button class="btn primary" id="btnGenCustomUrl">${activeTab === 'pdf' ? 'Download / Save as PDF' : activeTab === 'video' ? 'Create Video Invitation' : 'Generate Custom URL'}</button>
+        <button class="btn primary" id="btnGenCustomUrl">${activeTab === 'pdf' ? 'Download PDF' : activeTab === 'video' ? 'Create Video' : 'Create Link'}</button>
       </div>
     `;
     ['edTitle','edGroom','edBride','edDate','edTime','edVenue','edAddress'].forEach(id => $(id).addEventListener('input', updatePreviewFrame));
@@ -1686,7 +1686,7 @@ async function openPayGateModal(orderType = 'link') {
   $('paySuccessBox').style.display = 'none';
   $('payFormFields').style.display = 'flex';
   $('btnSubmitPayment').disabled = false;
-  $('btnSubmitPayment').textContent = 'Submit Payment Details';
+  $('btnSubmitPayment').textContent = 'Submit Payment';
 
   if (siteUpiId) {
     const note = `VivahCard ${pendingOrderType.toUpperCase()} ${currentCard ? currentCard.slug : 'Invite'}`;
