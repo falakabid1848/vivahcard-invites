@@ -778,6 +778,22 @@ function extractAllEditableTexts(rawHtml, defaults) {
       skip.add(`${defaults.groom} &amp; ${defaults.bride}`);
     }
   }
+  const pageContainers = [...doc.querySelectorAll('.page, section, [class*="slide"], [class*="screen"]')];
+  const detectGroup = (el) => {
+    if (!el) return 'Screen 1 — Cover';
+    if (el.closest('.schedule, [class*="schedule"], .events, [class*="event-list"]')) return 'Schedule & Events';
+    if (el.closest('footer, .foot, .footer')) return 'Venue & Footer';
+    const pageEl = el.closest('.page, section, [class*="slide"], [class*="screen"], .s2, .p2');
+    if (pageEl) {
+      const cls = (pageEl.className || '') + ' ' + (pageEl.id || '');
+      if (/\b(?:p2|s2|page-?2|slide-?2|screen-?2)\b/i.test(cls)) return 'Screen 2 — Details';
+      const idx = pageContainers.indexOf(pageEl);
+      if (idx === 0) return 'Screen 1 — Cover';
+      if (idx === 1) return 'Screen 2 — Details';
+      if (idx > 1) return `Screen ${idx + 1}`;
+    }
+    return 'Screen 1 — Cover';
+  };
   const seen = new Set();
   const result = [];
   const walker = doc.createTreeWalker(doc.body || doc.documentElement, NodeFilter.SHOW_TEXT, null);
@@ -791,7 +807,7 @@ function extractAllEditableTexts(rawHtml, defaults) {
     if (/^[0-9]{1,2}$/.test(txt) && node.parentElement && /cd-|count|timer/i.test((node.parentElement.className || '') + (node.parentElement.id || ''))) continue;
     if (skip.has(txt) || seen.has(txt)) continue;
     seen.add(txt);
-    result.push(txt);
+    result.push({ text: txt, group: detectGroup(node.parentElement) });
   }
   return result;
 }
@@ -1056,19 +1072,28 @@ function buildEditorFields() {
       <div class="field"><label>Event Time (Optional)</label><input id="edTime" placeholder="e.g. 7:00 PM onwards" /></div>
       <div class="field"><label>Venue</label><input id="edVenue" value="${escapeHtml(d0.venue || 'At Home')}" /></div>
       <div class="field"><label>Address (Optional)</label><input id="edAddress" value="${escapeHtml(d0.addr)}" placeholder="e.g. MG Road, Kochi, Kerala" /></div>
-      ${currentExtraTexts.length ? `
-        <details open style="border:1px solid #eadfd4;border-radius:12px;padding:10px 12px;background:#fffaf5;margin:4px 0;">
-          <summary style="cursor:pointer;font-size:12px;font-weight:800;color:#6a1b2e;">All Other Template Texts (${currentExtraTexts.length})</summary>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-            ${currentExtraTexts.map((txt, idx) => `
-              <div class="field" style="margin:0;">
-                <label style="font-size:10.5px;color:#7a6a6d;">Text ${idx + 1}</label>
-                <textarea data-extra-idx="${idx}" rows="${txt.length > 55 ? 2 : 1}" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid #e6d8cc;font-size:12.5px;font-family:inherit;resize:vertical;">${escapeHtml(txt)}</textarea>
-              </div>
-            `).join('')}
-          </div>
-        </details>
-      ` : ''}
+      ${(() => {
+        if (!currentExtraTexts.length) return '';
+        const groups = new Map();
+        currentExtraTexts.forEach((item, idx) => {
+          const gName = item.group || 'Screen 1 — Cover';
+          if (!groups.has(gName)) groups.set(gName, []);
+          groups.get(gName).push({ text: item.text, idx });
+        });
+        return [...groups.entries()].map(([gName, items]) => `
+          <details open style="border:1px solid #eadfd4;border-radius:12px;padding:10px 12px;background:#fffaf5;margin:4px 0;">
+            <summary style="cursor:pointer;font-size:12px;font-weight:800;color:#6a1b2e;">${escapeHtml(gName)} (${items.length})</summary>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+              ${items.map(it => `
+                <div class="field" style="margin:0;">
+                  <label style="font-size:10.5px;color:#7a6a6d;">${escapeHtml(it.text.slice(0, 32))}</label>
+                  <textarea data-extra-idx="${it.idx}" rows="${it.text.length > 55 ? 2 : 1}" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid #e6d8cc;font-size:12.5px;font-family:inherit;resize:vertical;">${escapeHtml(it.text)}</textarea>
+                </div>
+              `).join('')}
+            </div>
+          </details>
+        `).join('');
+      })()}
       <div class="field">
         <label>Background Music (From Library)</label>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -1328,7 +1353,7 @@ function buildEditorFields() {
       const changedExtra = [];
       $('editorPane').querySelectorAll('textarea[data-extra-idx]').forEach(ta => {
         const idx = parseInt(ta.dataset.extraIdx, 10);
-        const orig = currentExtraTexts[idx];
+        const orig = currentExtraTexts[idx] && currentExtraTexts[idx].text;
         const val = ta.value;
         if (orig && val !== orig) changedExtra.push([orig, val]);
       });
@@ -1487,7 +1512,7 @@ function generateEditedHtml() {
   if (paneEl && currentExtraTexts.length) {
     paneEl.querySelectorAll('textarea[data-extra-idx]').forEach(ta => {
       const idx = parseInt(ta.dataset.extraIdx, 10);
-      const orig = currentExtraTexts[idx];
+      const orig = currentExtraTexts[idx] && currentExtraTexts[idx].text;
       const val = ta.value;
       if (orig && val !== orig) extraPairs.push([orig, escapeHtml(val)]);
     });
