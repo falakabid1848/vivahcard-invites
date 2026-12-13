@@ -467,6 +467,17 @@
 
       <div class="or-divider">OR PAY INSTANTLY ON WEBSITE</div>
 
+      <div id="payShortLinkUpsell" style="display:none;background:linear-gradient(135deg,#fffaf2,#fdf0dc);border:1.5px solid #d4af37;border-radius:14px;padding:12px 14px;font-size:12px;">
+        <div style="font-weight:800;color:#4d091d;margin-bottom:4px;">🔗 Make Your Link Short &amp; Memorable!</div>
+        <div style="color:#6f5d60;font-size:11px;word-break:break-all;margin-bottom:6px;">
+          <strong>Standard link:</strong> <span id="payLongUrlPreview" style="font-family:monospace;"></span>
+        </div>
+        <div style="color:#166534;font-size:12px;font-weight:700;margin-bottom:8px;">
+          ✨ You can reduce this link to: <span id="payShortUrlSuggest" style="text-decoration:underline;"></span>
+        </div>
+        <button type="button" id="btnPickCustomFromPay" class="btn" style="width:100%;padding:8px 12px;border-radius:10px;background:#6a1b2e;color:#fff;font-size:12px;font-weight:800;">Choose Custom Link</button>
+      </div>
+
       <!-- Option 2: Paid UPI QR -->
       <div style="background:#fff;border:1.5px solid #d4af37;border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(200,155,60,0.12);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
@@ -1227,6 +1238,10 @@ function buildEditorFields() {
         try { p.set('ex', btoa(unescape(encodeURIComponent(JSON.stringify(changedExtra))))); } catch {}
       }
       if (activeTab === 'pdf' || activeTab === 'video') p.set('mode', activeTab);
+      if (!($('chkCustomSlug') && $('chkCustomSlug').checked)) {
+        p.set('ref', 'vivahcard-digital-wedding-invitation-studio-standard-public-url');
+        p.set('token', Math.random().toString(36).slice(2) + Date.now().toString(36));
+      }
       pendingCustomUrl = `${BASE}/view.html?${p.toString()}`;
       openPayGateModal(activeTab === 'pdf' ? 'pdf' : activeTab === 'video' ? 'video' : 'link');
     });
@@ -1496,6 +1511,31 @@ async function openPayGateModal(orderType = 'link') {
     $('payBreakCustomRow').style.display = 'none';
   }
   $('payBreakTotalAmt').textContent = `₹${activePrice}`;
+  const upsellEl = $('payShortLinkUpsell');
+  if (upsellEl) {
+    if (!pendingCustomSlug && pendingOrderType === 'link') {
+      const gVal = $('edGroom') ? $('edGroom').value.trim() : '';
+      const bVal = $('edBride') ? $('edBride').value.trim() : '';
+      const suggested = [gVal, bVal].filter(Boolean).join('-weds-').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || 'your-names';
+      $('payLongUrlPreview').textContent = pendingCustomUrl;
+      $('payShortUrlSuggest').textContent = `${BASE}/i/${suggested}`;
+      $('btnPickCustomFromPay').textContent = `Choose Custom Link (/i/${suggested})`;
+      $('btnPickCustomFromPay').onclick = () => {
+        $('payGateModal').classList.remove('open');
+        if ($('chkCustomSlug') && !$('chkCustomSlug').checked && $('btnCustomSlugToggle')) {
+          $('btnCustomSlugToggle').click();
+        }
+        if ($('edCustomSlug')) {
+          $('edCustomSlug').value = suggested;
+          $('edCustomSlug').dispatchEvent(new Event('input'));
+          $('edCustomSlug').focus();
+        }
+      };
+      upsellEl.style.display = 'block';
+    } else {
+      upsellEl.style.display = 'none';
+    }
+  }
   const titles = {
     pdf: ['Download Custom PDF Card', 'Download Free PDF Using Android App', 'Instant Custom PDF via UPI'],
     video: ['Get Your Video Invitation', 'Create Free Video Invite in Android App', 'Instant Video Invitation via UPI'],
