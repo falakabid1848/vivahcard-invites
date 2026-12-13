@@ -613,6 +613,7 @@ loadSitePaymentConfig();
 
 let currentRawHtml = '';
 let currentTemplateDefaults = { title: '', groom: '', bride: '', date: '', venue: '', addr: '' };
+let currentExtraTexts = [];
 
 function extractTemplateDefaults(rawHtml) {
   const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
@@ -656,16 +657,54 @@ function extractTemplateDefaults(rawHtml) {
   };
 }
 
+function extractAllEditableTexts(rawHtml, defaults) {
+  const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+  const skip = new Set();
+  if (defaults) {
+    [defaults.title, defaults.groom, defaults.bride, defaults.date, defaults.venue, defaults.addr].forEach(v => {
+      const s = (v || '').replace(/\s+/g, ' ').trim();
+      if (s) skip.add(s);
+    });
+    if (defaults.groom && defaults.bride) {
+      skip.add(`${defaults.groom} & ${defaults.bride}`);
+      skip.add(`${defaults.groom} &amp; ${defaults.bride}`);
+    }
+  }
+  const seen = new Set();
+  const result = [];
+  const walker = doc.createTreeWalker(doc.body || doc.documentElement, NodeFilter.SHOW_TEXT, null);
+  let node;
+  while ((node = walker.nextNode())) {
+    const tag = node.parentElement ? node.parentElement.tagName.toUpperCase() : '';
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TITLE') continue;
+    const txt = (node.nodeValue || '').replace(/\s+/g, ' ').trim();
+    if (!txt || txt.length < 2) continue;
+    if (/^(DAYS?|HRS?|HOURS?|MINS?|MINUTES?|SECS?|SECONDS?|AM|PM|&|·|\||→|↓|00)$/i.test(txt)) continue;
+    if (/^[0-9]{1,2}$/.test(txt) && node.parentElement && /cd-|count|timer/i.test((node.parentElement.className || '') + (node.parentElement.id || ''))) continue;
+    if (skip.has(txt) || seen.has(txt)) continue;
+    seen.add(txt);
+    result.push(txt);
+  }
+  return result;
+}
+
 function replaceTextOutsideTags(htmlStr, pairs) {
-  const valid = pairs.filter(p => p[0] && p[0].length >= 2 && p[1] && p[0] !== p[1]).sort((a, b) => b[0].length - a[0].length);
+  const valid = pairs.filter(p => p[0] && p[1] !== undefined && p[1] !== null && p[1] !== '' && p[0] !== p[1]).sort((a, b) => b[0].length - a[0].length);
   if (!valid.length) return htmlStr;
   const parts = htmlStr.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<[^>]+>)/gi);
   for (let i = 0; i < parts.length; i += 2) {
     let chunk = parts[i];
     if (!chunk || !chunk.trim()) continue;
     for (const [orig, repl] of valid) {
-      if (chunk.includes(orig)) {
+      if (orig.length < 3) {
+        if (chunk.trim() === orig) {
+          chunk = chunk.replace(orig, repl);
+        }
+      } else if (chunk.includes(orig)) {
         chunk = chunk.split(orig).join(repl);
+      } else {
+        const normChunk = chunk.replace(/\s+/g, ' ').trim();
+        if (normChunk === orig) chunk = repl;
       }
     }
     parts[i] = chunk;
@@ -899,6 +938,7 @@ function buildEditorFields() {
     });
   } else {
     currentTemplateDefaults = extractTemplateDefaults(currentRawHtml);
+    currentExtraTexts = extractAllEditableTexts(currentRawHtml, currentTemplateDefaults);
     const d0 = currentTemplateDefaults;
     pane.innerHTML = `
       <div class="field"><label>Title / Occasion</label><input id="edTitle" value="${escapeHtml(d0.title || 'Marriage Reception')}" /></div>
@@ -908,6 +948,19 @@ function buildEditorFields() {
       <div class="field"><label>Event Time (Optional)</label><input id="edTime" placeholder="e.g. 7:00 PM onwards" /></div>
       <div class="field"><label>Venue</label><input id="edVenue" value="${escapeHtml(d0.venue || 'At Home')}" /></div>
       <div class="field"><label>Address (Optional)</label><input id="edAddress" value="${escapeHtml(d0.addr)}" placeholder="e.g. MG Road, Kochi, Kerala" /></div>
+      ${currentExtraTexts.length ? `
+        <details open style="border:1px solid #eadfd4;border-radius:12px;padding:10px 12px;background:#fffaf5;margin:4px 0;">
+          <summary style="cursor:pointer;font-size:12px;font-weight:800;color:#6a1b2e;">All Other Template Texts (${currentExtraTexts.length})</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+            ${currentExtraTexts.map((txt, idx) => `
+              <div class="field" style="margin:0;">
+                <label style="font-size:10.5px;color:#7a6a6d;">Text ${idx + 1}</label>
+                <textarea data-extra-idx="${idx}" rows="${txt.length > 55 ? 2 : 1}" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid #e6d8cc;font-size:12.5px;font-family:inherit;resize:vertical;">${escapeHtml(txt)}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        </details>
+      ` : ''}
       <div class="field">
         <label>Background Music (From Library)</label>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -964,6 +1017,7 @@ function buildEditorFields() {
       </div>
     `;
     ['edTitle','edGroom','edBride','edDate','edTime','edVenue','edAddress'].forEach(id => $(id).addEventListener('input', updatePreviewFrame));
+    pane.querySelectorAll('textarea[data-extra-idx]').forEach(ta => ta.addEventListener('input', updatePreviewFrame));
     $('edMusic').addEventListener('change', (e) => {
       const val = e.target.value;
       if (previewAudioObj) { previewAudioObj.pause(); previewAudioObj = null; }
@@ -1156,6 +1210,16 @@ function buildEditorFields() {
       if (currentColorTheme) p.set('th', currentColorTheme);
       if (currentIncludeRsvp) p.set('r', '1');
       if (currentRemoveWatermark) p.set('w', '1');
+      const changedExtra = [];
+      $('editorPane').querySelectorAll('textarea[data-extra-idx]').forEach(ta => {
+        const idx = parseInt(ta.dataset.extraIdx, 10);
+        const orig = currentExtraTexts[idx];
+        const val = ta.value;
+        if (orig && val !== orig) changedExtra.push([orig, val]);
+      });
+      if (changedExtra.length) {
+        try { p.set('ex', btoa(unescape(encodeURIComponent(JSON.stringify(changedExtra))))); } catch {}
+      }
       if (activeTab === 'pdf' || activeTab === 'video') p.set('mode', activeTab);
       pendingCustomUrl = `${BASE}/view.html?${p.toString()}`;
       openPayGateModal(activeTab === 'pdf' ? 'pdf' : activeTab === 'video' ? 'video' : 'link');
@@ -1295,15 +1359,26 @@ function generateEditedHtml() {
       return o + (newD && newV ? `${newD} · ${newV}` : newD || newV) + rest;
     });
   }
-  if (currentTemplateDefaults) {
-    const def = currentTemplateDefaults;
+  const extraPairs = [];
+  const paneEl = $('editorPane');
+  if (paneEl && currentExtraTexts.length) {
+    paneEl.querySelectorAll('textarea[data-extra-idx]').forEach(ta => {
+      const idx = parseInt(ta.dataset.extraIdx, 10);
+      const orig = currentExtraTexts[idx];
+      const val = ta.value;
+      if (orig && val !== orig) extraPairs.push([orig, escapeHtml(val)]);
+    });
+  }
+  if (currentTemplateDefaults || extraPairs.length) {
+    const def = currentTemplateDefaults || {};
     out = replaceTextOutsideTags(out, [
       [def.groom, g],
       [def.bride, b],
       [def.title, t],
       [def.date, d],
       [def.venue, v],
-      [def.addr, addr]
+      [def.addr, addr],
+      ...extraPairs
     ]);
   }
   if (currentCustomPhoto) {

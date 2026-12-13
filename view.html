@@ -205,21 +205,43 @@
     });
   }
   {
+    let extraPairs = [];
+    try {
+      const exRaw = params.get('ex');
+      if (exRaw) {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(exRaw))));
+        if (Array.isArray(parsed)) {
+          extraPairs = parsed
+            .filter(p => Array.isArray(p) && p.length === 2 && p[0] && p[1] !== undefined && p[1] !== '' && p[0] !== p[1])
+            .map(p => [p[0], esc(p[1])]);
+        }
+      }
+    } catch {}
     const pairs = [
       [origDef.groom, g],
       [origDef.bride, b],
       [origDef.title, t],
       [origDef.date, d],
       [origDef.venue, v],
-      [origDef.addr, addr]
-    ].filter(p => p[0] && p[0].length >= 2 && p[1] && p[0] !== p[1]).sort((a, b) => b[0].length - a[0].length);
+      [origDef.addr, addr],
+      ...extraPairs
+    ].filter(p => p[0] && p[1] !== undefined && p[1] !== '' && p[0] !== p[1]).sort((a, b) => b[0].length - a[0].length);
     if (pairs.length) {
       const parts = html.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<[^>]+>)/gi);
       for (let i = 0; i < parts.length; i += 2) {
         let chunk = parts[i];
         if (!chunk || !chunk.trim()) continue;
         for (const [orig, repl] of pairs) {
-          if (chunk.includes(orig)) chunk = chunk.split(orig).join(repl);
+          if (orig.length < 3) {
+            if (chunk.trim() === orig) {
+              chunk = chunk.replace(orig, repl);
+            }
+          } else if (chunk.includes(orig)) {
+            chunk = chunk.split(orig).join(repl);
+          } else {
+            const normChunk = chunk.replace(/\s+/g, ' ').trim();
+            if (normChunk === orig) chunk = repl;
+          }
         }
         parts[i] = chunk;
       }
