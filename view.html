@@ -20,6 +20,39 @@
   }
   const base = 'https://vivahcard.online';
   const rawBase = 'https://raw.githubusercontent.com/falakabid1848/vivahcard-invites/main';
+  const expTs = Number(params.get('exp') || 0);
+  const tslug = (params.get('tslug') || '').replace(/[^a-z0-9-]/gi, '').toLowerCase();
+  if (expTs > 0 && Date.now() > expTs) {
+    let isVerified = false;
+    try {
+      let plist = [];
+      try {
+        const pr = await fetch(`${base}/payments.json?t=${Date.now()}`);
+        if (pr.ok) plist = await pr.json();
+      } catch {}
+      if (!Array.isArray(plist) || !plist.length) {
+        try {
+          const pr2 = await fetch(`${rawBase}/payments.json?t=${Date.now()}`);
+          if (pr2.ok) plist = await pr2.json();
+        } catch {}
+      }
+      const pidVal = (params.get('pid') || '').trim();
+      isVerified = Array.isArray(plist) && plist.some(r => {
+        if (!r || r.deleted || r.status !== 'verified') return false;
+        if (pidVal && r.id === pidVal) return true;
+        if (tslug && (String(r.requestedSlug || '').toLowerCase() === tslug || String(r.shortUrl || '').toLowerCase().replace(/\/+$/, '').endsWith('/i/' + tslug))) return true;
+        return false;
+      });
+    } catch {}
+    if (!isVerified) {
+      if (tslug && window.top === window.self) {
+        window.location.replace(`${base}/i/${tslug}`);
+        return;
+      }
+      document.getElementById('loading').innerHTML = `<div style="text-align:center;max-width:360px;padding:24px;background:#fffaf5;color:#2b1d20;border-radius:18px;border:1.5px solid #d4af37;"><strong>⏳ 3-Day Free Trial Expired</strong><p style="font-size:13px;color:#5c4b4e;margin:10px 0 14px;">Please complete payment to reactivate this invitation.</p><a href="${tslug ? `${base}/i/${tslug}` : `${base}/`}" target="_top" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#6a1b2e;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">Pay &amp; Reactivate</a></div>`;
+      return;
+    }
+  }
   let html = '';
   try {
     const r = await fetch(`${base}/cards/${encodeURIComponent(tpl)}.html?t=${Date.now()}`);

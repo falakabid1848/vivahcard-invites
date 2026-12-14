@@ -516,6 +516,8 @@
     <input class="search-input" id="searchInput" type="text" placeholder="Search wedding, birthday, house warming..." />
   </div>
 
+  <div id="myWebsitesSection" style="display:none;margin-bottom:18px;background:#fff;border:1.5px solid #d4af37;border-radius:16px;padding:14px 16px;box-shadow:0 8px 24px rgba(106,27,46,0.08);"></div>
+
   <div class="tabs">
     <button class="tab-btn active" data-tab="link" id="tabLink">🔗 Websites</button>
     <button class="tab-btn" data-tab="pdf" id="tabPdf">📄 PDF</button>
@@ -1254,8 +1256,8 @@ function buildEditorFields() {
         <button class="btn primary" id="btnGenCustomUrl">${activeTab === 'pdf' ? 'Download PDF' : activeTab === 'video' ? 'Create Video' : 'Create Link'}</button>
       </div>
     `;
-    ['edTitle','edGroom','edBride','edDate','edTime','edVenue','edAddress'].forEach(id => $(id).addEventListener('input', updatePreviewFrame));
-    pane.querySelectorAll('textarea[data-extra-idx]').forEach(ta => ta.addEventListener('input', updatePreviewFrame));
+    ['edTitle','edGroom','edBride','edDate','edTime','edVenue','edAddress'].forEach(id => $(id).addEventListener('input', () => { updatePreviewFrame(); saveLastEditedDraft(); }));
+    pane.querySelectorAll('textarea[data-extra-idx]').forEach(ta => ta.addEventListener('input', () => { updatePreviewFrame(); saveLastEditedDraft(); }));
     $('edMusic').addEventListener('change', (e) => {
       const val = e.target.value;
       if (previewAudioObj) { previewAudioObj.pause(); previewAudioObj = null; }
@@ -1320,6 +1322,21 @@ function buildEditorFields() {
         const r2 = await fetch(`https://ntfy.sh/${PAY_TOPIC}/json?poll=1&since=all`);
         if (r2.ok) {
           (await r2.text()).split('\n').forEach(line => {
+            if (!line.trim()) return;
+            try {
+              const ev = JSON.parse(line);
+              if (ev.event === 'message' && ev.message) {
+                const p = JSON.parse(ev.message);
+                if (p && p.requestedSlug) set.add(sanitizeSlug(p.requestedSlug));
+              }
+            } catch {}
+          });
+        }
+      } catch {}
+      try {
+        const r3 = await fetch(`https://ntfy.sh/vivahcard_trial_v1/json?poll=1&since=all`);
+        if (r3.ok) {
+          (await r3.text()).split('\n').forEach(line => {
             if (!line.trim()) return;
             try {
               const ev = JSON.parse(line);
@@ -1471,6 +1488,14 @@ function buildEditorFields() {
         p.set('token', Math.random().toString(36).slice(2) + Date.now().toString(36));
       }
       pendingCustomUrl = `${BASE}/view.html?${p.toString()}`;
+      if (activeTab === 'link' && !localStorage.getItem('vc_web_trial_used_v1')) {
+        if ($('chkCustomSlug') && $('chkCustomSlug').checked && pendingCustomSlug) {
+          await activateFreeWebTrial(pendingCustomSlug, pendingCustomUrl);
+          return;
+        }
+        openCustomUrlOfferModal();
+        return;
+      }
       if (activeTab === 'link' && !($('chkCustomSlug') && $('chkCustomSlug').checked)) {
         openCustomUrlOfferModal();
         return;
@@ -1730,8 +1755,10 @@ function openCustomUrlOfferModal() {
   const gVal = $('edGroom') ? $('edGroom').value.trim() : '';
   const bVal = $('edBride') ? $('edBride').value.trim() : '';
   const suggested = [gVal, bVal].filter(Boolean).join('-weds-').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || 'your-names';
+  const isTrialAvail = !localStorage.getItem('vc_web_trial_used_v1');
   $('offerLongUrlText').textContent = pendingCustomUrl;
-  $('offerShortPricePill').textContent = `+ ₹${siteCustomUrlPriceInr}`;
+  $('offerShortPricePill').textContent = isTrialAvail ? 'FREE (3-Day Trial)' : `+ ₹${siteCustomUrlPriceInr}`;
+  $('btnAcceptCustomOffer').textContent = isTrialAvail ? '🎁 Start 3-Day Free Trial' : 'Claim Custom Link';
   $('offerSlugInput').value = suggested;
   $('offerShortPreview').textContent = `${BASE}/i/${suggested}`;
   $('offerSlugStatus').textContent = '';
@@ -1800,9 +1827,21 @@ $('btnAcceptCustomOffer').addEventListener('click', async () => {
   if ($('edCustomSlug')) $('edCustomSlug').value = $('offerSlugInput').value;
   pendingCustomSlug = $('offerSlugInput').value;
   $('customUrlOfferModal').classList.remove('open');
+  if (!localStorage.getItem('vc_web_trial_used_v1')) {
+    await activateFreeWebTrial(pendingCustomSlug, pendingCustomUrl);
+    return;
+  }
   openPayGateModal('link');
 });
-$('btnSkipCustomOffer').addEventListener('click', () => {
+$('btnSkipCustomOffer').addEventListener('click', async () => {
+  if (!localStorage.getItem('vc_web_trial_used_v1')) {
+    const gVal = $('edGroom') ? $('edGroom').value.trim() : '';
+    const bVal = $('edBride') ? $('edBride').value.trim() : '';
+    const autoSlug = ([gVal, bVal].filter(Boolean).join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'invite') + '-' + Date.now().toString(36).slice(-4);
+    $('customUrlOfferModal').classList.remove('open');
+    await activateFreeWebTrial(autoSlug, pendingCustomUrl);
+    return;
+  }
   pendingCustomSlug = '';
   customSlugAvailable = false;
   $('customUrlOfferModal').classList.remove('open');
@@ -1967,6 +2006,23 @@ $('btnSubmitPayment').addEventListener('click', async () => {
     const orderDesc = pendingOrderType === 'video' ? 'custom Video Invitation' : pendingOrderType === 'pdf' ? 'custom PDF Card' : 'custom invitation link';
     $('paySuccessText').innerHTML = `Your Transaction ID (<strong>${escapeHtml(txId)}</strong>) has been recorded.<br/>Once verified, your ${orderDesc} will be sent to WhatsApp <strong>${escapeHtml(whatsapp)}</strong>.`;
     $('paySuccessBox').style.display = 'block';
+    if (pendingOrderType === 'link') {
+      const gVal = $('edGroom') ? $('edGroom').value.trim() : '';
+      const bVal = $('edBride') ? $('edBride').value.trim() : '';
+      saveCreatedWebsite({
+        id: record.id,
+        tplSlug: record.slug,
+        title: currentCard ? currentCard.title : 'Wedding Invitation',
+        couple: [gVal, bVal].filter(Boolean).join(' & ') || (currentCard ? currentCard.title : 'My Invitation'),
+        requestedSlug: record.requestedSlug,
+        shortUrl: record.requestedSlug ? `${BASE}/i/${record.requestedSlug}` : record.customUrl,
+        customUrl: record.customUrl,
+        createdAt: record.createdAt,
+        expiresAt: 0,
+        isTrial: false,
+        status: 'pending'
+      });
+    }
     $('payTxId').value = '';
     $('payHolderName').value = '';
     $('payWhatsapp').value = '';
@@ -2012,9 +2068,211 @@ function trackSiteVisit(page, tpl) {
   } catch {}
 }
 
+const TRIAL_TOPIC = 'vivahcard_trial_v1';
+const DRAFT_KEY = 'vc_last_edited_v1';
+const CREATED_KEY = 'vc_created_websites_v1';
+const TRIAL_USED_KEY = 'vc_web_trial_used_v1';
+
+function saveLastEditedDraft() {
+  if (!currentCard) return;
+  try {
+    const extra = {};
+    $('editorPane').querySelectorAll('textarea[data-extra-idx]').forEach(ta => {
+      extra[ta.dataset.extraIdx] = ta.value;
+    });
+    const draft = {
+      slug: currentCard.slug,
+      title: $('edTitle') ? $('edTitle').value : '',
+      groom: $('edGroom') ? $('edGroom').value : '',
+      bride: $('edBride') ? $('edBride').value : '',
+      date: $('edDate') ? $('edDate').value : '',
+      time: $('edTime') ? $('edTime').value : '',
+      venue: $('edVenue') ? $('edVenue').value : '',
+      address: $('edAddress') ? $('edAddress').value : '',
+      music: $('edMusic') ? $('edMusic').value : '',
+      customSlug: $('edCustomSlug') ? $('edCustomSlug').value : '',
+      extra,
+      updatedAt: Date.now()
+    };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    renderMyWebsitesSection();
+  } catch {}
+}
+
+function saveCreatedWebsite(entry) {
+  try {
+    const list = JSON.parse(localStorage.getItem(CREATED_KEY) || '[]');
+    const idx = list.findIndex(x => (entry.requestedSlug && x.requestedSlug === entry.requestedSlug) || x.id === entry.id);
+    if (idx >= 0) list[idx] = Object.assign({}, list[idx], entry);
+    else list.unshift(entry);
+    localStorage.setItem(CREATED_KEY, JSON.stringify(list.slice(0, 10)));
+    renderMyWebsitesSection();
+  } catch {}
+}
+
+function formatRemaining(ms) {
+  if (ms <= 0) return 'Expired';
+  const d = Math.floor(ms / 86400000);
+  const h = Math.floor((ms % 86400000) / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  if (d > 0) return `${d}d ${h}h left`;
+  if (h > 0) return `${h}h ${m}m left`;
+  return `${Math.max(1, m)}m left`;
+}
+
+async function renderMyWebsitesSection() {
+  const sec = $('myWebsitesSection');
+  if (!sec) return;
+  let draft = null;
+  let created = [];
+  try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch {}
+  try { created = JSON.parse(localStorage.getItem(CREATED_KEY) || '[]'); } catch {}
+  if (!draft && (!Array.isArray(created) || !created.length)) {
+    sec.style.display = 'none';
+    return;
+  }
+  let verifiedMap = {};
+  try {
+    const r = await fetch(`${BASE}/payments.json?t=${Date.now()}`);
+    if (r.ok) {
+      const arr = await r.json();
+      if (Array.isArray(arr)) {
+        arr.forEach(p => {
+          if (p && !p.deleted && p.status === 'verified') {
+            if (p.requestedSlug) verifiedMap[String(p.requestedSlug).toLowerCase()] = true;
+            if (p.id) verifiedMap[p.id] = true;
+          }
+        });
+      }
+    }
+  } catch {}
+
+  let html = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap;"><strong style="font-size:14px;color:#4d091d;">📌 My Websites &amp; Last Edited</strong><span style="font-size:11px;color:#6f5d60;">Saved on this device</span></div>`;
+  if (draft && draft.slug) {
+    const dTitle = [draft.groom, draft.bride].filter(Boolean).join(' & ') || draft.title || draft.slug;
+    html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fdf8f3;border:1px solid #e6d8cc;margin-bottom:${created.length ? '8px' : '0'};">
+      <div style="font-size:12.5px;"><strong>Last Edited:</strong> ${escapeHtml(dTitle)} <span style="color:#6f5d60;font-size:11px;">(${new Date(draft.updatedAt).toLocaleString()})</span></div>
+      <button type="button" class="theme-chip active" id="btnResumeLastDraft">Continue Editing</button>
+    </div>`;
+  }
+  if (Array.isArray(created) && created.length) {
+    html += created.map((w, idx) => {
+      const isVer = verifiedMap[String(w.requestedSlug || '').toLowerCase()] || verifiedMap[w.id];
+      const rem = w.isTrial && w.expiresAt ? Number(w.expiresAt) - Date.now() : 0;
+      const badge = isVer
+        ? `<span style="padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:700;">✓ Active</span>`
+        : w.isTrial
+          ? (rem > 0
+              ? `<span style="padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:700;">⏳ Trial: ${formatRemaining(rem)}</span>`
+              : `<span style="padding:2px 8px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:700;">🔴 Trial Expired</span>`)
+          : `<span style="padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#075985;font-size:11px;font-weight:700;">🕒 Pending Approval</span>`;
+      const showPay = !isVer && w.isTrial;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fffaf5;border:1px solid #e6d8cc;margin-top:6px;">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:13px;font-weight:700;color:#4d091d;">${escapeHtml(w.couple || w.title || 'My Website')} ${badge}</div>
+          <div style="font-size:11.5px;color:#6a1b2e;word-break:break-all;">${escapeHtml(w.shortUrl || w.customUrl)}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <a href="${escapeHtml(w.shortUrl || w.customUrl)}" target="_blank" rel="noopener" class="theme-chip" style="text-decoration:none;">Open</a>
+          <button type="button" class="theme-chip" onclick="navigator.clipboard.writeText('${escapeHtml(w.shortUrl || w.customUrl)}');this.textContent='Copied!';">Copy</button>
+          ${showPay ? `<button type="button" class="theme-chip active" onclick="payForSavedWebsite(${idx})">Pay &amp; Keep Alive</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+  sec.innerHTML = html;
+  sec.style.display = 'block';
+  const resumeBtn = $('btnResumeLastDraft');
+  if (resumeBtn && draft) {
+    resumeBtn.onclick = async () => {
+      const card = allCards.find(c => c.slug === draft.slug);
+      if (!card) return;
+      await openCustomizer(card);
+      if ($('edTitle') && draft.title) $('edTitle').value = draft.title;
+      if ($('edGroom') && draft.groom) $('edGroom').value = draft.groom;
+      if ($('edBride') && draft.bride) $('edBride').value = draft.bride;
+      if ($('edDate') && draft.date) $('edDate').value = draft.date;
+      if ($('edTime') && draft.time) $('edTime').value = draft.time;
+      if ($('edVenue') && draft.venue) $('edVenue').value = draft.venue;
+      if ($('edAddress') && draft.address) $('edAddress').value = draft.address;
+      if ($('edMusic') && draft.music) $('edMusic').value = draft.music;
+      if (draft.extra) {
+        Object.keys(draft.extra).forEach(k => {
+          const ta = document.querySelector(`textarea[data-extra-idx="${k}"]`);
+          if (ta) ta.value = draft.extra[k];
+        });
+      }
+      updatePreviewFrame();
+    };
+  }
+}
+
+window.payForSavedWebsite = function(idx) {
+  try {
+    const created = JSON.parse(localStorage.getItem(CREATED_KEY) || '[]');
+    const w = created[idx];
+    if (!w) return;
+    pendingCustomSlug = w.requestedSlug || '';
+    pendingCustomUrl = String(w.customUrl || '').replace(/([?&])exp=[^&]*/g, '$1').replace(/([?&])tslug=[^&]*/g, '$1').replace(/[?&]$/, '');
+    currentCard = allCards.find(c => c.slug === w.tplSlug) || currentCard;
+    openPayGateModal('link');
+  } catch {}
+};
+
+async function activateFreeWebTrial(slug, baseViewUrl) {
+  const cleanSlug = String(slug || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || ('invite-' + Date.now().toString(36).slice(-4));
+  const trialId = 'trial_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  const expiresAt = Date.now() + 3 * 24 * 60 * 60 * 1000;
+  const trialViewUrl = `${baseViewUrl}${baseViewUrl.includes('?') ? '&' : '?'}exp=${expiresAt}&tslug=${encodeURIComponent(cleanSlug)}`;
+  const shortUrl = `${BASE}/i/${cleanSlug}`;
+  const gVal = $('edGroom') ? $('edGroom').value.trim() : '';
+  const bVal = $('edBride') ? $('edBride').value.trim() : '';
+  const couple = [gVal, bVal].filter(Boolean).join(' & ') || (currentCard ? currentCard.title : 'Wedding Invitation');
+  const payload = {
+    id: trialId,
+    slug: currentCard ? currentCard.slug : '',
+    requestedSlug: cleanSlug,
+    customUrl: trialViewUrl,
+    shortUrl,
+    couple,
+    createdAt: Date.now(),
+    expiresAt,
+    status: 'trial'
+  };
+  try {
+    await fetch(`https://ntfy.sh/${TRIAL_TOPIC}`, {
+      method: 'POST',
+      headers: { 'Title': `3-Day Trial: ${cleanSlug}` },
+      body: JSON.stringify(payload)
+    });
+  } catch {}
+  localStorage.setItem(TRIAL_USED_KEY, '1');
+  saveLastEditedDraft();
+  saveCreatedWebsite({
+    id: trialId,
+    tplSlug: payload.slug,
+    title: currentCard ? currentCard.title : 'Wedding Invitation',
+    couple,
+    requestedSlug: cleanSlug,
+    shortUrl,
+    customUrl: trialViewUrl,
+    createdAt: payload.createdAt,
+    expiresAt,
+    isTrial: true,
+    status: 'trial'
+  });
+  if ($('customUrlOutput') && $('customUrlBox')) {
+    $('customUrlOutput').value = shortUrl;
+    if ($('btnOpenCustomUrl')) $('btnOpenCustomUrl').href = shortUrl;
+    $('customUrlBox').style.display = 'block';
+  }
+  alert(`🎉 3-Day Free Trial Activated!\n\nYour custom website link is live now:\n${shortUrl}\n\nValid for 3 days (until ${new Date(expiresAt).toLocaleString()}). After 3 days, complete payment on the link to keep it active permanently.`);
+}
+
 renderCategories();
 loadAdBanners();
 loadCards();
+renderMyWebsitesSection();
 trackSiteVisit('home', 'homepage');
 </script>
 </body>

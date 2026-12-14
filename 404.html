@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VivahCard — Wedding Invitation</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #1a0f12; color: #2b1d20;
+  }
+  iframe {
+    position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff;
+  }
+  .wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: radial-gradient(circle at top, #3b1320, #16090c);
+  }
+  .card {
+    width: 100%; max-width: 440px; background: #fffaf5; border-radius: 20px;
+    border: 1.5px solid #d4af37; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  }
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+    font-size: 11px; font-weight: 800; margin-bottom: 10px;
+  }
+  h1 { margin: 0 0 6px; font-size: 20px; color: #5b0f21; }
+  p { margin: 0 0 14px; font-size: 13px; color: #5c4b4e; line-height: 1.5; }
+  .qr-box {
+    text-align: center; background: #f8efe4; border: 1px solid #e6d8cc;
+    border-radius: 14px; padding: 14px; margin-bottom: 14px;
+  }
+  .qr-box img { width: 176px; height: 176px; border-radius: 8px; display: block; margin: 0 auto 8px; }
+  .upi-pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px;
+    background: #fff; border: 1px solid #d4af37; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .copy-btn {
+    border: none; background: #6a1b2e; color: #fff; border-radius: 999px;
+    padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .upi-apps { display: none; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
+  .upi-apps a {
+    padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; text-decoration: none;
+  }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 11.5px; font-weight: 700; color: #5c4b4e; margin-bottom: 4px; }
+  .field input {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #e6d8cc;
+    font-size: 13px; background: #fff; outline: none;
+  }
+  .btn {
+    width: 100%; padding: 12px 16px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, #7b1e32, #530e1f); color: #fff;
+    font-size: 13.5px; font-weight: 800; cursor: pointer;
+  }
+  .btn.green { background: linear-gradient(135deg, #16a34a, #15803d); margin-top: 10px; }
+  .err { color: #b91c1c; font-size: 12px; font-weight: 700; margin-bottom: 8px; display: none; }
+  .ok {
+    display: none; background: #f0fdf4; border: 1px solid #86efac; border-radius: 12px;
+    padding: 14px; text-align: center; color: #166534; font-size: 13px; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div id="app" class="wrap">
+  <div class="card" style="text-align:center;color:#5b0f21;font-weight:700;">Loading invitation...</div>
+</div>
+<script>
+(async function() {
+  const BASE = 'https://vivahcard.online';
+  const RAW = 'https://raw.githubusercontent.com/falakabid1848/vivahcard-invites/main';
+  const TRIAL_TOPIC = 'vivahcard_trial_v1';
+  const PAY_TOPIC = 'vivahcard_pay_8633936066750748';
+  const app = document.getElementById('app');
+
+  const m = window.location.pathname.match(/^\/i\/([a-z0-9-]+)\/?$/i);
+  if (!m) {
+    app.innerHTML = `<div class="card" style="text-align:center;"><h1>Invitation Not Found</h1><p>This link may have moved or expired.</p><a href="${BASE}/" class="btn" style="display:inline-block;text-decoration:none;">Create Invitation on VivahCard</a></div>`;
+    return;
+  }
+  const slug = m[1].toLowerCase();
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  async function loadPayments() {
+    try {
+      const r = await fetch(`${BASE}/payments.json?t=${Date.now()}`);
+      if (r.ok) return await r.json();
+    } catch {}
+    try {
+      const r2 = await fetch(`${RAW}/payments.json?t=${Date.now()}`);
+      if (r2.ok) return await r2.json();
+    } catch {}
+    return [];
+  }
+
+  async function loadTrials() {
+    const list = [];
+    try {
+      const r = await fetch(`https://ntfy.sh/${TRIAL_TOPIC}/json?poll=1&since=all`);
+      if (r.ok) {
+        (await r.text()).split('\n').forEach(line => {
+          if (!line.trim()) return;
+          try {
+            const ev = JSON.parse(line);
+            if (ev.event === 'message' && ev.message) list.push(JSON.parse(ev.message));
+          } catch {}
+        });
+      }
+    } catch {}
+    return list;
+  }
+
+  async function loadConfig() {
+    try {
+      const r = await fetch(`${BASE}/app_config.json?t=${Date.now()}`);
+      if (r.ok) return await r.json();
+    } catch {}
+    return {};
+  }
+
+  function mountIframe(url, title) {
+    document.body.innerHTML = `<iframe src="${esc(url)}" allow="autoplay; fullscreen" title="${esc(title || 'VivahCard Invitation')}"></iframe>`;
+  }
+
+  const payments = await loadPayments();
+  const verified = Array.isArray(payments) && payments.find(r => {
+    if (!r || r.deleted || r.status !== 'verified') return false;
+    const rs = String(r.requestedSlug || '').toLowerCase();
+    const su = String(r.shortUrl || '').toLowerCase().replace(/\/+$/, '');
+    return rs === slug || su.endsWith('/i/' + slug);
+  });
+
+  if (verified && verified.customUrl) {
+    let url = verified.customUrl;
+    if (verified.id && url.indexOf('pid=') === -1) {
+      url += (url.indexOf('?') >= 0 ? '&' : '?') + 'pid=' + encodeURIComponent(verified.id);
+    }
+    mountIframe(url, verified.couple || 'VivahCard Invitation');
+    return;
+  }
+
+  const trials = await loadTrials();
+  const matchingTrials = trials.filter(t => String(t.requestedSlug || '').toLowerCase() === slug);
+  matchingTrials.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const trial = matchingTrials[0];
+
+  if (!trial || !trial.customUrl) {
+    app.innerHTML = `<div class="card" style="text-align:center;"><h1>Invitation Not Found</h1><p>This custom link does not exist or has been removed.</p><a href="${BASE}/" class="btn" style="display:inline-block;text-decoration:none;">Visit VivahCard</a></div>`;
+    return;
+  }
+
+  if (Date.now() < Number(trial.expiresAt || 0)) {
+    mountIframe(trial.customUrl, trial.couple || 'VivahCard Invitation');
+    return;
+  }
+
+  // Trial Expired -> Show Payment Popup & UPI QR to keep the same website alive
+  const cfg = await loadConfig();
+  const upiId = (cfg.upiId || '').trim();
+  const payee = (cfg.upiPayeeName || 'VivahCard').trim();
+  const basePrice = Number(cfg.upiPriceInr) > 0 ? Number(cfg.upiPriceInr) : 299;
+  const customFee = Number(cfg.upiCustomUrlPriceInr) >= 0 ? Number(cfg.upiCustomUrlPriceInr) : 99;
+  const amount = basePrice + customFee;
+  const note = `VivahCard Reactivate ${slug}`;
+  const upiQuery = `pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payee)}&am=${encodeURIComponent(amount)}&cu=INR&tn=${encodeURIComponent(note)}`;
+  const upiUri = `upi://pay?${upiQuery}`;
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="badge">⏳ 3-Day Free Trial Expired</div>
+      <h1>Reactivate Your Wedding Website</h1>
+      <p>Your 3-day free trial for <strong>vivahcard.online/i/${esc(slug)}</strong> has ended. Complete payment of <strong>₹${amount}</strong> below — once approved by admin, this exact link goes live permanently.</p>
+      ${upiId ? `
+      <div class="qr-box">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}" alt="UPI QR" />
+        <div class="upi-pill">
+          <span>UPI: ${esc(upiId)}</span>
+          <button type="button" class="copy-btn" id="copyUpi">Copy</button>
+        </div>
+        <button type="button" class="btn green" id="toggleUpiApps">⚡ Pay Directly via UPI App ▾</button>
+        <div class="upi-apps" id="upiApps">
+          <a href="tez://upi/pay?${upiQuery}" style="background:#fff;border:1px solid #d1d5db;color:#111;">GPay</a>
+          <a href="phonepe://pay?${upiQuery}" style="background:#5f259f;color:#fff;">PhonePe</a>
+          <a href="paytmmp://pay?${upiQuery}" style="background:#00baf2;color:#fff;">Paytm</a>
+          <a href="bhim://upi/pay?${upiQuery}" style="background:#f97316;color:#fff;">BHIM</a>
+          <a href="${upiUri}" style="background:#f3f4f6;border:1px solid #d1d5db;color:#374151;">Other UPI</a>
+        </div>
+      </div>` : `<p style="color:#b91c1c;font-weight:700;">UPI ID not configured yet.</p>`}
+      <div id="payForm">
+        <div class="field"><label>Transaction ID / UTR Number *</label><input id="txId" placeholder="e.g. 412345678901" /></div>
+        <div class="field"><label>Account Holder Name *</label><input id="holder" placeholder="Name on bank / UPI account" /></div>
+        <div class="field"><label>WhatsApp Number *</label><input id="wa" type="tel" placeholder="e.g. 9876543210" /></div>
+        <div class="err" id="errMsg"></div>
+        <button type="button" class="btn" id="submitPay">Submit Payment to Reactivate</button>
+      </div>
+      <div class="ok" id="okBox">
+        <strong>✓ Payment Submitted!</strong><br/>
+        Once admin approves your payment, <strong>vivahcard.online/i/${esc(slug)}</strong> will be live permanently.<br/>
+        <button type="button" class="btn" style="margin-top:10px;" onclick="location.reload()">Refresh Website Status</button>
+      </div>
+    </div>
+  `;
+
+  if (upiId) {
+    document.getElementById('copyUpi').onclick = async () => {
+      try { await navigator.clipboard.writeText(upiId); document.getElementById('copyUpi').textContent = 'Copied!'; } catch {}
+    };
+    document.getElementById('toggleUpiApps').onclick = () => {
+      const el = document.getElementById('upiApps');
+      el.style.display = el.style.display === 'flex' ? 'none' : 'flex';
+    };
+  }
+
+  document.getElementById('submitPay').onclick = async () => {
+    const txId = document.getElementById('txId').value.trim();
+    const holderName = document.getElementById('holder').value.trim();
+    const whatsapp = document.getElementById('wa').value.trim();
+    const errEl = document.getElementById('errMsg');
+    errEl.style.display = 'none';
+    if (txId.length < 6) { errEl.textContent = 'Please enter a valid Transaction ID / UTR.'; errEl.style.display = 'block'; return; }
+    if (holderName.length < 2) { errEl.textContent = 'Please enter the account holder name.'; errEl.style.display = 'block'; return; }
+    if (whatsapp.replace(/\D/g, '').length < 10) { errEl.textContent = 'Please enter a valid 10-digit WhatsApp number.'; errEl.style.display = 'block'; return; }
+
+    const btn = document.getElementById('submitPay');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    const cleanUrl = trial.customUrl.replace(/([?&])exp=[^&]*/g, '$1').replace(/([?&])tslug=[^&]*/g, '$1').replace(/[?&]$/, '');
+    const record = {
+      id: 'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      slug: trial.slug || '',
+      orderType: 'link',
+      requestedSlug: slug,
+      basePrice,
+      customUrlPrice: customFee,
+      customUrl: cleanUrl,
+      txId,
+      holderName,
+      whatsapp,
+      amount,
+      createdAt: Date.now(),
+      status: 'pending'
+    };
+    try {
+      await fetch(`https://ntfy.sh/${PAY_TOPIC}`, {
+        method: 'POST',
+        headers: { 'Title': `VivahCard Trial Renewal Rs.${amount}` },
+        body: JSON.stringify(record)
+      });
+      document.getElementById('payForm').style.display = 'none';
+      document.getElementById('okBox').style.display = 'block';
+    } catch {
+      errEl.textContent = 'Network error. Please try again.';
+      errEl.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Submit Payment to Reactivate';
+    }
+  };
+})();
+</script>
+</body>
+</html>
