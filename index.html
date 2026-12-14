@@ -1985,6 +1985,7 @@ $('btnSubmitPayment').addEventListener('click', async () => {
     slug: currentCard ? currentCard.slug : '',
     orderType: pendingOrderType,
     requestedSlug: pendingCustomSlug || '',
+    websiteUrl: pendingCustomSlug ? `${BASE}/i/${pendingCustomSlug}` : pendingCustomUrl,
     basePrice: getBaseOrderPrice(),
     customUrlPrice: pendingCustomSlug ? siteCustomUrlPriceInr : 0,
     customUrl: pendingCustomUrl,
