@@ -1654,7 +1654,7 @@ function generateEditedHtml() {
     out = out.replace(/<\/body>/i, `${autoScrollScript}</body>`);
   }
   if (!currentRemoveWatermark) {
-    const wm = `<a href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(106,27,46,0.92);color:#fff;padding:6px 14px;border-radius:999px;font-family:sans-serif;font-size:11px;font-weight:600;text-decoration:none;border:1px solid rgba(212,175,55,0.75);white-space:nowrap;">✦ Made with VivahCard • Get App</a>`;
+    const wm = `<a href="https://vivahcard.online/" target="_blank" rel="noopener" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(106,27,46,0.92);color:#fff;padding:6px 14px;border-radius:999px;font-family:sans-serif;font-size:11px;font-weight:600;text-decoration:none;border:1px solid rgba(212,175,55,0.75);white-space:nowrap;">✦ Made with VivahCard • vivahcard.online</a>`;
     out = out.replace(/<\/body>/i, `${wm}</body>`);
   }
   return out;
@@ -1952,6 +1952,26 @@ $('btnSubmitPayment').addEventListener('click', async () => {
   }
 });
 
+function detectTrafficSource() {
+  try {
+    const sp = new URLSearchParams(location.search);
+    const utm = (sp.get('utm_source') || sp.get('src') || '').trim();
+    if (utm) return utm;
+    const ref = (document.referrer || '').toLowerCase();
+    const ua = (navigator.userAgent || '').toLowerCase();
+    if (!ref && ua.includes('whatsapp')) return 'WhatsApp';
+    if (!ref) return 'Direct / Shared Link';
+    if (ref.includes('whatsapp') || ref.includes('wa.me')) return 'WhatsApp';
+    if (ref.includes('instagram')) return 'Instagram';
+    if (ref.includes('facebook') || ref.includes('fb.com')) return 'Facebook';
+    if (ref.includes('google.')) return 'Google Search';
+    if (ref.includes('youtube') || ref.includes('youtu.be')) return 'YouTube';
+    if (ref.includes('t.co') || ref.includes('twitter') || ref.includes('x.com')) return 'X / Twitter';
+    if (ref.includes('vivahcard.online')) return 'vivahcard.online';
+    try { return new URL(document.referrer).hostname.replace(/^www\./, ''); } catch { return 'Referral'; }
+  } catch { return 'Direct / Shared Link'; }
+}
+
 function trackSiteVisit(page, tpl) {
   try {
     if (page === 'home' && sessionStorage.getItem('vc_home_logged')) return;
@@ -1961,7 +1981,7 @@ function trackSiteVisit(page, tpl) {
     fetch('https://ntfy.sh/vivahcard-analytics-v1', {
       method: 'POST',
       keepalive: true,
-      body: JSON.stringify({ page, tpl: tpl || 'homepage', isNew, ts: Date.now() })
+      body: JSON.stringify({ page, tpl: tpl || 'homepage', isNew, src: detectTrafficSource(), ts: Date.now() })
     }).catch(() => {});
   } catch {}
 }

@@ -281,17 +281,29 @@
     html = html.replace(/<\/body>/i, `${autoScrollScript}</body>`);
   }
   if (!noWm) {
-    const wm = `<a href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(106,27,46,0.92);color:#fff;padding:6px 14px;border-radius:999px;font-family:sans-serif;font-size:11px;font-weight:600;text-decoration:none;border:1px solid rgba(212,175,55,0.75);white-space:nowrap;">✦ Made with VivahCard • Get App</a>`;
+    const wm = `<a href="https://vivahcard.online/" target="_blank" rel="noopener" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(106,27,46,0.92);color:#fff;padding:6px 14px;border-radius:999px;font-family:sans-serif;font-size:11px;font-weight:600;text-decoration:none;border:1px solid rgba(212,175,55,0.75);white-space:nowrap;">✦ Made with VivahCard • vivahcard.online</a>`;
     html = html.replace(/<\/body>/i, `${wm}</body>`);
   }
 
   try {
     const isNew = !localStorage.getItem('vc_visitor_seen');
     if (isNew) localStorage.setItem('vc_visitor_seen', '1');
+    const ref = (document.referrer || '').toLowerCase();
+    const utm = (params.get('utm_source') || params.get('src') || '').trim();
+    let src = utm || 'Direct / Shared Link';
+    if (!utm && ref) {
+      if (ref.includes('whatsapp') || ref.includes('wa.me')) src = 'WhatsApp';
+      else if (ref.includes('instagram')) src = 'Instagram';
+      else if (ref.includes('facebook') || ref.includes('fb.com')) src = 'Facebook';
+      else if (ref.includes('google.')) src = 'Google Search';
+      else if (ref.includes('youtube') || ref.includes('youtu.be')) src = 'YouTube';
+      else if (ref.includes('vivahcard.online')) src = 'vivahcard.online';
+      else { try { src = new URL(document.referrer).hostname.replace(/^www\./, ''); } catch { src = 'Referral'; } }
+    }
     fetch('https://ntfy.sh/vivahcard-analytics-v1', {
       method: 'POST',
       keepalive: true,
-      body: JSON.stringify({ page: 'view', tpl: tpl || 'custom', isNew, ts: Date.now() })
+      body: JSON.stringify({ page: 'view', tpl: tpl || 'custom', isNew, src, ts: Date.now() })
     }).catch(() => {});
   } catch {}
 

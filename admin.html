@@ -319,7 +319,11 @@
             <div id="anTopLink" style="font-size:14px;font-weight:800;color:#4d091d;margin-top:6px;word-break:break-word;">—</div>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+          <div>
+            <h3 style="font-size:15px;color:#4d091d;margin-bottom:10px;">Traffic Sources &amp; Referrers</h3>
+            <div class="list" id="anSourcesList"><div class="empty">Loading sources...</div></div>
+          </div>
           <div>
             <h3 style="font-size:15px;color:#4d091d;margin-bottom:10px;">Top Links &amp; Templates</h3>
             <div class="list" id="anTopLinksList"><div class="empty">Loading analytics...</div></div>
@@ -1404,7 +1408,7 @@ ${ogImgTag}
 </head>
 <body>
 <iframe src="${escapeHtml(item.customUrl)}" allow="autoplay; fullscreen" title="${escapeHtml(pageTitle)}"></iframe>
-<script>(function(){try{var n=!localStorage.getItem('vc_visitor_seen');if(n)localStorage.setItem('vc_visitor_seen','1');fetch('https://ntfy.sh/vivahcard-analytics-v1',{method:'POST',keepalive:true,body:JSON.stringify({page:'short_link',tpl:'${escapeHtml(customSlug || shortDir)}',isNew:n,ts:Date.now()})}).catch(function(){});}catch(e){}})();<\/script>
+<script>(function(){try{var n=!localStorage.getItem('vc_visitor_seen');if(n)localStorage.setItem('vc_visitor_seen','1');var r=(document.referrer||'').toLowerCase(),s='Direct / Shared Link';if(r){if(r.indexOf('whatsapp')>=0||r.indexOf('wa.me')>=0)s='WhatsApp';else if(r.indexOf('instagram')>=0)s='Instagram';else if(r.indexOf('facebook')>=0||r.indexOf('fb.com')>=0)s='Facebook';else if(r.indexOf('google.')>=0)s='Google Search';else{try{s=new URL(document.referrer).hostname.replace(/^www\./,'');}catch(x){s='Referral';}}}fetch('https://ntfy.sh/vivahcard-analytics-v1',{method:'POST',keepalive:true,body:JSON.stringify({page:'short_link',tpl:'${escapeHtml(customSlug || shortDir)}',isNew:n,src:s,ts:Date.now()})}).catch(function(){});}catch(e){}})();<\/script>
 </body>
 </html>`;
   const putRes = await ghPut(filePath, toBase64Utf8(wrapperHtml), `Create short invite link ${shortDir}`);
@@ -1848,14 +1852,44 @@ function renderAnalytics() {
   const returning = total - newUsers;
 
   const byLink = new Map();
+  const bySource = new Map();
   filtered.forEach(e => {
     const k = e.tpl || e.page || 'homepage';
     const cur = byLink.get(k) || { total: 0, newU: 0 };
     cur.total += 1;
     if (e.isNew) cur.newU += 1;
     byLink.set(k, cur);
+    const src = e.src || 'Direct / Shared Link';
+    const sCur = bySource.get(src) || { total: 0, newU: 0 };
+    sCur.total += 1;
+    if (e.isNew) sCur.newU += 1;
+    bySource.set(src, sCur);
   });
   const sortedLinks = [...byLink.entries()].sort((a, b) => b[1].total - a[1].total);
+  const sortedSources = [...bySource.entries()].sort((a, b) => b[1].total - a[1].total);
+
+  const srcEl = $('anSourcesList');
+  if (srcEl) {
+    if (!sortedSources.length) {
+      srcEl.innerHTML = '<div class="empty">No source data in this period yet.</div>';
+    } else {
+      const maxS = sortedSources[0][1].total || 1;
+      srcEl.innerHTML = sortedSources.slice(0, 12).map(([name, st]) => {
+        const pct = Math.round((st.total / maxS) * 100);
+        return `
+          <div class="card-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#4d091d;">
+              <span>${escapeHtml(name)}</span>
+              <span>${st.total} visits (${st.newU} new)</span>
+            </div>
+            <div style="height:6px;border-radius:999px;background:#f3e8dc;overflow:hidden;">
+              <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#166534,#d4af37);"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
 
   if ($('anTotalVisits')) $('anTotalVisits').textContent = total;
   if ($('anNewUsers')) $('anNewUsers').textContent = newUsers;
