@@ -101,7 +101,8 @@
     "whatsapp": "1234567899",
     "amount": 1,
     "createdAt": 1797085366628,
-    "status": "pending"
+    "status": "pending",
+    "deleted": true
   },
   {
     "id": "pay_1797090025148_lu787",
