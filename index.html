@@ -1209,7 +1209,7 @@ function buildEditorFields() {
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkRsvp" /> Include Guest RSVP Form</label>
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkWatermark" /> Remove VivahCard Watermark</label>
       <input type="checkbox" id="chkCustomSlug" hidden />
-      <button type="button" id="btnCustomSlugToggle" style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 14px;border-radius:14px;border:1.5px solid #d4af37;background:linear-gradient(135deg,#fffaf2,#fdf1dc);color:#4d091d;cursor:pointer;text-align:left;box-shadow:0 4px 12px rgba(200,155,60,0.14);transition:all 0.2s ease;">
+      <button type="button" id="btnCustomSlugToggle" style="display:${activeTab === 'link' ? 'flex' : 'none'};align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 14px;border-radius:14px;border:1.5px solid #d4af37;background:linear-gradient(135deg,#fffaf2,#fdf1dc);color:#4d091d;cursor:pointer;text-align:left;box-shadow:0 4px 12px rgba(200,155,60,0.14);transition:all 0.2s ease;">
         <span style="display:flex;align-items:center;gap:10px;">
           <span style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#7b1e32,#4d091d);color:#f6e0a3;display:grid;place-items:center;font-size:15px;flex-shrink:0;">🔗</span>
           <span>
@@ -1939,7 +1939,8 @@ $('btnSubmitPayment').addEventListener('click', async () => {
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     $('payFormFields').style.display = 'none';
-    $('paySuccessText').innerHTML = `Your Transaction ID (<strong>${escapeHtml(txId)}</strong>) has been recorded.<br/>Once verified, your custom invitation link will be sent to WhatsApp <strong>${escapeHtml(whatsapp)}</strong>.`;
+    const orderDesc = pendingOrderType === 'video' ? 'custom Video Invitation' : pendingOrderType === 'pdf' ? 'custom PDF Card' : 'custom invitation link';
+    $('paySuccessText').innerHTML = `Your Transaction ID (<strong>${escapeHtml(txId)}</strong>) has been recorded.<br/>Once verified, your ${orderDesc} will be sent to WhatsApp <strong>${escapeHtml(whatsapp)}</strong>.`;
     $('paySuccessBox').style.display = 'block';
     $('payTxId').value = '';
     $('payHolderName').value = '';

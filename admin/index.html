@@ -1571,7 +1571,12 @@ function renderPaymentsList() {
           await savePaymentsJson(paymentRecords, `Verify payment ${item.txId || item.id}`);
           renderPaymentsList();
         }
-        const msg = `Namaste ${item.holderName || ''}! Your VivahCard payment (Txn: ${item.txId || ''}) is verified. Here is your custom wedding invitation link:\n\n${shortLink}`;
+        const kindLabel = item.orderType === 'video'
+          ? 'Video Invitation (open link and tap Record & Download Video)'
+          : item.orderType === 'pdf'
+            ? 'PDF Card (open link and tap Download / Print PDF)'
+            : 'custom wedding invitation link';
+        const msg = `Namaste ${item.holderName || ''}! Your VivahCard payment (Txn: ${item.txId || ''}) is verified. Here is your ${kindLabel}:\n\n${shortLink}`;
         window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
       } finally {
         verifyWaBtn.disabled = false;
