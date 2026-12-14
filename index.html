@@ -2116,9 +2116,35 @@ function formatRemaining(ms) {
   const d = Math.floor(ms / 86400000);
   const h = Math.floor((ms % 86400000) / 3600000);
   const m = Math.floor((ms % 3600000) / 60000);
-  if (d > 0) return `${d}d ${h}h left`;
-  if (h > 0) return `${h}h ${m}m left`;
-  return `${Math.max(1, m)}m left`;
+  const s = Math.floor((ms % 60000) / 1000);
+  const pad = n => String(n).padStart(2, '0');
+  if (d > 0) return `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+  return `${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+}
+
+let vcTrialTimer = null;
+function startTrialCountdowns() {
+  if (vcTrialTimer) clearInterval(vcTrialTimer);
+  const tick = () => {
+    const els = document.querySelectorAll('.vc-trial-countdown[data-exp]');
+    if (!els.length) {
+      clearInterval(vcTrialTimer);
+      vcTrialTimer = null;
+      return;
+    }
+    els.forEach(el => {
+      const rem = Number(el.dataset.exp || 0) - Date.now();
+      if (rem > 0) {
+        el.textContent = `⏳ Expires in ${formatRemaining(rem)}`;
+      } else {
+        el.style.background = '#fee2e2';
+        el.style.color = '#b91c1c';
+        el.textContent = '🔴 Trial Expired';
+      }
+    });
+  };
+  tick();
+  vcTrialTimer = setInterval(tick, 1000);
 }
 
 async function renderMyWebsitesSection() {
@@ -2151,9 +2177,14 @@ async function renderMyWebsitesSection() {
   let html = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap;"><strong style="font-size:14px;color:#4d091d;">📌 My Websites &amp; Last Edited</strong><span style="font-size:11px;color:#6f5d60;">Saved on this device</span></div>`;
   if (draft && draft.slug) {
     const dTitle = [draft.groom, draft.bride].filter(Boolean).join(' & ') || draft.title || draft.slug;
+    const matchedSite = Array.isArray(created) ? created.find(w => w.tplSlug === draft.slug) : null;
+    const draftUrl = (matchedSite && (matchedSite.shortUrl || matchedSite.customUrl)) || (draft.customSlug ? `${BASE}/i/${draft.customSlug}` : '');
     html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fdf8f3;border:1px solid #e6d8cc;margin-bottom:${created.length ? '8px' : '0'};">
       <div style="font-size:12.5px;"><strong>Last Edited:</strong> ${escapeHtml(dTitle)} <span style="color:#6f5d60;font-size:11px;">(${new Date(draft.updatedAt).toLocaleString()})</span></div>
-      <button type="button" class="theme-chip active" id="btnResumeLastDraft">Continue Editing</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${draftUrl ? `<a href="${escapeHtml(draftUrl)}" target="_blank" rel="noopener" class="theme-chip" style="text-decoration:none;">Open Link</a>` : ''}
+        <button type="button" class="theme-chip active" id="btnResumeLastDraft">Continue Editing</button>
+      </div>
     </div>`;
   }
   if (Array.isArray(created) && created.length) {
@@ -2164,7 +2195,7 @@ async function renderMyWebsitesSection() {
         ? `<span style="padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:700;">✓ Active</span>`
         : w.isTrial
           ? (rem > 0
-              ? `<span style="padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:700;">⏳ Trial: ${formatRemaining(rem)}</span>`
+              ? `<span class="vc-trial-countdown" data-exp="${w.expiresAt}" style="padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:700;">⏳ Expires in ${formatRemaining(rem)}</span>`
               : `<span style="padding:2px 8px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:700;">🔴 Trial Expired</span>`)
           : `<span style="padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#075985;font-size:11px;font-weight:700;">🕒 Pending Approval</span>`;
       const showPay = !isVer && w.isTrial;
@@ -2174,7 +2205,7 @@ async function renderMyWebsitesSection() {
           <div style="font-size:11.5px;color:#6a1b2e;word-break:break-all;">${escapeHtml(w.shortUrl || w.customUrl)}</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <a href="${escapeHtml(w.shortUrl || w.customUrl)}" target="_blank" rel="noopener" class="theme-chip" style="text-decoration:none;">Open</a>
+          <a href="${escapeHtml(w.shortUrl || w.customUrl)}" target="_blank" rel="noopener" class="theme-chip" style="text-decoration:none;">Open Link</a>
           <button type="button" class="theme-chip" onclick="navigator.clipboard.writeText('${escapeHtml(w.shortUrl || w.customUrl)}');this.textContent='Copied!';">Copy</button>
           ${showPay ? `<button type="button" class="theme-chip active" onclick="payForSavedWebsite(${idx})">Pay &amp; Keep Alive</button>` : ''}
         </div>
@@ -2183,6 +2214,7 @@ async function renderMyWebsitesSection() {
   }
   sec.innerHTML = html;
   sec.style.display = 'block';
+  startTrialCountdowns();
   const resumeBtn = $('btnResumeLastDraft');
   if (resumeBtn && draft) {
     resumeBtn.onclick = async () => {
