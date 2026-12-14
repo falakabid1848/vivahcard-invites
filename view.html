@@ -64,6 +64,21 @@
       if (r2.ok) html = await r2.text();
     } catch {}
   }
+  if (!html && params.get('t')) {
+    const tSlug = params.get('t').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (tSlug) {
+      try {
+        const r3 = await fetch(`${base}/cards/${encodeURIComponent(tSlug)}.html?t=${Date.now()}`);
+        if (r3.ok) html = await r3.text();
+      } catch {}
+      if (!html) {
+        try {
+          const r4 = await fetch(`${rawBase}/cards/${encodeURIComponent(tSlug)}.html`);
+          if (r4.ok) html = await r4.text();
+        } catch {}
+      }
+    }
+  }
   if (!html) {
     document.getElementById('loading').textContent = 'Could not load invitation.';
     return;
