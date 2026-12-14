@@ -1394,6 +1394,10 @@ async function publishShortInvitePage(item) {
   const cleanDomain = (cfg.customDomain || 'vivahcard.online').replace(/^https?:\/\//i, '').replace(/\/+$/, '');
   const siteBase = cleanDomain ? `https://${cleanDomain}` : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}`;
   const ogImgTag = tpl ? `<meta property="og:image" content="${siteBase}/covers/${encodeURIComponent(tpl)}.jpg" />\n<meta name="twitter:card" content="summary_large_image" />` : '';
+  let iframeUrl = item.customUrl;
+  if (item.id && iframeUrl.indexOf('pid=') === -1) {
+    iframeUrl += (iframeUrl.indexOf('?') >= 0 ? '&' : '?') + 'pid=' + encodeURIComponent(item.id);
+  }
   const wrapperHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1407,7 +1411,7 @@ ${ogImgTag}
 <style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#faf6f1;}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;}</style>
 </head>
 <body>
-<iframe src="${escapeHtml(item.customUrl)}" allow="autoplay; fullscreen" title="${escapeHtml(pageTitle)}"></iframe>
+<iframe src="${escapeHtml(iframeUrl)}" allow="autoplay; fullscreen" title="${escapeHtml(pageTitle)}"></iframe>
 <script>(function(){try{var n=!localStorage.getItem('vc_visitor_seen');if(n)localStorage.setItem('vc_visitor_seen','1');var r=(document.referrer||'').toLowerCase(),s='Direct / Shared Link';if(r){if(r.indexOf('whatsapp')>=0||r.indexOf('wa.me')>=0)s='WhatsApp';else if(r.indexOf('instagram')>=0)s='Instagram';else if(r.indexOf('facebook')>=0||r.indexOf('fb.com')>=0)s='Facebook';else if(r.indexOf('google.')>=0)s='Google Search';else{try{s=new URL(document.referrer).hostname.replace(/^www\./,'');}catch(x){s='Referral';}}}fetch('https://ntfy.sh/vivahcard-analytics-v1',{method:'POST',keepalive:true,body:JSON.stringify({page:'short_link',tpl:'${escapeHtml(customSlug || shortDir)}',isNew:n,src:s,ts:Date.now()})}).catch(function(){});}catch(e){}})();<\/script>
 </body>
 </html>`;
