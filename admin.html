@@ -181,6 +181,7 @@
   <nav class="admin-nav" id="adminNav">
     <button type="button" class="nav-tab active" data-tab="cards">🎴 Cards <span class="nav-badge" id="navCardsCount">0</span></button>
     <button type="button" class="nav-tab" data-tab="payments">💳 Payments <span class="nav-badge" id="navPayCount">0</span></button>
+    <button type="button" class="nav-tab" data-tab="links">🔗 Links <span class="nav-badge" id="navLinksCount">0</span></button>
     <button type="button" class="nav-tab" data-tab="analytics">📊 Analytics</button>
     <button type="button" class="nav-tab" data-tab="music">🎵 Music <span class="nav-badge" id="navMusicCount">0</span></button>
     <button type="button" class="nav-tab" data-tab="ads">📢 Ad Banners <span class="nav-badge" id="navAdsCount">0</span></button>
@@ -273,6 +274,24 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div>
+            <h2 style="margin-bottom:4px;">Guest RSVPs &amp; Wishes (<span id="rsvpCount">0</span>)</h2>
+            <p class="desc" style="margin-bottom:0;">Live RSVP submissions from invitation pages with RSVP enabled.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="refreshRsvpsBtn">Refresh RSVPs</button>
+        </div>
+        <div class="list" id="rsvpList" style="margin-top:12px;">
+          <div class="empty">Click "Refresh RSVPs" to load guest responses.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2C: CREATED LINKS DATABASE -->
+  <div class="tab-panel" data-panel="links">
+    <div class="panel-stack">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
             <h2 style="margin-bottom:4px;">Created Links Database (<span id="createdLinksCount">0</span>)</h2>
             <p class="desc" style="margin-bottom:0;">All created trial, ad-unlocked, and verified website links across website &amp; Android app.</p>
           </div>
@@ -288,19 +307,6 @@
         </div>
         <div class="list" id="createdLinksList" style="margin-top:12px;">
           <div class="empty">Loading created links...</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-          <div>
-            <h2 style="margin-bottom:4px;">Guest RSVPs &amp; Wishes (<span id="rsvpCount">0</span>)</h2>
-            <p class="desc" style="margin-bottom:0;">Live RSVP submissions from invitation pages with RSVP enabled.</p>
-          </div>
-          <button class="btn btn-outline btn-sm" id="refreshRsvpsBtn">Refresh RSVPs</button>
-        </div>
-        <div class="list" id="rsvpList" style="margin-top:12px;">
-          <div class="empty">Click "Refresh RSVPs" to load guest responses.</div>
         </div>
       </div>
     </div>
@@ -2036,9 +2042,11 @@ $('cardSearchInput').addEventListener('input', (e) => {
 setInterval(() => {
   if ($('navCardsCount') && $('count')) $('navCardsCount').textContent = $('count').textContent;
   if ($('navPayCount') && $('payCount')) $('navPayCount').textContent = $('payCount').textContent;
+  if ($('navLinksCount') && $('createdLinksCount')) $('navLinksCount').textContent = $('createdLinksCount').textContent;
   if ($('navMusicCount') && $('musicCount')) $('navMusicCount').textContent = $('musicCount').textContent;
   if ($('navAdsCount') && $('adCount')) $('navAdsCount').textContent = $('adCount').textContent;
 }, 500);
+loadCreatedLinksDatabase();
 
 try {
   const savedTab = sessionStorage.getItem('vivahcard_admin_tab');
