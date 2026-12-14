@@ -285,6 +285,16 @@
     html = html.replace(/<\/body>/i, `${wm}</body>`);
   }
 
+  try {
+    const isNew = !localStorage.getItem('vc_visitor_seen');
+    if (isNew) localStorage.setItem('vc_visitor_seen', '1');
+    fetch('https://ntfy.sh/vivahcard-analytics-v1', {
+      method: 'POST',
+      keepalive: true,
+      body: JSON.stringify({ page: 'view', tpl: tpl || 'custom', isNew, ts: Date.now() })
+    }).catch(() => {});
+  } catch {}
+
   document.open();
   document.write(html);
   document.close();

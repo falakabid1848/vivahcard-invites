@@ -181,6 +181,7 @@
   <nav class="admin-nav" id="adminNav">
     <button type="button" class="nav-tab active" data-tab="cards">🎴 Cards <span class="nav-badge" id="navCardsCount">0</span></button>
     <button type="button" class="nav-tab" data-tab="payments">💳 Payments <span class="nav-badge" id="navPayCount">0</span></button>
+    <button type="button" class="nav-tab" data-tab="analytics">📊 Analytics</button>
     <button type="button" class="nav-tab" data-tab="music">🎵 Music <span class="nav-badge" id="navMusicCount">0</span></button>
     <button type="button" class="nav-tab" data-tab="ads">📢 Ad Banners <span class="nav-badge" id="navAdsCount">0</span></button>
     <button type="button" class="nav-tab" data-tab="settings">⚙️ App &amp; GitHub</button>
@@ -279,6 +280,54 @@
         </div>
         <div class="list" id="rsvpList" style="margin-top:12px;">
           <div class="empty">Click "Refresh RSVPs" to load guest responses.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2B: ANALYTICS -->
+  <div class="tab-panel" data-panel="analytics">
+    <div class="panel-stack">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2 style="margin-bottom:4px;">Website Traffic &amp; Link Analytics</h2>
+            <p class="desc" style="margin-bottom:0;">Track total visits, new vs returning users, and most opened links/templates.</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-primary btn-sm analytics-range-btn" data-range="daily">Daily (Today)</button>
+            <button type="button" class="btn btn-outline btn-sm analytics-range-btn" data-range="monthly">Monthly</button>
+            <button type="button" class="btn btn-outline btn-sm analytics-range-btn" data-range="all">All Time</button>
+            <button type="button" class="btn btn-outline btn-sm" id="refreshAnalyticsBtn">↻ Refresh</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px;">
+          <div style="background:#fffaf3;border:1px solid #e6d8cc;border-radius:14px;padding:14px;">
+            <div style="font-size:11px;font-weight:700;color:#6f5d60;text-transform:uppercase;">Total Visits</div>
+            <div id="anTotalVisits" style="font-size:24px;font-weight:800;color:#4d091d;margin-top:4px;">0</div>
+          </div>
+          <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:14px;">
+            <div style="font-size:11px;font-weight:700;color:#166534;text-transform:uppercase;">New Users</div>
+            <div id="anNewUsers" style="font-size:24px;font-weight:800;color:#166534;margin-top:4px;">0</div>
+          </div>
+          <div style="background:#fffaf3;border:1px solid #e6d8cc;border-radius:14px;padding:14px;">
+            <div style="font-size:11px;font-weight:700;color:#6f5d60;text-transform:uppercase;">Returning Visits</div>
+            <div id="anReturning" style="font-size:24px;font-weight:800;color:#6a1b2e;margin-top:4px;">0</div>
+          </div>
+          <div style="background:#fdf2da;border:1px solid #d4af37;border-radius:14px;padding:14px;">
+            <div style="font-size:11px;font-weight:700;color:#6a1b2e;text-transform:uppercase;">Most Popular Link</div>
+            <div id="anTopLink" style="font-size:14px;font-weight:800;color:#4d091d;margin-top:6px;word-break:break-word;">—</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+          <div>
+            <h3 style="font-size:15px;color:#4d091d;margin-bottom:10px;">Top Links &amp; Templates</h3>
+            <div class="list" id="anTopLinksList"><div class="empty">Loading analytics...</div></div>
+          </div>
+          <div>
+            <h3 style="font-size:15px;color:#4d091d;margin-bottom:10px;" id="anBreakdownTitle">Daily Breakdown (Last 14 Days)</h3>
+            <div class="list" id="anBreakdownList"><div class="empty">Loading analytics...</div></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1355,6 +1404,7 @@ ${ogImgTag}
 </head>
 <body>
 <iframe src="${escapeHtml(item.customUrl)}" allow="autoplay; fullscreen" title="${escapeHtml(pageTitle)}"></iframe>
+<script>(function(){try{var n=!localStorage.getItem('vc_visitor_seen');if(n)localStorage.setItem('vc_visitor_seen','1');fetch('https://ntfy.sh/vivahcard-analytics-v1',{method:'POST',keepalive:true,body:JSON.stringify({page:'short_link',tpl:'${escapeHtml(customSlug || shortDir)}',isNew:n,ts:Date.now()})}).catch(function(){});}catch(e){}})();<\/script>
 </body>
 </html>`;
   const putRes = await ghPut(filePath, toBase64Utf8(wrapperHtml), `Create short invite link ${shortDir}`);
@@ -1778,12 +1828,126 @@ try {
   }
 } catch {}
 
+let analyticsEvents = [];
+let analyticsRange = 'daily';
+
+function renderAnalytics() {
+  const now = new Date();
+  const todayKey = now.toISOString().slice(0, 10);
+  const monthKey = now.toISOString().slice(0, 7);
+  const filtered = analyticsEvents.filter(ev => {
+    if (!ev || !ev.ts) return false;
+    const dStr = new Date(ev.ts).toISOString();
+    if (analyticsRange === 'daily') return dStr.slice(0, 10) === todayKey;
+    if (analyticsRange === 'monthly') return dStr.slice(0, 7) === monthKey;
+    return true;
+  });
+
+  const total = filtered.length;
+  const newUsers = filtered.filter(e => e.isNew).length;
+  const returning = total - newUsers;
+
+  const byLink = new Map();
+  filtered.forEach(e => {
+    const k = e.tpl || e.page || 'homepage';
+    const cur = byLink.get(k) || { total: 0, newU: 0 };
+    cur.total += 1;
+    if (e.isNew) cur.newU += 1;
+    byLink.set(k, cur);
+  });
+  const sortedLinks = [...byLink.entries()].sort((a, b) => b[1].total - a[1].total);
+
+  if ($('anTotalVisits')) $('anTotalVisits').textContent = total;
+  if ($('anNewUsers')) $('anNewUsers').textContent = newUsers;
+  if ($('anReturning')) $('anReturning').textContent = returning;
+  if ($('anTopLink')) $('anTopLink').textContent = sortedLinks.length ? `${sortedLinks[0][0]} (${sortedLinks[0][1].total})` : '—';
+
+  const topEl = $('anTopLinksList');
+  if (topEl) {
+    if (!sortedLinks.length) {
+      topEl.innerHTML = '<div class="empty">No visits recorded in this period yet.</div>';
+    } else {
+      const maxC = sortedLinks[0][1].total || 1;
+      topEl.innerHTML = sortedLinks.slice(0, 15).map(([name, st]) => {
+        const pct = Math.round((st.total / maxC) * 100);
+        return `
+          <div class="card-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#4d091d;">
+              <span>${escapeHtml(name)}</span>
+              <span>${st.total} visits (${st.newU} new)</span>
+            </div>
+            <div style="height:6px;border-radius:999px;background:#f3e8dc;overflow:hidden;">
+              <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#7a0f1f,#d4af37);"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  const bdEl = $('anBreakdownList');
+  if (bdEl) {
+    const isMonthMode = analyticsRange === 'monthly' || analyticsRange === 'all';
+    if ($('anBreakdownTitle')) $('anBreakdownTitle').textContent = analyticsRange === 'all' ? 'Monthly Breakdown' : 'Daily Breakdown (Last 14 Days)';
+    const buckets = new Map();
+    analyticsEvents.forEach(e => {
+      if (!e || !e.ts) return;
+      const key = analyticsRange === 'all' ? new Date(e.ts).toISOString().slice(0, 7) : new Date(e.ts).toISOString().slice(0, 10);
+      const cur = buckets.get(key) || { total: 0, newU: 0 };
+      cur.total += 1;
+      if (e.isNew) cur.newU += 1;
+      buckets.set(key, cur);
+    });
+    const rows = [...buckets.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14);
+    if (!rows.length) {
+      bdEl.innerHTML = '<div class="empty">No history yet.</div>';
+    } else {
+      bdEl.innerHTML = rows.map(([k, st]) => `
+        <div class="card-row" style="justify-content:space-between;font-size:12.5px;">
+          <strong style="color:#4d091d;">${escapeHtml(k)}</strong>
+          <span style="color:#5c4b4e;"><strong>${st.total}</strong> visits · <span style="color:#166534;font-weight:700;">${st.newU} new</span></span>
+        </div>
+      `).join('');
+    }
+  }
+}
+
+async function loadAnalytics() {
+  try {
+    const res = await fetch('https://ntfy.sh/vivahcard-analytics-v1/json?poll=1&since=all');
+    const items = [];
+    if (res.ok) {
+      (await res.text()).split('\n').forEach(line => {
+        if (!line.trim()) return;
+        try {
+          const ev = JSON.parse(line);
+          if (ev.event === 'message' && ev.message) items.push(JSON.parse(ev.message));
+        } catch {}
+      });
+    }
+    analyticsEvents = items;
+    renderAnalytics();
+  } catch {}
+}
+
+document.querySelectorAll('.analytics-range-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    analyticsRange = btn.dataset.range;
+    document.querySelectorAll('.analytics-range-btn').forEach(b => {
+      b.className = b === btn ? 'btn btn-primary btn-sm analytics-range-btn' : 'btn btn-outline btn-sm analytics-range-btn';
+    });
+    renderAnalytics();
+  });
+});
+if ($('refreshAnalyticsBtn')) $('refreshAnalyticsBtn').addEventListener('click', loadAnalytics);
+
 loadCfgInputs();
 loadPublishedCards();
 loadAdBanners();
 loadForceUpdateConfig();
 loadPaymentRequests();
 loadMusicLibrary();
+loadAnalytics();
 </script>
 </body>
 </html>

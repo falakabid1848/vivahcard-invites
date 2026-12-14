@@ -1952,9 +1952,24 @@ $('btnSubmitPayment').addEventListener('click', async () => {
   }
 });
 
+function trackSiteVisit(page, tpl) {
+  try {
+    if (page === 'home' && sessionStorage.getItem('vc_home_logged')) return;
+    if (page === 'home') sessionStorage.setItem('vc_home_logged', '1');
+    const isNew = !localStorage.getItem('vc_visitor_seen');
+    if (isNew) localStorage.setItem('vc_visitor_seen', '1');
+    fetch('https://ntfy.sh/vivahcard-analytics-v1', {
+      method: 'POST',
+      keepalive: true,
+      body: JSON.stringify({ page, tpl: tpl || 'homepage', isNew, ts: Date.now() })
+    }).catch(() => {});
+  } catch {}
+}
+
 renderCategories();
 loadAdBanners();
 loadCards();
+trackSiteVisit('home', 'homepage');
 </script>
 </body>
 </html>
