@@ -396,8 +396,15 @@
   }
   .theme-chip.active { background: var(--wine); color: #fff; border-color: var(--wine); }
   .actions-bar {
-    display: flex; gap: 8px; flex-wrap: wrap; padding-top: 8px;
-    border-top: 1px solid var(--border); margin-top: auto;
+    position: sticky; bottom: 14px; z-index: 20;
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;
+    padding: 4px 0 0; margin-top: auto; pointer-events: none;
+  }
+  .actions-bar .btn {
+    flex: 0 0 auto; min-width: 0; width: auto;
+    padding: 12px 22px; border-radius: 999px;
+    pointer-events: auto;
+    box-shadow: 0 10px 26px rgba(106,27,46,0.36);
   }
   .btn {
     flex: 1; min-width: 140px; padding: 11px 14px; border-radius: 12px;
@@ -681,7 +688,14 @@
             </div>
           </div>
           <div style="font-size:11.5px;color:#6f5d60;margin-top:6px;">Scan with GPay, PhonePe, Paytm or any UPI app to pay <strong>₹<span id="payAmtLabel">299</span></strong></div>
-          <a id="payUpiDeepLink" href="#" style="display:none;margin-top:10px;padding:10px 16px;border-radius:11px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:13px;font-weight:800;text-decoration:none;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(22,163,74,0.25);">⚡ Pay Directly via UPI App</a>
+          <button type="button" id="payUpiDeepLink" style="display:none;margin-top:10px;padding:10px 16px;border:none;border-radius:11px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:13px;font-weight:800;cursor:pointer;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(22,163,74,0.25);">⚡ Pay Directly via UPI App ▾</button>
+          <div id="upiAppPicker" style="display:none;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;">
+            <a id="upiAppGpay" href="#" style="padding:7px 12px;border-radius:999px;background:#fff;border:1px solid #d1d5db;color:#111827;font-size:12px;font-weight:700;text-decoration:none;">GPay</a>
+            <a id="upiAppPhonePe" href="#" style="padding:7px 12px;border-radius:999px;background:#5f259f;color:#fff;font-size:12px;font-weight:700;text-decoration:none;">PhonePe</a>
+            <a id="upiAppPaytm" href="#" style="padding:7px 12px;border-radius:999px;background:#00baf2;color:#fff;font-size:12px;font-weight:700;text-decoration:none;">Paytm</a>
+            <a id="upiAppBhim" href="#" style="padding:7px 12px;border-radius:999px;background:#f97316;color:#fff;font-size:12px;font-weight:700;text-decoration:none;">BHIM</a>
+            <a id="upiAppOther" href="#" style="padding:7px 12px;border-radius:999px;background:#f3f4f6;border:1px solid #d1d5db;color:#374151;font-size:12px;font-weight:700;text-decoration:none;">Other UPI</a>
+          </div>
         </div>
         <div id="payFormFields" style="display:flex;flex-direction:column;gap:10px;">
           <div class="field" style="margin:0;">
@@ -1855,14 +1869,20 @@ async function openPayGateModal(orderType = 'link') {
   $('btnSubmitPayment').disabled = false;
   $('btnSubmitPayment').textContent = 'Submit Payment';
 
+  $('upiAppPicker').style.display = 'none';
   if (siteUpiId) {
     const note = `VivahCard ${pendingOrderType.toUpperCase()} ${currentCard ? currentCard.slug : 'Invite'}`;
-    const upiUri = `upi://pay?pa=${encodeURIComponent(siteUpiId)}&pn=${encodeURIComponent(siteUpiPayee)}&am=${encodeURIComponent(activePrice)}&cu=INR&tn=${encodeURIComponent(note)}`;
+    const upiQuery = `pa=${encodeURIComponent(siteUpiId)}&pn=${encodeURIComponent(siteUpiPayee)}&am=${encodeURIComponent(activePrice)}&cu=INR&tn=${encodeURIComponent(note)}`;
+    const upiUri = `upi://pay?${upiQuery}`;
     $('payQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
     $('payQrBox').style.display = 'inline-block';
     $('payUpiText').textContent = `UPI ID: ${siteUpiId}`;
     $('copyUpiIdBtn').style.display = 'inline-block';
-    $('payUpiDeepLink').href = upiUri;
+    $('upiAppGpay').href = `tez://upi/pay?${upiQuery}`;
+    $('upiAppPhonePe').href = `phonepe://pay?${upiQuery}`;
+    $('upiAppPaytm').href = `paytmmp://pay?${upiQuery}`;
+    $('upiAppBhim').href = `bhim://upi/pay?${upiQuery}`;
+    $('upiAppOther').href = upiUri;
     $('payUpiDeepLink').style.display = 'inline-flex';
   } else {
     $('payQrBox').style.display = 'none';
@@ -1872,6 +1892,11 @@ async function openPayGateModal(orderType = 'link') {
   }
   $('payGateModal').classList.add('open');
 }
+
+$('payUpiDeepLink').addEventListener('click', () => {
+  const picker = $('upiAppPicker');
+  picker.style.display = picker.style.display === 'flex' ? 'none' : 'flex';
+});
 
 $('copyUpiIdBtn').addEventListener('click', async () => {
   if (!siteUpiId) return;
