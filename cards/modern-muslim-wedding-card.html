@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suvaid & Meharban – Marriage Reception</title>
+<meta name="theme-color" content="#0e3b34">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--u:calc(min(100vw,430px)/430);--em:#0e3b34;--em2:#176055;--gold:#cfa94f;--gold2:#efdba0;--iv:#f7f2e6;--sage:#dde8de;--ink:#15332d}
+html,body{margin:0;height:100%;background:#071f1b}
+*{box-sizing:border-box}
+body{font-family:'Jost',system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.shell{position:relative;width:min(100vw,430px);height:100vh;height:100svh;margin:0 auto;overflow:hidden;background:var(--em);box-shadow:0 0 70px rgba(0,0,0,.7)}
+.app{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y proximity;scrollbar-width:none;overscroll-behavior:contain}
+.app::-webkit-scrollbar{display:none}
+.scr{position:relative;min-height:100vh;min-height:100svh;scroll-snap-align:start;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--u)*56) calc(var(--u)*30)}
+.dark{background:radial-gradient(ellipse at 50% 0%,var(--em2),var(--em) 62%,#0a2d27);color:var(--iv)}
+.light{background:var(--iv)}
+.sage{background:var(--sage)}
+.pat{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;translate:-50% -50%;opacity:.5;pointer-events:none;animation:spin 300s linear infinite}
+.light .pat,.sage .pat{opacity:.35}
+@keyframes spin{to{rotate:360deg}}
+.z{position:relative;z-index:2;width:100%}
+/* reveal */
+.rv{opacity:0;transform:translateY(22px)}
+.in .rv{animation:rise 1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--d,0)*.15s + .1s)}
+@keyframes rise{to{opacity:1;transform:none}}
+.ch{display:inline-block;opacity:0;transform:translateY(40px) rotate(4deg);filter:blur(6px)}
+.in .ch{animation:chIn .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.06s + var(--b,0s) + .3s)}
+@keyframes chIn{to{opacity:1;transform:none;filter:none}}
+/* type */
+.eyebrow{font:500 calc(var(--u)*11)/1.8 'Jost',sans-serif;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:var(--gold);margin:0}
+.light .eyebrow,.sage .eyebrow{color:#9a7a2a}
+.ar{font:400 calc(var(--u)*30)/1.6 'Amiri',serif;margin:0;color:var(--gold2)}
+.light .ar,.sage .ar{color:#8a6a1c}
+.h{font:500 calc(var(--u)*34)/1.2 'Playfair Display',serif;margin:0}
+.p{font:300 calc(var(--u)*16)/1.7 'Jost',sans-serif;margin:0;opacity:.9}
+.q{font:italic 500 calc(var(--u)*18)/1.55 'Cormorant Garamond',serif;margin:0}
+.nm{font:500 calc(var(--u)*58)/1.02 'Playfair Display',serif;margin:0;color:var(--iv);letter-spacing:.01em}
+.amp{font:italic 500 calc(var(--u)*34)/1 'Cormorant Garamond',serif;color:var(--gold);margin:calc(var(--u)*2) 0}
+.divd{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*12);color:var(--gold);margin:calc(var(--u)*20) 0}
+.divd::before,.divd::after{content:"";height:1px;width:calc(var(--u)*64);background:linear-gradient(90deg,transparent,currentColor)}.divd::after{transform:scaleX(-1)}
+.in .divd{animation:grow 1.2s ease backwards;animation-delay:.6s}
+@keyframes grow{from{scale:0 1}}
+/* hero arch */
+.arch{position:relative;width:calc(var(--u)*306);height:calc(var(--u)*430);margin:calc(var(--u)*14) auto}
+.arch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.arch .ln{fill:none;stroke:var(--gold);stroke-width:1.3;stroke-dasharray:1400;stroke-dashoffset:1400}
+.in .arch .ln{animation:draw 3s cubic-bezier(.4,0,.2,1) forwards}
+.in .arch .ln.b{animation-delay:.5s;opacity:.55}
+@keyframes draw{to{stroke-dashoffset:0}}
+.arch .nmw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(var(--u)*50)}
+.arch svg.crs{position:absolute;inset:auto;top:calc(var(--u)*56);left:50%;translate:-50% 0;width:calc(var(--u)*50);height:calc(var(--u)*50);color:var(--gold2);filter:drop-shadow(0 0 10px rgba(239,219,160,.6));animation:glow 3.4s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.65}to{opacity:1}}
+.date{font:500 calc(var(--u)*12)/1.8 'Jost',sans-serif;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;color:var(--gold2);margin:0}
+.lan{position:absolute;top:0;transform-origin:50% 0;animation:swing 5s ease-in-out infinite alternate;z-index:3}
+@keyframes swing{from{rotate:-4deg}to{rotate:4deg}}
+.lan .fl{animation:fk 1.6s ease-in-out infinite alternate}@keyframes fk{from{opacity:.5}to{opacity:1}}
+.star{position:absolute;width:calc(var(--u)*8);aspect-ratio:1;background:var(--gold2);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:tw 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes tw{0%,100%{opacity:.1;scale:.5}50%{opacity:1;scale:1.1}}
+.hint{position:absolute;left:50%;bottom:calc(var(--u)*18);translate:-50% 0;width:calc(var(--u)*12);height:calc(var(--u)*12);border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);rotate:45deg;animation:bob 1.7s ease-in-out infinite;z-index:3}
+@keyframes bob{50%{translate:-50% 7px}}
+/* details card */
+.card{position:relative;width:calc(var(--u)*330);padding:calc(var(--u)*64) calc(var(--u)*26) calc(var(--u)*40);border-radius:999px 999px calc(var(--u)*24) calc(var(--u)*24);background:var(--iv);box-shadow:0 24px 60px rgba(14,59,52,.2),inset 0 0 0 1px rgba(207,169,79,.5),inset 0 0 0 7px var(--iv),inset 0 0 0 8px rgba(207,169,79,.35)}
+.num{font:600 calc(var(--u)*128)/.9 'Playfair Display',serif;color:var(--em);margin:calc(var(--u)*8) 0 0;letter-spacing:-.03em}
+.mon{font:500 calc(var(--u)*16)/1 'Jost',sans-serif;letter-spacing:.5em;text-indent:.5em;color:var(--ink);margin:calc(var(--u)*6) 0 0}
+.val{font:500 calc(var(--u)*30)/1.1 'Playfair Display',serif;margin:calc(var(--u)*8) 0 0;color:var(--em)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;cursor:pointer;text-decoration:none;font:500 calc(var(--u)*13)/1 'Jost',sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:calc(var(--u)*16) calc(var(--u)*20);border-radius:999px;position:relative;overflow:hidden}
+.btn svg{width:calc(var(--u)*15);height:calc(var(--u)*15)}
+.btn.f{background:linear-gradient(135deg,var(--em2),var(--em));color:var(--iv);box-shadow:0 8px 20px rgba(14,59,52,.35)}
+.btn.o{background:transparent;color:var(--em);border:1px solid rgba(14,59,52,.4)}
+.btn.f::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);animation:shine 3.4s ease-in-out infinite}
+@keyframes shine{to{left:130%}}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* countdown */
+.cds{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*18) calc(var(--u)*20);justify-items:center;margin-top:calc(var(--u)*30)}
+.ring{position:relative;width:calc(var(--u)*130);height:calc(var(--u)*130)}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .tr{fill:none;stroke:rgba(239,219,160,.18);stroke-width:2}
+.ring .pg{fill:none;stroke:var(--gold);stroke-width:2.4;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font:500 calc(var(--u)*38)/1 'Playfair Display',serif;color:var(--iv)}
+.ring small{font:500 calc(var(--u)*9.5)/1 'Jost',sans-serif;letter-spacing:.28em;text-indent:.28em;color:var(--gold);margin-top:6px}
+.in .ring{animation:pop .9s cubic-bezier(.2,.9,.3,1.3) backwards;animation-delay:calc(var(--c)*.15s + .4s)}
+@keyframes pop{from{opacity:0;scale:.5}}
+.moon{position:absolute;right:calc(var(--u)*-60);top:calc(var(--u)*-40);width:calc(var(--u)*240);opacity:.9;color:var(--gold2);filter:drop-shadow(0 0 30px rgba(239,219,160,.35));animation:float 9s ease-in-out infinite alternate}
+@keyframes float{to{translate:-10px 14px}}
+.dots{position:absolute;right:calc(var(--u)*8);top:50%;translate:0 -50%;z-index:20;display:flex;flex-direction:column;gap:7px}
+.dots button{width:6px;height:6px;padding:0;border-radius:50%;border:1px solid var(--gold);background:rgba(14,59,52,.4);cursor:pointer;transition:all .4s}
+.dots button.on{background:var(--gold);height:16px;border-radius:4px}
+.dust{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.dust i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:var(--gold2);opacity:.7;animation:up linear infinite}
+@keyframes up{to{transform:translate3d(var(--dx),-110vh,0);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<meta property="og:image" content="https://falakabid1848.github.io/vivahcard-invites/covers/modern-muslim-wedding-card.png" />
+</head>
+<body>
+<div class="shell">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <pattern id="gp" width="80" height="80" patternUnits="userSpaceOnUse"><g fill="none" stroke="#cfa94f" stroke-width=".8"><rect x="20" y="20" width="40" height="40"/><rect x="20" y="20" width="40" height="40" transform="rotate(45 40 40)"/><circle cx="40" cy="40" r="9"/><path d="M0 0l20 20M80 0L60 20M0 80l20-20M80 80L60 60"/></g></pattern>
+    <symbol id="cres" viewBox="0 0 100 100"><mask id="cm"><rect width="100" height="100" fill="#fff"/><circle cx="66" cy="42" r="33" fill="#000"/></mask><circle cx="46" cy="52" r="38" fill="currentColor" mask="url(#cm)"/><path d="M80 24l3 8.4 8.6 3-8.6 3-3 8.6-3-8.6-8.4-3 8.4-3z" fill="currentColor"/></symbol>
+  </defs></svg>
+  <div class="dots" id="dots" aria-label="Sections"></div>
+  <div class="app" id="app">
+
+    <section class="scr dark" id="s1">
+      <svg class="pat" viewBox="0 0 800 800" aria-hidden="true"><rect width="800" height="800" fill="url(#gp)"/></svg>
+      <div id="st1" class="dust" aria-hidden="true"></div>
+      <svg class="lan" style="left:calc(var(--u)*34);width:calc(var(--u)*46)" viewBox="0 0 46 190" aria-hidden="true"><line x1="23" y1="0" x2="23" y2="70" stroke="#cfa94f"/><g fill="none" stroke="#cfa94f" stroke-width="1.2"><path d="M13 70h20l5 10H8z"/><path d="M8 80h30l6 44-6 28H8L2 124z"/><path d="M23 80v72M8 80l-6 44 6 28M38 80l6 44-6 28"/><path d="M8 152h30l-6 12H14z"/></g><ellipse class="fl" cx="23" cy="118" rx="9" ry="22" fill="#efdba0" opacity=".85"/></svg>
+      <svg class="lan" style="right:calc(var(--u)*34);width:calc(var(--u)*46);animation-delay:-2.4s" viewBox="0 0 46 190" aria-hidden="true"><line x1="23" y1="0" x2="23" y2="40" stroke="#cfa94f"/><g fill="none" stroke="#cfa94f" stroke-width="1.2"><path d="M13 40h20l5 10H8z"/><path d="M8 50h30l6 44-6 28H8L2 94z"/><path d="M23 50v72M8 50l-6 44 6 28M38 50l6 44-6 28"/><path d="M8 122h30l-6 12H14z"/></g><ellipse class="fl" cx="23" cy="88" rx="9" ry="22" fill="#efdba0" opacity=".85"/></svg>
+      <div class="z">
+        <p class="ar rv" style="--d:0">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        <p class="eyebrow rv" style="--d:1;margin-top:calc(var(--u)*10)">The Marriage Reception of</p>
+        <div class="arch">
+          <svg viewBox="0 0 306 430" aria-hidden="true"><path class="ln" d="M10 430V190C10 118 84 80 153 14C222 80 296 118 296 190V430"/><path class="ln b" d="M26 430V194C26 130 90 96 153 40C216 96 280 130 280 194V430"/></svg>
+          <svg class="crs rv" style="--d:3" viewBox="0 0 100 100" aria-hidden="true"><use href="#cres"/></svg>
+          <div class="nmw"><h1 class="nm split" data-b=".9">Suvaid</h1><span class="amp rv" style="--d:7">&amp;</span><h1 class="nm split" data-b="1.5">Meharban</h1></div>
+        </div>
+        <p class="date rv" style="--d:9">Sunday · 10 January 2027</p>
+      </div>
+      <i class="hint"></i>
+    </section>
+
+    <section class="scr light" id="s2">
+      <svg class="pat" viewBox="0 0 800 800" aria-hidden="true"><rect width="800" height="800" fill="url(#gp)"/></svg>
+      <div class="z">
+        <p class="eyebrow rv" style="--d:0">The Invitation</p>
+        <h2 class="h rv" style="--d:1;margin-top:calc(var(--u)*18)">With the blessings of Allah, two hearts become one.</h2>
+        <div class="divd rv" style="--d:2"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 0l1.6 4.4L12 6 7.6 7.6 6 12 4.4 7.6 0 6l4.4-1.6z" fill="currentColor"/></svg></div>
+        <p class="p rv" style="--d:3;max-width:calc(var(--u)*320);margin:0 auto">Together with our families, we joyfully invite you to celebrate the marriage reception of our beloved children.</p>
+        <p class="ar rv" style="--d:4;margin-top:calc(var(--u)*28);font-size:calc(var(--u)*22);line-height:1.9">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p>
+        <p class="q rv" style="--d:5;margin-top:calc(var(--u)*10);color:#5b4a2a">“And among His signs is that He created for you mates from among yourselves, that you may find tranquility in them, and He placed between you affection and mercy.”</p>
+        <p class="eyebrow rv" style="--d:6;margin-top:calc(var(--u)*12);font-size:calc(var(--u)*9)">Qur’an · Ar-Rum 30:21</p>
+      </div>
+    </section>
+
+    <section class="scr sage" id="s3">
+      <svg class="pat" viewBox="0 0 800 800" aria-hidden="true"><rect width="800" height="800" fill="url(#gp)"/></svg>
+      <div class="card z rv" style="--d:0">
+        <p class="eyebrow rv" style="--d:1">Reception</p>
+        <p class="num rv" style="--d:2">10</p>
+        <p class="mon rv" style="--d:3">JANUARY</p>
+        <p class="eyebrow rv" style="--d:4;margin-top:calc(var(--u)*10);color:#5b4a2a">Sunday · 2027</p>
+        <div class="divd rv" style="--d:5;margin:calc(var(--u)*22) 0 calc(var(--u)*16);color:#b8923a"><svg width="10" height="10" viewBox="0 0 12 12"><path d="M6 0l1.6 4.4L12 6 7.6 7.6 6 12 4.4 7.6 0 6l4.4-1.6z" fill="currentColor"/></svg></div>
+        <p class="eyebrow rv" style="--d:6;color:#9a7a2a">Venue</p>
+        <p class="val rv" style="--d:7">At Home</p>
+        <p class="q rv" style="--d:8;margin-top:6px;color:#5b4a2a;font-size:calc(var(--u)*16)">with family and loved ones</p>
+        <div class="rv" style="--d:9;margin-top:calc(var(--u)*26);display:flex;flex-direction:column;gap:calc(var(--u)*10)">
+          <a class="btn f" target="_blank" rel="noopener" href="https://maps.app.goo.gl/Q4uXG2qvfgz5FE1k8?g_st=ac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>Get directions</a>
+          <a class="btn o" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Suvaid%20%26%20Meharban%20Marriage%20Reception&amp;dates=20270110/20270111&amp;details=Marriage%20Reception%20-%20At%20Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Add to calendar</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="scr dark" id="s4">
+      <svg class="pat" viewBox="0 0 800 800" aria-hidden="true"><rect width="800" height="800" fill="url(#gp)"/></svg>
+      <svg class="moon" viewBox="0 0 100 100" aria-hidden="true"><use href="#cres"/></svg>
+      <div class="z">
+        <p class="eyebrow rv" style="--d:0">Counting down</p>
+        <h2 class="h rv" style="--d:1;margin-top:calc(var(--u)*14);color:var(--iv)">Every moment brings us closer</h2>
+        <div class="cds" aria-label="Countdown to the reception">
+          <div class="ring" style="--c:0"><svg viewBox="0 0 130 130"><circle class="tr" cx="65" cy="65" r="60"/><circle class="pg" id="rd" cx="65" cy="65" r="60"/></svg><div><b id="d">0</b><small>DAYS</small></div></div>
+          <div class="ring" style="--c:1"><svg viewBox="0 0 130 130"><circle class="tr" cx="65" cy="65" r="60"/><circle class="pg" id="rh" cx="65" cy="65" r="60"/></svg><div><b id="h">0</b><small>HOURS</small></div></div>
+          <div class="ring" style="--c:2"><svg viewBox="0 0 130 130"><circle class="tr" cx="65" cy="65" r="60"/><circle class="pg" id="rm" cx="65" cy="65" r="60"/></svg><div><b id="m">0</b><small>MINUTES</small></div></div>
+          <div class="ring" style="--c:3"><svg viewBox="0 0 130 130"><circle class="tr" cx="65" cy="65" r="60"/><circle class="pg" id="rs" cx="65" cy="65" r="60"/></svg><div><b id="s">0</b><small>SECONDS</small></div></div>
+        </div>
+        <p class="date rv" style="--d:6;margin-top:calc(var(--u)*30)">Sunday · 10 January 2027</p>
+      </div>
+    </section>
+
+    <section class="scr dark" id="s5">
+      <svg class="pat" viewBox="0 0 800 800" aria-hidden="true"><rect width="800" height="800" fill="url(#gp)"/></svg>
+      <div id="st5" class="dust" aria-hidden="true"></div>
+      <div class="z">
+        <svg class="rv" style="--d:0;width:calc(var(--u)*54);color:var(--gold2)" viewBox="0 0 100 100" aria-hidden="true"><use href="#cres"/></svg>
+        <p class="eyebrow rv" style="--d:1;margin-top:calc(var(--u)*18)">Thank you</p>
+        <h2 class="h rv" style="--d:2;margin-top:calc(var(--u)*14);color:var(--iv)">We eagerly await your presence</h2>
+        <div class="divd rv" style="--d:3"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 0l1.6 4.4L12 6 7.6 7.6 6 12 4.4 7.6 0 6l4.4-1.6z" fill="currentColor"/></svg></div>
+        <p class="ar rv" style="--d:4;font-size:calc(var(--u)*25);line-height:1.9">بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
+        <p class="q rv" style="--d:5;margin-top:calc(var(--u)*10);color:#e9dfc4">May Allah bless you both, shower His blessings upon you, and unite you both in goodness.</p>
+        <p class="eyebrow rv" style="--d:6;margin-top:calc(var(--u)*34)">With love, the families of</p>
+        <p class="nm rv" style="--d:7;font-size:calc(var(--u)*34);margin-top:calc(var(--u)*8)">Suvaid <i style="color:var(--gold);font-family:'Cormorant Garamond',serif">&amp;</i> Meharban</p>
+        <p class="ar rv" style="--d:8;font-size:calc(var(--u)*22);margin-top:calc(var(--u)*14)">جَزَاكُمُ اللَّهُ خَيْرًا</p>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+(function(){
+  document.querySelectorAll('.split').forEach(function(el){var words=el.textContent.split(' '),n=0;el.setAttribute('aria-label',el.textContent);el.textContent='';el.style.setProperty('--b',(el.dataset.b||0)+'s');
+    words.forEach(function(w,wi){var wd=document.createElement('span');wd.setAttribute('aria-hidden','true');wd.style.cssText='display:inline-block;white-space:nowrap';w.split('').forEach(function(c){var s=document.createElement('span');s.className='ch';s.style.setProperty('--i',n++);s.textContent=c;wd.appendChild(s)});el.appendChild(wd);if(wi<words.length-1)el.appendChild(document.createTextNode(' '))})});
+  /* stars + dust */
+  [['st1',16],['st5',14]].forEach(function(p){var c=document.getElementById(p[0]);for(var i=0;i<p[1];i++){var d=document.createElement('i');d.style.left=(Math.random()*100)+'%';d.style.setProperty('--dx',(Math.random()*60-30)+'px');d.style.animationDuration=(9+Math.random()*10)+'s';d.style.animationDelay=(-Math.random()*14)+'s';c.appendChild(d)}});
+  document.querySelectorAll('#s1,#s5,#s4').forEach(function(sec){for(var i=0;i<7;i++){var s=document.createElement('i');s.className='star';s.style.left=(6+Math.random()*88)+'%';s.style.top=(4+Math.random()*90)+'%';s.style.animationDelay=(-Math.random()*3.4)+'s';s.style.scale=.5+Math.random();sec.appendChild(s)}});
+  /* sections */
+  var app=document.getElementById('app'),scr=document.querySelectorAll('.scr'),dots=document.getElementById('dots');
+  scr.forEach(function(s,i){var b=document.createElement('button');b.setAttribute('aria-label','Go to section '+(i+1));b.onclick=function(){app.scrollTo({top:s.offsetTop,behavior:'smooth'})};dots.appendChild(b)});
+  var io=new IntersectionObserver(function(es){es.forEach(function(x){var i=[].indexOf.call(scr,x.target);if(x.isIntersecting){x.target.classList.add('in');dots.querySelectorAll('button').forEach(function(d,j){d.classList.toggle('on',j==i)})}else x.target.classList.remove('in')})},{root:app,threshold:.4});
+  scr.forEach(function(s){io.observe(s)});
+  addEventListener('keydown',function(e){if(e.key=='ArrowDown'||e.key=='ArrowRight')app.scrollBy({top:app.clientHeight,behavior:'smooth'});if(e.key=='ArrowUp'||e.key=='ArrowLeft')app.scrollBy({top:-app.clientHeight,behavior:'smooth'})});
+  /* countdown rings */
+  var C=2*Math.PI*60;['rd','rh','rm','rs'].forEach(function(id){var c=document.getElementById(id);c.style.strokeDasharray=C;c.style.strokeDashoffset=C});
+  var target=new Date(2027,0,10,0,0,0).getTime();
+  function ring(id,f){document.getElementById(id).style.strokeDashoffset=C*(1-Math.min(1,Math.max(0,f)))}
+  function tick(){var t=Math.max(0,target-Date.now()),s=Math.floor(t/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sc=s%60;
+    document.getElementById('d').textContent=d;document.getElementById('h').textContent=h;document.getElementById('m').textContent=m;document.getElementById('s').textContent=sc;
+    ring('rd',d/365);ring('rh',h/24);ring('rm',m/60);ring('rs',sc/60)}
+  tick();setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
