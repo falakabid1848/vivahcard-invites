@@ -962,6 +962,7 @@ function replaceTextOutsideTags(htmlStr, pairs) {
 let currentCard = null;
 let currentColorTheme = '';
 let currentCustomPhoto = '';
+let currentGalleryPhotos = {};
 let currentMuteMusic = false;
 let currentIncludeRsvp = false;
 let currentRemoveWatermark = false;
@@ -1142,6 +1143,7 @@ async function openCustomizer(card) {
   currentCard = card;
   currentColorTheme = '';
   currentCustomPhoto = '';
+  currentGalleryPhotos = {};
   currentMuteMusic = false;
   currentIncludeRsvp = false;
   currentRemoveWatermark = false;
@@ -1256,7 +1258,23 @@ function buildEditorFields() {
           <button class="theme-chip" data-theme="navy">Navy Silver</button>
         </div>
       </div>
-      <div class="field"><label>Custom Photo (Optional)</label><input type="file" id="edPhoto" accept="image/*" /></div>
+      ${(() => {
+        const photoMatches = [...new Set((currentRawHtml.match(/photos\/photo_\d+\.[a-z0-9]+/gi) || []).map(x => x.toLowerCase()))];
+        if (!photoMatches.length) {
+          return `<div class="field"><label>Custom Photo (Optional)</label><input type="file" id="edPhoto" accept="image/*" /></div>`;
+        }
+        return `<div class="field"><label>Couple Gallery Photos (${photoMatches.length} Supported Slots)</label><div style="display:flex;flex-direction:column;gap:8px;">` +
+          photoMatches.map((slot, idx) => `
+            <div style="display:flex;align-items:center;gap:8px;background:#fffaf5;border:1px solid #eadfd4;border-radius:10px;padding:8px 10px;">
+              <img id="galThumb_${idx}" style="width:38px;height:38px;border-radius:8px;object-fit:cover;display:none;border:1px solid #d4af37;" />
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:11.5px;font-weight:700;color:#4d091d;">Photo ${idx + 1}</div>
+                <input type="file" class="ed-gal-photo" data-slot="${escapeHtml(slot)}" data-idx="${idx}" accept="image/*" style="font-size:11px;padding:4px;border:none;background:transparent;" />
+              </div>
+              <button type="button" class="btn ed-gal-clear" data-slot="${escapeHtml(slot)}" data-idx="${idx}" style="flex:0 0 auto;min-width:auto;padding:5px 9px;font-size:11px;display:none;">Clear</button>
+            </div>
+          `).join('') + `</div></div>`;
+      })()}
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkMute" /> Mute Background Music</label>
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkRsvp" /> Include Guest RSVP Form</label>
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="chkWatermark" /> Remove VivahCard Watermark</label>
@@ -1332,18 +1350,64 @@ function buildEditorFields() {
         $('btnPreviewMusic').textContent = '⏸';
       }
     });
-    pane.querySelectorAll('.theme-chip').forEach(ch => ch.addEventListener('click', () => {
-      pane.querySelectorAll('.theme-chip').forEach(x => x.classList.remove('active'));
+    pane.querySelectorAll('.theme-row .theme-chip').forEach(ch => ch.addEventListener('click', () => {
+      pane.querySelectorAll('.theme-row .theme-chip').forEach(x => x.classList.remove('active'));
       ch.classList.add('active');
       currentColorTheme = ch.dataset.theme;
       updatePreviewFrame();
     }));
-    $('edPhoto').addEventListener('change', (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
+    const compressImageFile = (file, maxDim = 720, q = 0.78) => new Promise((resolve) => {
       const r = new FileReader();
-      r.onload = () => { currentCustomPhoto = r.result; updatePreviewFrame(); };
-      r.readAsDataURL(f);
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', q));
+        };
+        img.onerror = () => resolve(r.result);
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+    if ($('edPhoto')) {
+      $('edPhoto').addEventListener('change', async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        currentCustomPhoto = await compressImageFile(f);
+        updatePreviewFrame();
+      });
+    }
+    pane.querySelectorAll('.ed-gal-photo').forEach(inp => {
+      inp.addEventListener('change', async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const slot = inp.dataset.slot;
+        const idx = inp.dataset.idx;
+        const dataUrl = await compressImageFile(f, 640, 0.76);
+        currentGalleryPhotos[slot] = dataUrl;
+        const th = $('galThumb_' + idx);
+        if (th) { th.src = dataUrl; th.style.display = 'block'; }
+        const clr = pane.querySelector(`.ed-gal-clear[data-idx="${idx}"]`);
+        if (clr) clr.style.display = 'inline-block';
+        updatePreviewFrame();
+      });
+    });
+    pane.querySelectorAll('.ed-gal-clear').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const slot = btn.dataset.slot;
+        const idx = btn.dataset.idx;
+        delete currentGalleryPhotos[slot];
+        const th = $('galThumb_' + idx);
+        if (th) { th.src = ''; th.style.display = 'none'; }
+        const inp = pane.querySelector(`.ed-gal-photo[data-idx="${idx}"]`);
+        if (inp) inp.value = '';
+        btn.style.display = 'none';
+        updatePreviewFrame();
+      });
     });
     $('chkMute').addEventListener('change', (e) => { currentMuteMusic = e.target.checked; updatePreviewFrame(); });
     $('chkRsvp').addEventListener('change', (e) => { currentIncludeRsvp = e.target.checked; updatePreviewFrame(); });
@@ -1535,6 +1599,22 @@ function buildEditorFields() {
       if (changedExtra.length) {
         try { p.set('ex', btoa(unescape(encodeURIComponent(JSON.stringify(changedExtra))))); } catch {}
       }
+      const galKeys = Object.keys(currentGalleryPhotos);
+      if (galKeys.length) {
+        try {
+          const phRes = await fetch('https://ntfy.sh/vivahcard_photos_v1', {
+            method: 'POST',
+            headers: { 'Filename': 'photos.json' },
+            body: JSON.stringify(currentGalleryPhotos)
+          });
+          if (phRes.ok) {
+            const phData = await phRes.json();
+            if (phData && phData.attachment && phData.attachment.url) {
+              p.set('ph', phData.attachment.url);
+            }
+          }
+        } catch {}
+      }
       if (activeTab === 'pdf' || activeTab === 'video') p.set('mode', activeTab);
       if (!($('chkCustomSlug') && $('chkCustomSlug').checked)) {
         p.set('ref', 'vivahcard-digital-wedding-invitation-studio-standard-public-url');
@@ -1712,8 +1792,18 @@ function generateEditedHtml() {
       ...extraPairs
     ]);
   }
+  Object.keys(currentGalleryPhotos).forEach(slot => {
+    const dataUrl = currentGalleryPhotos[slot];
+    if (!dataUrl) return;
+    const escSlot = slot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out.replace(new RegExp(`(["'])([^"']*${escSlot})(["'])`, 'gi'), `$1${dataUrl}$3`);
+  });
   if (currentCustomPhoto) {
-    out = out.replace(/(<img\b[^>]*\bsrc\s*=\s*["'])([^"']*)(["'])/i, `$1${currentCustomPhoto}$3`);
+    if (/photos\/photo_1\./i.test(out)) {
+      out = out.replace(/(["'])([^"']*photos\/photo_1\.[^"']*)(["'])/i, `$1${currentCustomPhoto}$3`);
+    } else {
+      out = out.replace(/(<img\b[^>]*\bsrc\s*=\s*["'])([^"']*)(["'])/i, `$1${currentCustomPhoto}$3`);
+    }
   }
   if (currentMuteMusic || bgUrl === 'mute') {
     out = out.replace(/<audio\b[\s\S]*?<\/audio>/gi, '');

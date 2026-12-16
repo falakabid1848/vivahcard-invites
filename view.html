@@ -160,6 +160,23 @@
   const mute = params.get('m') === '1';
   const rsvp = params.get('r') === '1';
   const noWm = params.get('w') === '1';
+  const phUrl = (params.get('ph') || '').trim();
+  if (phUrl && /^https:\/\/ntfy\.sh\//i.test(phUrl)) {
+    try {
+      const pr = await fetch(phUrl);
+      if (pr.ok) {
+        const slots = await pr.json();
+        if (slots && typeof slots === 'object') {
+          Object.keys(slots).forEach(slot => {
+            const dataUrl = slots[slot];
+            if (!dataUrl) return;
+            const escSlot = slot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            html = html.replace(new RegExp(`(["'])([^"']*${escSlot})(["'])`, 'gi'), `$1${dataUrl}$3`);
+          });
+        }
+      }
+    } catch {}
+  }
 
   const replaceSvgClass = (htmlStr, cls, val) => {
     const re = new RegExp(`(<text\\b[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>)([\\s\\S]*?)(<\\/text>)`, 'gi');
