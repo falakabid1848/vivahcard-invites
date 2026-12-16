@@ -1189,13 +1189,32 @@ function buildEditorFields() {
     currentExtraTexts = extractAllEditableTexts(currentRawHtml, currentTemplateDefaults);
     const d0 = currentTemplateDefaults;
     pane.innerHTML = `
-      <div class="field"><label>Groom / First Name</label><input id="edGroom" value="${escapeHtml(d0.groom || 'Suvaid')}" /></div>
-      <div class="field"><label>Bride / Second Name</label><input id="edBride" value="${escapeHtml(d0.bride || 'Meharban')}" /></div>
-      <div class="field"><label>Event Date</label><input id="edDate" value="${escapeHtml(d0.date || '10 January 2027')}" /></div>
-      <div class="field"><label>Event Time (Optional)</label><input id="edTime" placeholder="e.g. 7:00 PM onwards" /></div>
-      <div class="field"><label>Title / Occasion</label><input id="edTitle" value="${escapeHtml(d0.title || 'Marriage Reception')}" /></div>
-      <div class="field"><label>Venue</label><input id="edVenue" value="${escapeHtml(d0.venue || 'At Home')}" /></div>
-      <div class="field"><label>Address (Optional)</label><input id="edAddress" value="${escapeHtml(d0.addr)}" placeholder="e.g. MG Road, Kochi, Kerala" /></div>
+      <div class="ed-tabs" style="display:flex;gap:6px;position:sticky;top:0;z-index:15;background:var(--surface);padding:4px 0 8px;border-bottom:1px solid var(--border);margin-bottom:4px;">
+        <button type="button" class="theme-chip active ed-step-tab" data-step="1" style="flex:1;padding:8px 6px;font-size:11.5px;">1. Couple</button>
+        <button type="button" class="theme-chip ed-step-tab" data-step="2" style="flex:1;padding:8px 6px;font-size:11.5px;">2. Date &amp; Venue</button>
+        <button type="button" class="theme-chip ed-step-tab" data-step="3" style="flex:1;padding:8px 6px;font-size:11.5px;">3. Map &amp; Extra</button>
+      </div>
+      <div id="edStep1" class="ed-step-panel" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="field"><label>Groom / First Name</label><input id="edGroom" value="${escapeHtml(d0.groom || 'Suvaid')}" /></div>
+        <div class="field"><label>Bride / Second Name</label><input id="edBride" value="${escapeHtml(d0.bride || 'Meharban')}" /></div>
+        <div class="field"><label>Title / Occasion</label><input id="edTitle" value="${escapeHtml(d0.title || 'Marriage Reception')}" /></div>
+        <button type="button" class="btn" id="btnStep1Next" style="width:100%;background:#fdf8f3;border-color:#d4af37;color:#4d091d;">Next: Date &amp; Venue →</button>
+      </div>
+      <div id="edStep2" class="ed-step-panel" style="display:none;flex-direction:column;gap:10px;">
+        <div class="field"><label>Event Date</label><input id="edDate" value="${escapeHtml(d0.date || '10 January 2027')}" /></div>
+        <div class="field"><label>Event Time (Optional)</label><input id="edTime" placeholder="e.g. 7:00 PM onwards" /></div>
+        <div class="field"><label>Venue</label><input id="edVenue" value="${escapeHtml(d0.venue || 'At Home')}" /></div>
+        <div class="field"><label>Address (Optional)</label><input id="edAddress" value="${escapeHtml(d0.addr)}" placeholder="e.g. MG Road, Kochi, Kerala" /></div>
+        <button type="button" class="btn" id="btnStep2Next" style="width:100%;background:#fdf8f3;border-color:#d4af37;color:#4d091d;">Next: Map &amp; Extra →</button>
+      </div>
+      <div id="edStep3" class="ed-step-panel" style="display:none;flex-direction:column;gap:10px;">
+        <div class="field">
+          <label>Google Map Location (Paste Google Maps Link or Address)</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input id="edMap" placeholder="https://maps.app.goo.gl/... or Venue Name" style="flex:1;" />
+            <button type="button" class="btn" id="btnTestMap" style="flex:0 0 auto;min-width:auto;padding:9px 12px;">Test Map</button>
+          </div>
+        </div>
       ${(() => {
         if (!currentExtraTexts.length) return '';
         const groups = new Map();
@@ -1261,6 +1280,7 @@ function buildEditorFields() {
         <div id="slugStatus" style="margin-top:6px;font-size:11.5px;font-weight:700;"></div>
         <div id="slugSuggestions" style="display:none;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
       </div>
+      </div>
       <div id="customUrlBox" style="display:none;padding:10px 12px;border-radius:12px;background:#f5eee6;border:1px solid #d4af37;font-size:12px;">
         <div style="font-weight:700;color:#6a1b2e;margin-bottom:4px;">Your Custom Invitation URL:</div>
         <input id="customUrlOutput" readonly style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #e6d8cc;font-size:12px;margin-bottom:6px;background:#fff;" />
@@ -1273,6 +1293,22 @@ function buildEditorFields() {
         <button class="btn primary" id="btnGenCustomUrl">${activeTab === 'pdf' ? 'Download PDF' : activeTab === 'video' ? 'Create Video' : 'Create Link'}</button>
       </div>
     `;
+    const switchEdStep = (step) => {
+      [1, 2, 3].forEach(n => {
+        const panel = $('edStep' + n);
+        if (panel) panel.style.display = (n === step) ? 'flex' : 'none';
+      });
+      pane.querySelectorAll('.ed-step-tab').forEach(b => b.classList.toggle('active', Number(b.dataset.step) === step));
+    };
+    pane.querySelectorAll('.ed-step-tab').forEach(b => b.addEventListener('click', () => switchEdStep(Number(b.dataset.step))));
+    if ($('btnStep1Next')) $('btnStep1Next').addEventListener('click', () => switchEdStep(2));
+    if ($('btnStep2Next')) $('btnStep2Next').addEventListener('click', () => switchEdStep(3));
+    if ($('btnTestMap')) $('btnTestMap').addEventListener('click', () => {
+      const q = ($('edMap') && $('edMap').value.trim()) || [($('edVenue') ? $('edVenue').value.trim() : ''), ($('edAddress') ? $('edAddress').value.trim() : '')].filter(Boolean).join(', ');
+      if (!q) { alert('Please enter a venue or paste a Google Maps link.'); return; }
+      const url = /^https?:\/\//i.test(q) ? q : `https://maps.google.com/?q=${encodeURIComponent(q)}`;
+      window.open(url, '_blank', 'noopener');
+    });
     ['edTitle','edGroom','edBride','edDate','edTime','edVenue','edAddress'].forEach(id => $(id).addEventListener('input', () => { updatePreviewFrame(); saveLastEditedDraft(); }));
     pane.querySelectorAll('textarea[data-extra-idx]').forEach(ta => ta.addEventListener('input', () => { updatePreviewFrame(); saveLastEditedDraft(); }));
     $('edMusic').addEventListener('change', (e) => {
