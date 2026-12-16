@@ -4,14 +4,14 @@
   "title": "Update Required",
   "message": "A new version of VivahCard is available with new templates and improvements. Please update to continue.",
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite",
-  "requiredVideoAds": 0,
+  "requiredVideoAds": 5,
   "adCooldownSeconds": 10,
-  "upiId": "",
-  "upiPayeeName": "VivahCard",
+  "upiId": "abidkavanur-3@oksbi",
+  "upiPayeeName": "Abid KT",
   "upiPriceInr": 299,
   "upiPdfPriceInr": 99,
   "upiVideoPriceInr": 499,
   "upiCustomUrlPriceInr": 99,
   "adsenseClientId": "",
-  "updatedAt": 1797256439471
+  "updatedAt": 1797430848118
 }
