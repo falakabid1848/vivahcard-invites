@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>VivahCard — Public Web Admin Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
   :root {
     --bg: #fdf9f6;
@@ -192,12 +193,12 @@
   <div class="tab-panel active" data-panel="cards">
     <div class="panel-two-col">
       <div class="card">
-        <h2>Upload &amp; Publish HTML / Vector (.svg)</h2>
-        <p class="desc">Drop a standalone <code>.html</code> or editable <code>.svg</code> vector wedding card, optionally add a Cover Photo, and publish a permanent public URL.</p>
+        <h2>Upload &amp; Publish HTML / Vector (.svg) / Template (.zip)</h2>
+        <p class="desc">Drop a standalone <code>.html</code>, editable <code>.svg</code>, or multi-asset <code>.zip</code> template (with <code>index.html</code>, <code>assets/</code>, <code>photos/</code>), optionally add a Cover Photo, and publish.</p>
         <div class="dropzone" id="dropzone">
-          <strong>Click or Drop .html or .svg vector file here</strong>
-          <span>Supports HTML cards &amp; editable SVG vector cards</span>
-          <input type="file" id="fileInput" accept=".html,.htm,.svg,text/html,image/svg+xml" hidden />
+          <strong>Click or Drop .html, .svg, or .zip template here</strong>
+          <span>Supports single HTML/SVG cards &amp; multi-asset .zip packages</span>
+          <input type="file" id="fileInput" accept=".html,.htm,.svg,.zip,text/html,image/svg+xml,application/zip" hidden />
         </div>
         <label for="newCoverInput">Cover Photo (Optional)</label>
         <input type="file" id="newCoverInput" accept="image/*" />
@@ -1006,6 +1007,30 @@ async function publishHtml(slug, html) {
   const cardPath = `cards/${safeSlug}.html`;
 
   let finalHtml = html;
+  if (pendingZipAssets.length) {
+    const cleanDomain = (cfg.customDomain || 'vivahcard.online').replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    const siteBase = cleanDomain ? `https://${cleanDomain}` : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}`;
+    const assetBase = `${siteBase}/cards/${safeSlug}`;
+    showToast(`Uploading ${pendingZipAssets.length} template assets...`);
+    const topDirs = new Set();
+    for (const asset of pendingZipAssets) {
+      const top = asset.relPath.split('/')[0];
+      if (top) topDirs.add(top);
+      const targetPath = `cards/${safeSlug}/${asset.relPath}`;
+      let sha = null;
+      try {
+        const ex = await ghGet(targetPath);
+        if (ex.ok) sha = (await ex.json()).sha;
+      } catch {}
+      await ghPut(targetPath, asset.base64, `Upload asset ${asset.relPath} for ${safeSlug}`, sha);
+    }
+    topDirs.forEach(dir => {
+      const escDir = dir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      finalHtml = finalHtml.replace(new RegExp(`\\./${escDir}/`, 'g'), `${assetBase}/${dir}/`);
+      finalHtml = finalHtml.replace(new RegExp(`(["'(])(${escDir}/)`, 'g'), `$1${assetBase}/$2`);
+    });
+    pendingZipAssets = [];
+  }
   if (pendingNewCoverFile) {
     const ext = (pendingNewCoverFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
     const coverPath = `covers/${safeSlug}.${ext}`;
@@ -1140,10 +1165,45 @@ function wrapSvgAsEditableHtml(svgText, title) {
 </html>`;
 }
 
-function handleFile(file) {
+let pendingZipAssets = [];
+
+async function handleFile(file) {
   const baseName = file.name.replace(/\.[^.]+$/, '');
   if (!$('slugInput').value) {
     $('slugInput').value = baseName.toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+  }
+  pendingZipAssets = [];
+  if (file.name.toLowerCase().endsWith('.zip')) {
+    if (typeof JSZip === 'undefined') {
+      showToast('ZIP library still loading — please try again in a moment.');
+      return;
+    }
+    try {
+      const zip = await JSZip.loadAsync(file);
+      let htmlContent = '';
+      const entries = Object.values(zip.files).filter(e => !e.dir && !e.name.startsWith('__MACOSX/') && !e.name.endsWith('.DS_Store'));
+      const htmlEntry = entries.find(e => /(^|\/)index\.html?$/i.test(e.name)) || entries.find(e => /\.html?$/i.test(e.name));
+      if (!htmlEntry) {
+        showToast('No index.html found inside the ZIP.');
+        return;
+      }
+      htmlContent = await htmlEntry.async('string');
+      const rootPrefix = htmlEntry.name.includes('/') ? htmlEntry.name.slice(0, htmlEntry.name.lastIndexOf('/') + 1) : '';
+      for (const entry of entries) {
+        if (entry === htmlEntry) continue;
+        let relPath = entry.name;
+        if (rootPrefix && relPath.startsWith(rootPrefix)) relPath = relPath.slice(rootPrefix.length);
+        relPath = relPath.replace(/^\/+/, '');
+        if (!relPath) continue;
+        const b64 = await entry.async('base64');
+        pendingZipAssets.push({ relPath, base64: b64 });
+      }
+      $('rawHtml').value = htmlContent;
+      showToast(`Loaded ZIP (${pendingZipAssets.length} assets) — click Publish Public HTML Link`);
+    } catch (err) {
+      showToast('Failed to read ZIP: ' + err.message);
+    }
+    return;
   }
   const reader = new FileReader();
   reader.onload = () => {

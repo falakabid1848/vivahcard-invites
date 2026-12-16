@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Vijith &amp; Lakshmi · Wedding Invitation</title>
+  <meta name="theme-color" content="#0d3554">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="image" href="https://vivahcard.online/cards/royal-palace-wedding/assets/hero-h.webp">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+Devanagari:wght@500&display=swap">
+  <style>
+    canvas, img, picture, video {
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+      user-drag: none;
+    }
+    body {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    [contenteditable], input, select, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    :root {
+      --u: calc(min(100vw, 480px) / 390);
+      --gold: #e6c57c;
+      --gold2: #f3dca6;
+      --navy: #123f63;
+      --ink: #1d3a5c;
+      --cream: #f4e4b6;
+      --serif: "Cormorant Garamond", "Cormorant", Garamond, Georgia, serif;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0;
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
+    body {
+      background: #0a2236;
+      font: 500 calc(15 * var(--u)) / 1.45 var(--serif);
+      color: var(--gold);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p {
+      margin: 0;
+      font-weight: 500;
+    }
+    img {
+      display: block;
+      max-width: none;
+    }
+    a { color: inherit; }
+    .pg {
+      position: relative;
+      width: min(100vw, 480px);
+      margin: 0 auto;
+      overflow: hidden;
+      background: #0d3554;
+    }
+    .abs {
+      position: absolute;
+      pointer-events: none;
+    }
+    .c { text-align: center; }
+    :focus-visible {
+      outline: 2px solid var(--gold2);
+      outline-offset: 3px;
+    }
+
+    /* Splash Cover */
+    #cover {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      background: #0d3554 url(https://vivahcard.online/cards/royal-palace-wedding/assets/bg-blue.jpg) center / cover;
+      cursor: pointer;
+      transition: opacity 1s ease, visibility 0s 1s;
+    }
+    #cover.gone {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .cv {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(16 * var(--u));
+      padding: 0 calc(28 * var(--u));
+      text-align: center;
+    }
+    .cv .bl { font-size: calc(17 * var(--u)); }
+    .cv .nm {
+      font: 600 calc(58 * var(--u)) / 1.02 var(--serif);
+      color: var(--gold2);
+      letter-spacing: .03em;
+      text-shadow: 0 2px 18px rgba(5, 25, 45, .65), 0 0 24px rgba(243, 220, 166, .3);
+    }
+    .cv .wd {
+      font-size: calc(14 * var(--u));
+      letter-spacing: .3em;
+      text-transform: uppercase;
+    }
+    .cv .tap {
+      margin-top: calc(18 * var(--u));
+      font: 600 calc(11 * var(--u)) / 1 var(--serif);
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: #0d3554;
+      background: var(--gold);
+      padding: calc(13 * var(--u)) calc(24 * var(--u));
+      border-radius: 999px;
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      50% { opacity: .75; }
+    }
+    html.covered, html.covered body { overflow: hidden; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      height: calc(1422 * var(--u));
+      background: #0d3554 url(https://vivahcard.online/cards/royal-palace-wedding/assets/hero-h.webp) top center / 100% auto no-repeat;
+    }
+    .hero.n { background-image: url(https://vivahcard.online/cards/royal-palace-wedding/assets/hero-n.webp); }
+    .hero .names {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(44 * var(--u));
+      text-align: center;
+    }
+    .hero .names b {
+      display: block;
+      font: 600 calc(58 * var(--u)) / 1.02 var(--serif);
+      letter-spacing: .03em;
+      color: var(--gold2);
+      text-shadow: 0 2px 18px rgba(5, 25, 45, .75), 0 0 26px rgba(243, 220, 166, .35);
+    }
+    .hero .names i {
+      display: block;
+      font: 500 calc(15 * var(--u)) / 1 var(--serif);
+      font-style: normal;
+      letter-spacing: .38em;
+      text-transform: uppercase;
+      margin: calc(14 * var(--u)) 0;
+      color: var(--gold);
+    }
+    .hero .names .date {
+      display: block;
+      font: 500 calc(12.5 * var(--u)) / 1.3 var(--serif);
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--gold2);
+      margin-top: calc(18 * var(--u));
+      text-shadow: 0 2px 10px rgba(5, 25, 45, .75);
+    }
+    .hero .bless {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(18 * var(--u));
+      text-align: center;
+      font: 400 calc(17 * var(--u)) / 1.3 Amiri, serif;
+      color: var(--gold2);
+    }
+
+    /* Ambient float & drift */
+    .float { animation: float 7s ease-in-out infinite alternate; }
+    .float.slow { animation-duration: 10s; }
+    .drift { animation: drift 12s ease-in-out infinite alternate; }
+    @keyframes float {
+      from { transform: translateY(0) rotate(-1.5deg); }
+      to { transform: translateY(calc(-16 * var(--u))) rotate(1.5deg); }
+    }
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(14 * var(--u))); }
+    }
+
+    /* Navy Section: Intro & Events */
+    .navy {
+      position: relative;
+      background: #0d3554 url(https://vivahcard.online/cards/royal-palace-wedding/assets/bg-blue.jpg) top center / 100% auto repeat-y;
+      color: var(--gold);
+    }
+    .intro {
+      position: relative;
+      padding: calc(60 * var(--u)) calc(40 * var(--u)) calc(40 * var(--u));
+    }
+    .intro .om {
+      font: 500 calc(15 * var(--u)) / 1.4 "Noto Serif Devanagari", var(--serif);
+      color: var(--gold);
+    }
+    .intro .om[lang=ar] { font: 400 calc(18 * var(--u)) / 1.4 Amiri, serif; }
+    .intro .icon {
+      width: calc(118 * var(--u));
+      margin: calc(14 * var(--u)) auto calc(26 * var(--u));
+    }
+    .intro .sm {
+      font-size: calc(14 * var(--u));
+      line-height: 1.6;
+    }
+    .intro .rule {
+      width: calc(40 * var(--u));
+      height: 1px;
+      background: var(--gold);
+      opacity: .6;
+      margin: calc(14 * var(--u)) auto;
+    }
+    .intro .big {
+      font: 500 calc(50 * var(--u)) / 1 var(--serif);
+      letter-spacing: .06em;
+      margin: calc(56 * var(--u)) 0 calc(18 * var(--u));
+    }
+    .intro .nm {
+      font: 600 calc(46 * var(--u)) / 1.05 var(--serif);
+      color: var(--gold2);
+      text-shadow: 0 2px 14px rgba(5, 25, 45, .55);
+      margin: calc(26 * var(--u)) calc(-16 * var(--u)) 0;
+    }
+    .intro .amp {
+      font: 500 calc(30 * var(--u)) / 1 var(--serif);
+      margin: calc(6 * var(--u)) 0;
+    }
+    .intro .of {
+      font-size: calc(13 * var(--u));
+      margin-top: calc(6 * var(--u));
+      opacity: .85;
+    }
+    .intro .next {
+      margin-top: calc(34 * var(--u));
+      font-size: calc(14 * var(--u));
+    }
+    .ev {
+      position: relative;
+      height: calc(613 * var(--u));
+    }
+    .ev .por {
+      position: absolute;
+      left: calc(74 * var(--u));
+      top: calc(61 * var(--u));
+      width: calc(244 * var(--u));
+      height: calc(369 * var(--u));
+      object-fit: cover;
+      filter: drop-shadow(0 calc(10 * var(--u)) calc(16 * var(--u)) rgba(0, 10, 25, .55));
+    }
+    .ev .tx {
+      position: absolute;
+      left: calc(30 * var(--u));
+      right: calc(30 * var(--u));
+      top: calc(452 * var(--u));
+      text-align: center;
+    }
+    .ev h3 {
+      font: 500 calc(30 * var(--u)) / 1.1 var(--serif);
+      color: var(--gold);
+    }
+    .ev .d {
+      font-size: calc(13 * var(--u));
+      line-height: 1.45;
+      margin-top: calc(8 * var(--u));
+    }
+    .ev .note {
+      font-style: italic;
+      font-size: calc(13 * var(--u));
+      opacity: .85;
+    }
+    .ev a {
+      display: inline-block;
+      margin-top: calc(8 * var(--u));
+      font-size: calc(13 * var(--u));
+      text-underline-offset: 3px;
+    }
+
+    /* Rotating Medallion Dividers */
+    .med {
+      position: relative;
+      color: var(--ink);
+    }
+    .med .disk {
+      position: absolute;
+      animation: turn 18s infinite;
+      transform-origin: 50% 50%;
+    }
+    @keyframes turn {
+      0%, 13% { transform: rotate(0); }
+      17%, 30% { transform: rotate(-60deg); }
+      34%, 47% { transform: rotate(-120deg); }
+      51%, 63% { transform: rotate(-180deg); }
+      67%, 80% { transform: rotate(-240deg); }
+      84%, 96% { transform: rotate(-300deg); }
+      100% { transform: rotate(-360deg); }
+    }
+    .med .ring { position: absolute; }
+    .med .in {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+    }
+    .med h2 { font: 500 calc(40 * var(--u)) / 1 var(--serif); }
+    .med .sm {
+      font-size: calc(14 * var(--u));
+      margin-top: calc(10 * var(--u));
+    }
+    .med .ic {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .med a.hit {
+      position: absolute;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    /* Teal Section: Meet the Bride & Groom + Frame */
+    .teal {
+      position: relative;
+      background: #8fbfaa url(https://vivahcard.online/cards/royal-palace-wedding/assets/bg-teal.jpg) top center / 100% auto repeat-y;
+      color: var(--ink);
+    }
+    .meet {
+      position: relative;
+      padding: 0 calc(40 * var(--u));
+    }
+    .meet .icon {
+      width: calc(93 * var(--u));
+      margin: 0 auto calc(22 * var(--u));
+    }
+    .meet .k {
+      font-size: calc(15 * var(--u));
+      letter-spacing: .3em;
+      text-transform: uppercase;
+    }
+    .meet h2 {
+      font: 500 calc(46 * var(--u)) / 1.05 var(--serif);
+      margin-top: calc(8 * var(--u));
+      color: var(--navy);
+    }
+    .meet p.t {
+      font-size: calc(14 * var(--u));
+      line-height: 1.55;
+      margin-top: calc(22 * var(--u));
+    }
+    .frame {
+      position: relative;
+      height: calc(931 * var(--u));
+      margin-top: calc(40 * var(--u));
+    }
+    .frame .ph {
+      position: absolute;
+      left: calc(72 * var(--u));
+      top: calc(294 * var(--u));
+      width: calc(247 * var(--u));
+      height: calc(314 * var(--u));
+      overflow: hidden;
+      background: #cfe3d8;
+    }
+    .frame .ph img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+    .frame .ph img.on { opacity: 1; }
+    .frame .fr {
+      position: absolute;
+      left: calc(-270 * var(--u));
+      top: 0;
+      width: calc(931 * var(--u));
+    }
+
+    /* Purple Section: RSVP & Things to Know */
+    .purple {
+      position: relative;
+      background: #2f2a4f url(https://vivahcard.online/cards/royal-palace-wedding/assets/bg-purple.jpg) top center / 100% auto repeat-y;
+      color: var(--cream);
+    }
+    .rsvp {
+      position: relative;
+      margin: 0 calc(26 * var(--u));
+      padding: calc(30 * var(--u)) calc(22 * var(--u));
+      border: 1px solid rgba(244, 228, 182, .4);
+      border-radius: calc(14 * var(--u));
+      background: rgba(25, 20, 48, .55);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+    .rsvp h2 {
+      font: 500 calc(34 * var(--u)) / 1.05 var(--serif);
+      text-align: center;
+    }
+    .rsvp form {
+      display: flex;
+      flex-direction: column;
+      gap: calc(14 * var(--u));
+      margin-top: calc(20 * var(--u));
+    }
+    .rsvp label {
+      display: flex;
+      flex-direction: column;
+      gap: calc(6 * var(--u));
+      font-size: calc(13 * var(--u));
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .rsvp input, .rsvp select {
+      font: 500 calc(16 * var(--u)) var(--serif);
+      color: var(--cream);
+      background: rgba(244, 228, 182, .08);
+      border: 1px solid rgba(244, 228, 182, .4);
+      border-radius: calc(8 * var(--u));
+      padding: calc(10 * var(--u)) calc(12 * var(--u));
+    }
+    .rsvp select option { color: #222; }
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(8 * var(--u));
+    }
+    .rsvp .send, .seg button {
+      font: 600 calc(12 * var(--u)) var(--serif);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      padding: calc(12 * var(--u));
+      border-radius: 999px;
+      border: 1px solid rgba(244, 228, 182, .6);
+      background: 0 0;
+      color: var(--cream);
+      cursor: pointer;
+    }
+    .rsvp .send, .seg button[aria-pressed=true] {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #2a2346;
+    }
+    .rsvp .ok {
+      text-align: center;
+      font-style: italic;
+      font-size: calc(17 * var(--u));
+      min-height: 1.4em;
+    }
+    .know {
+      position: relative;
+      padding: calc(60 * var(--u)) calc(44 * var(--u)) 0;
+      text-align: center;
+    }
+    .know .q {
+      width: calc(82 * var(--u));
+      margin: 0 auto calc(18 * var(--u));
+    }
+    .know h2 { font: 500 calc(42 * var(--u)) / 1.05 var(--serif); }
+    .know p.t {
+      font-size: calc(14 * var(--u));
+      margin-top: calc(14 * var(--u));
+    }
+    .tk { margin-top: calc(46 * var(--u)); }
+    .tk img {
+      width: calc(110 * var(--u));
+      margin: 0 auto calc(8 * var(--u));
+    }
+    .tk h3 { font: 500 calc(32 * var(--u)) / 1.1 var(--serif); }
+    .tk p {
+      font-size: calc(13.5 * var(--u));
+      margin-top: calc(6 * var(--u));
+    }
+
+    /* Yellow Footer: Countdown & Social */
+    .yellow {
+      position: relative;
+      background: #fbf0b9 url(https://vivahcard.online/cards/royal-palace-wedding/assets/bg-yellow.jpg) top center / 100% auto repeat-y;
+      color: var(--ink);
+      text-align: center;
+      padding: 0 calc(36 * var(--u)) calc(60 * var(--u));
+    }
+    .yellow h2 {
+      font: 500 calc(40 * var(--u)) / 1.05 var(--serif);
+      color: var(--navy);
+    }
+    .cd {
+      display: flex;
+      justify-content: center;
+      gap: calc(4 * var(--u));
+      margin-top: calc(26 * var(--u));
+      font: 500 calc(30 * var(--u)) / 1 var(--serif);
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+    .cd div { min-width: calc(62 * var(--u)); }
+    .cd small {
+      display: block;
+      margin-top: calc(6 * var(--u));
+      font-size: calc(11 * var(--u));
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      opacity: .75;
+    }
+    .cd i {
+      font-style: normal;
+      opacity: .5;
+    }
+    .yellow p.t {
+      font-size: calc(14 * var(--u));
+      margin-top: calc(26 * var(--u));
+    }
+
+    /* Music Button */
+    .music-btn {
+      position: fixed;
+      z-index: 40;
+      right: calc(14px + env(safe-area-inset-right));
+      top: calc(14px + env(safe-area-inset-top));
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(230, 197, 124, .6);
+      background: rgba(13, 53, 84, .6);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .music-btn[hidden] { display: none; }
+    .music-btn .bars {
+      display: flex;
+      gap: 3px;
+      align-items: flex-end;
+      height: 16px;
+    }
+    .music-btn .bars i {
+      width: 3px;
+      height: 4px;
+      background: var(--gold);
+      border-radius: 2px;
+      opacity: .6;
+    }
+    .music-btn.on .bars i {
+      opacity: 1;
+      animation: eq 1s ease-in-out infinite alternate;
+    }
+    .music-btn.on .bars i:nth-child(2) { animation-delay: .3s; }
+    .music-btn.on .bars i:nth-child(3) { animation-delay: .6s; }
+    @keyframes eq {
+      from { height: 4px; }
+      to { height: 16px; }
+    }
+
+    /* Scroll Reveal */
+    .rv {
+      opacity: 0;
+      transform: translateY(calc(18 * var(--u)));
+      transition: opacity 1.1s ease, transform 1.2s cubic-bezier(.2, .7, .2, 1);
+    }
+    .rv.in {
+      opacity: 1;
+      transform: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .drift, .float, .med .disk { animation: none !important; }
+      .rv {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="cover" role="button" tabindex="0" aria-label="Open the invitation">
+    <div class="cv">
+      <p class="bl" lang="sa">ॐ श्री गणेशाय नमः</p>
+      <p class="wd" id="cvFor">You are invited to the wedding of</p>
+      <p class="nm">Vijith</p>
+      <p class="wd">weds</p>
+      <p class="nm">Lakshmi</p>
+      <span class="tap">Tap to open</span>
+    </div>
+  </div>
+
+  <audio id="music" src="https://vivahcard.online/cards/royal-palace-wedding/assets/bgm.mp3" preload="auto" loop></audio>
+  <button type="button" class="music-btn" id="musicBtn" aria-label="Play music" hidden>
+    <span class="bars"><i></i><i></i><i></i></span>
+  </button>
+
+  <div class="pg">
+    <header class="hero">
+      <h1 class="names"><b>Vijith</b><i>weds</i><b>Lakshmi</b><span class="date">Thursday, 10 September 2026</span></h1>
+      <img class="abs drift" src="https://vivahcard.online/cards/royal-palace-wedding/assets/palace.webp" alt="" aria-hidden="true" style="left:calc(24*var(--u));top:calc(656*var(--u));width:calc(308*var(--u))">
+      <img class="abs float slow" src="https://vivahcard.online/cards/royal-palace-wedding/assets/balloon.webp" alt="" aria-hidden="true" style="left:calc(-31*var(--u));top:calc(415*var(--u));width:calc(367*var(--u))">
+      <img class="abs float" src="https://vivahcard.online/cards/royal-palace-wedding/assets/moon.webp" alt="" aria-hidden="true" style="left:calc(177*var(--u));top:calc(814*var(--u));width:calc(180*var(--u))">
+    </header>
+
+    <section class="navy">
+      <div class="intro c">
+        <img class="abs float slow" src="https://vivahcard.online/cards/royal-palace-wedding/assets/balloon.webp" alt="" aria-hidden="true" style="left:calc(215*var(--u));top:calc(-10*var(--u));width:calc(300*var(--u))">
+        <img class="abs float" src="https://vivahcard.online/cards/royal-palace-wedding/assets/moon.webp" alt="" aria-hidden="true" style="left:calc(-89*var(--u));top:calc(165*var(--u));width:calc(222*var(--u))">
+        <img class="abs drift" src="https://vivahcard.online/cards/royal-palace-wedding/assets/palace.webp" alt="" aria-hidden="true" style="left:calc(249*var(--u));top:calc(346*var(--u));width:calc(231*var(--u))">
+
+        <div class="rv">
+          <p class="om" lang="sa">ॐ श्री गणेशाय नमः</p>
+          <img class="icon" src="https://vivahcard.online/cards/royal-palace-wedding/assets/ganesha.webp" alt="" aria-hidden="true">
+        </div>
+        <p class="sm rv">
+          With the blessings of<br>
+          Sri. Vikraman B &amp; Smt. Indira S<br>
+          <span class="rule" style="display:block"></span>
+          Sri. Haridas N K &amp; Smt. Krishnaleela V K
+        </p>
+        <h2 class="big rv">INVITE</h2>
+        <p class="sm rv">you to join us in the wedding celebrations of</p>
+        <p class="nm rv">Vijith Vikram</p>
+        <p class="of rv">Son of Sri. Vikraman B &amp; Smt. Indira S</p>
+        <p class="amp rv">&amp;</p>
+        <p class="nm rv" style="margin-top:0">Lakshmi Haridas</p>
+        <p class="of rv">Daughter of Sri. Haridas N K &amp; Smt. Krishnaleela V K</p>
+        <p class="next rv">On the following events</p>
+      </div>
+
+      <article class="ev rv">
+        <img class="abs float slow" src="https://vivahcard.online/cards/royal-palace-wedding/assets/balloon-s.webp" alt="" aria-hidden="true" style="left:calc(56*var(--u));top:calc(0*var(--u));width:calc(141*var(--u))">
+        <img class="por" src="https://vivahcard.online/cards/royal-palace-wedding/assets/p-shaadi.webp" alt="Illustrated couple for the Thaalikettu" loading="lazy">
+        <img class="abs float" src="https://vivahcard.online/cards/royal-palace-wedding/assets/moon.webp" alt="" aria-hidden="true" style="left:calc(244*var(--u));top:calc(149*var(--u));width:calc(162*var(--u))">
+        <img class="abs drift" src="https://vivahcard.online/cards/royal-palace-wedding/assets/palace-s.webp" alt="" aria-hidden="true" style="left:calc(-12*var(--u));top:calc(274*var(--u));width:calc(196*var(--u))">
+        <div class="tx">
+          <h3>Thaalikettu</h3>
+          <p class="d">Thursday, 10 September 2026<br>Guruvayur Temple, Guruvayur, Thrissur<br>8:30 AM onwards</p>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Guruvayur+Temple" target="_blank" rel="noopener">See the route</a>
+        </div>
+      </article>
+
+      <article class="ev rv">
+        <img class="abs float slow" src="https://vivahcard.online/cards/royal-palace-wedding/assets/balloon-s.webp" alt="" aria-hidden="true" style="left:calc(56*var(--u));top:calc(0*var(--u));width:calc(141*var(--u))">
+        <img class="por" src="https://vivahcard.online/cards/royal-palace-wedding/assets/p-haldi.webp" alt="Illustrated couple for the Wedding Ceremony" loading="lazy">
+        <img class="abs float" src="https://vivahcard.online/cards/royal-palace-wedding/assets/moon.webp" alt="" aria-hidden="true" style="left:calc(244*var(--u));top:calc(149*var(--u));width:calc(162*var(--u))">
+        <img class="abs drift" src="https://vivahcard.online/cards/royal-palace-wedding/assets/palace-s.webp" alt="" aria-hidden="true" style="left:calc(-12*var(--u));top:calc(274*var(--u));width:calc(196*var(--u))">
+        <div class="tx">
+          <h3>Wedding Ceremony</h3>
+          <p class="d">Thursday, 10 September 2026<br>Kurumboor Mana, Chavakkad, Thrissur<br>11 AM onwards</p>
+          <p class="note">Pastel colours, kindly</p>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Kurumboor+Mana+Chavakkad" target="_blank" rel="noopener">See the route</a>
+        </div>
+      </article>
+
+      <article class="ev rv">
+        <img class="abs float slow" src="https://vivahcard.online/cards/royal-palace-wedding/assets/balloon-s.webp" alt="" aria-hidden="true" style="left:calc(56*var(--u));top:calc(0*var(--u));width:calc(141*var(--u))">
+        <img class="por" src="https://vivahcard.online/cards/royal-palace-wedding/assets/p-cocktail.webp" alt="Illustrated couple for the Wedding Reception" loading="lazy">
+        <img class="abs float" src="https://vivahcard.online/cards/royal-palace-wedding/assets/moon.webp" alt="" aria-hidden="true" style="left:calc(244*var(--u));top:calc(149*var(--u));width:calc(162*var(--u))">
+        <img class="abs drift" src="https://vivahcard.online/cards/royal-palace-wedding/assets/palace-s.webp" alt="" aria-hidden="true" style="left:calc(-12*var(--u));top:calc(274*var(--u));width:calc(196*var(--u))">
+        <div class="tx">
+          <h3>Wedding Reception</h3>
+          <p class="d">Friday, 11 September 2026<br>AL Saj Convention Centre, Karakkamandapam, Trivandrum<br>5 PM onwards</p>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=AL+Saj+Convention+Centre+Karakkamandapam" target="_blank" rel="noopener">See the route</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="med" style="height:calc(1080*var(--u))">
+      <div class="abs" style="left:0;right:0;top:0;height:calc(183*var(--u));background:#0d3554 url(https://vivahcard.online/cards/royal-palace-wedding/assets/bg-blue.jpg) bottom center/100% auto"></div>
+      <div class="abs" style="left:0;right:0;top:calc(183*var(--u));bottom:0;background:#8fbfaa url(https://vivahcard.online/cards/royal-palace-wedding/assets/bg-teal.jpg) top center/100% auto"></div>
+      <img class="disk abs" src="https://vivahcard.online/cards/royal-palace-wedding/assets/disk-teal.webp" alt="" aria-hidden="true" style="left:calc(-408.5*var(--u));top:calc(41*var(--u));width:calc(1207*var(--u))">
+      <img class="ring abs" src="https://vivahcard.online/cards/royal-palace-wedding/assets/ring-navy.webp" alt="" aria-hidden="true" style="left:calc(-163*var(--u));top:calc(246*var(--u));width:calc(716*var(--u))">
+      <div class="in" style="top:calc(546.72*var(--u));color:var(--gold)">
+        <h2>See the<br>route</h2>
+        <p class="sm">Tap to open the map</p>
+      </div>
+      <img class="ic abs" src="https://vivahcard.online/cards/royal-palace-wedding/assets/paisley.webp" alt="" aria-hidden="true" style="top:calc(760*var(--u));width:calc(92*var(--u))">
+      <a class="hit" href="https://www.google.com/maps/search/?api=1&amp;query=Guruvayur+Temple" target="_blank" rel="noopener" aria-label="Open the map to Guruvayur Temple" style="left:calc(-5*var(--u));top:calc(404*var(--u));width:calc(400*var(--u));height:calc(400*var(--u))"></a>
+    </section>
+
+    <section class="teal">
+      <div class="meet c">
+        <img class="icon rv" src="https://vivahcard.online/cards/royal-palace-wedding/assets/mandala.webp" alt="" aria-hidden="true">
+        <p class="k rv">Meet the</p>
+        <h2 class="rv">Bride &amp; Groom</h2>
+        <p class="t rv">Two dancers who found the same rhythm. With the blessings of our families, we invite you to celebrate with us. “With these seven steps you have become mine, and I have become yours.” <i>Saptapadi · the seventh vow</i></p>
+      </div>
+      <div class="frame">
+        <div class="ph">
+          <img src="https://vivahcard.online/cards/royal-palace-wedding/photos/photo_1.jpg" alt="Vijith &amp; Lakshmi" class="on">
+          <img src="https://vivahcard.online/cards/royal-palace-wedding/photos/photo_2.jpg" alt="Vijith &amp; Lakshmi">
+          <img src="https://vivahcard.online/cards/royal-palace-wedding/photos/photo_3.jpg" alt="Vijith &amp; Lakshmi">
+        </div>
+        <img class="fr" src="https://vivahcard.online/cards/royal-palace-wedding/assets/frame.webp" alt="" aria-hidden="true">
+      </div>
+    </section>
+
+    <section class="med" style="height:calc(980*var(--u))">
+      <div class="abs" style="left:0;right:0;top:0;height:calc(16*var(--u));background:#8fbfaa url(https://vivahcard.online/cards/royal-palace-wedding/assets/bg-teal.jpg) top center/100% auto"></div>
+      <div class="abs" style="left:0;right:0;top:calc(16*var(--u));bottom:0;background:#2f2a4f url(https://vivahcard.online/cards/royal-palace-wedding/assets/bg-purple.jpg) top center/100% auto"></div>
+      <img class="disk abs" src="https://vivahcard.online/cards/royal-palace-wedding/assets/disk-purple.webp" alt="" aria-hidden="true" style="left:calc(-282.5*var(--u));top:calc(0*var(--u));width:calc(955*var(--u))">
+      <img class="ring abs" src="https://vivahcard.online/cards/royal-palace-wedding/assets/ring-teal.webp" alt="" aria-hidden="true" style="left:calc(-163*var(--u));top:calc(120*var(--u));width:calc(716*var(--u))">
+      <div class="in" style="top:calc(420.72*var(--u));color:var(--navy)">
+        <h2>Looking forward<br>to see you</h2>
+        <p class="sm">Tap to reply below</p>
+      </div>
+      <img class="ic abs" src="https://vivahcard.online/cards/royal-palace-wedding/assets/mandala2.webp" alt="" aria-hidden="true" style="top:calc(590*var(--u));width:calc(92*var(--u))">
+      <a class="hit" href="#reply" aria-label="Reply to the invitation" style="left:calc(-5*var(--u));top:calc(278*var(--u));width:calc(400*var(--u));height:calc(400*var(--u))"></a>
+    </section>
+
+    <section class="purple">
+      <div class="rsvp rv" id="reply">
+        <h2>Will you join us?</h2>
+        <form id="rsvp" novalidate>
+          <label>Your name<input id="rName" autocomplete="name" placeholder="As on the invitation"></label>
+          <div class="seg" role="group" aria-label="Attending">
+            <button type="button" id="yes" aria-pressed="true">Joyfully yes</button>
+            <button type="button" id="no" aria-pressed="false">Sadly no</button>
+          </div>
+          <label id="cntWrap">Guests coming
+            <select id="rCount">
+              <option>1</option>
+              <option selected>2</option>
+              <option>3</option>
+              <option>4</option>
+              <option>5+</option>
+            </select>
+          </label>
+          <button class="send" type="submit">Send reply</button>
+          <p class="ok" id="ok" role="status"></p>
+        </form>
+      </div>
+
+      <div class="know">
+        <img class="q rv" src="https://vivahcard.online/cards/royal-palace-wedding/assets/q.webp" alt="" aria-hidden="true">
+        <h2 class="rv">Things to know</h2>
+        <p class="t rv">To help you feel at ease and enjoy every moment, a few thoughtful details before the big day.</p>
+        <div class="tk rv">
+          <img src="https://vivahcard.online/cards/royal-palace-wedding/assets/i-insta.webp" alt="" aria-hidden="true">
+          <h3>Hashtag</h3>
+          <p>Sharing photos? Please use #VijithWedsLakshmi</p>
+        </div>
+        <div class="tk rv">
+          <img src="https://vivahcard.online/cards/royal-palace-wedding/assets/i-person.webp" alt="" aria-hidden="true">
+          <h3>Our families</h3>
+          <p>Vijith Vikram, Nemom, Trivandrum<br>Lakshmi Haridas, Pathiripala, Palakkad</p>
+        </div>
+        <div class="tk rv">
+          <img src="https://vivahcard.online/cards/royal-palace-wedding/assets/i-weather.webp" alt="" aria-hidden="true">
+          <h3>Arrive early</h3>
+          <p>Please arrive a little before 8:30 AM so you don't miss a moment.</p>
+        </div>
+        <div class="tk rv">
+          <img src="https://vivahcard.online/cards/royal-palace-wedding/assets/i-car.webp" alt="" aria-hidden="true">
+          <h3>Parking</h3>
+          <p>Parking for our guests is available at Guruvayur Temple.</p>
+        </div>
+      </div>
+      <div style="height:calc(60*var(--u))"></div>
+    </section>
+
+    <section class="med" style="height:calc(1050*var(--u))">
+      <div class="abs" style="left:0;right:0;top:0;height:calc(422*var(--u));background:#2f2a4f url(https://vivahcard.online/cards/royal-palace-wedding/assets/bg-purple.jpg) top center/100% auto"></div>
+      <div class="abs" style="left:0;right:0;top:calc(422*var(--u));bottom:0;background:#fbf0b9 url(https://vivahcard.online/cards/royal-palace-wedding/assets/bg-yellow.jpg) top center/100% auto"></div>
+      <img class="disk abs" src="https://vivahcard.online/cards/royal-palace-wedding/assets/disk-cream.webp" alt="" aria-hidden="true" style="left:calc(-456*var(--u));top:calc(56*var(--u));width:calc(1302*var(--u))">
+      <img class="ring abs" src="https://vivahcard.online/cards/royal-palace-wedding/assets/ring-purple.webp" alt="" aria-hidden="true" style="left:calc(-172*var(--u));top:calc(287*var(--u));width:calc(734*var(--u))">
+      <div class="in" style="top:calc(595.28*var(--u));color:var(--cream)">
+        <h2>Save the<br>date</h2>
+        <p class="sm">Tap to add to your calendar</p>
+      </div>
+      <img class="ic abs" src="https://vivahcard.online/cards/royal-palace-wedding/assets/mandala3.webp" alt="" aria-hidden="true" style="top:calc(778*var(--u));width:calc(92*var(--u))">
+      <a class="hit" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Thaalikettu+%C2%B7+Vijith+&amp;+Lakshmi&amp;dates=20260910T110000/20260910T150000&amp;ctz=Asia/Kolkata&amp;location=Guruvayur+Temple,+Guruvayur,+Thrissur" target="_blank" rel="noopener" aria-label="Add to your calendar" style="left:calc(-5*var(--u));top:calc(454*var(--u));width:calc(400*var(--u));height:calc(400*var(--u))"></a>
+    </section>
+
+    <footer class="yellow">
+      <h2 class="rv" id="cdT">The countdown begins</h2>
+      <div class="cd rv" aria-label="Countdown">
+        <div><span id="cd-d">00</span><small>Days</small></div>
+        <i>:</i>
+        <div><span id="cd-h">00</span><small>Hours</small></div>
+        <i>:</i>
+        <div><span id="cd-m">00</span><small>Mins</small></div>
+        <i>:</i>
+        <div><span id="cd-s">00</span><small>Secs</small></div>
+      </div>
+      <p class="t rv">Our families are delighted that you can join us in celebrating what we hope will be one of the happiest days of our lives.<br><i>With love, Vijith &amp; Lakshmi.</i></p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // === HOST CONFIGURATION ===
+      // Replace with your WhatsApp number (country code + digits, e.g. "919876543210")
+      var whatsappNumber = "91XXXXXXXXXX";
+      var eventDate = "2026-09-10T11:00:00+05:30";
+      var eventType = "wedding";
+      var yesMsg = "Thank you, {n}. We can't wait to celebrate with you.";
+      var noMsg = "Thank you, {n}. You will be missed.";
+      var $ = function (sel) { return document.querySelector(sel); };
+
+      // Optional guest name personalization (?g=Name)
+      var guest = (new URLSearchParams(location.search).get("g") || "").trim().slice(0, 60);
+      if (guest) {
+        $("#cvFor").textContent = "Dear " + guest + ", you are invited to the " + eventType + " of";
+        $("#rName").value = guest;
+      }
+
+      // Cover & Background Music
+      var cover = $("#cover");
+      document.documentElement.classList.add("covered");
+      var fadeTimer, audio = $("#music"), musicBtn = $("#musicBtn"), playing = false;
+
+      function fadeAudio(targetVol, durationMs) {
+        clearInterval(fadeTimer);
+        var step = (targetVol - audio.volume) / (durationMs / 50);
+        fadeTimer = setInterval(function () {
+          var next = audio.volume + step;
+          if ((step >= 0 && next >= targetVol) || (step < 0 && next <= targetVol)) {
+            audio.volume = Math.max(0, Math.min(1, targetVol));
+            clearInterval(fadeTimer);
+            if (targetVol === 0) audio.pause();
+          } else {
+            audio.volume = Math.max(0, Math.min(1, next));
+          }
+        }, 50);
+      }
+
+      function playMusic() {
+        playing = true;
+        audio.volume = 0;
+        var p = audio.play();
+        musicBtn.hidden = false;
+        if (p && p.then) {
+          p.then(function () {
+            fadeAudio(0.85, 2500);
+            musicBtn.classList.add("on");
+            musicBtn.setAttribute("aria-label", "Pause music");
+          }, function () {
+            playing = false;
+            musicBtn.classList.remove("on");
+            musicBtn.setAttribute("aria-label", "Play music");
+          });
+        }
+      }
+
+      function openInvite() {
+        if (cover.classList.contains("gone")) return;
+        cover.classList.add("gone");
+        document.documentElement.classList.remove("covered");
+        playMusic();
+      }
+
+      musicBtn.addEventListener("click", function () {
+        if (audio.paused || !playing) {
+          playMusic();
+        } else {
+          playing = false;
+          fadeAudio(0, 600);
+          musicBtn.classList.remove("on");
+          musicBtn.setAttribute("aria-label", "Play music");
+        }
+      });
+
+      audio.addEventListener("error", function () {
+        musicBtn.hidden = true;
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          if (!audio.paused) audio.pause();
+        } else if (playing) {
+          audio.play().catch(function () {});
+        }
+      });
+
+      cover.addEventListener("click", openInvite);
+      cover.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openInvite();
+        }
+      });
+
+      // Scroll Reveal
+      var revealEls = [].slice.call(document.querySelectorAll(".rv"));
+      if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        revealEls.forEach(function (el) { el.classList.add("in"); });
+      } else {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { rootMargin: "0px 0px -8% 0px" });
+        revealEls.forEach(function (el) { io.observe(el); });
+      }
+
+      // Couple Gallery Crossfade
+      var slides = [].slice.call(document.querySelectorAll(".frame .ph img"));
+      var slideIdx = 0;
+      if (slides.length > 1) {
+        setInterval(function () {
+          slides[slideIdx].classList.remove("on");
+          slideIdx = (slideIdx + 1) % slides.length;
+          slides[slideIdx].classList.add("on");
+        }, 3200);
+      }
+
+      // Live Countdown
+      var targetMs = new Date(eventDate).getTime();
+      function updateCountdown() {
+        var diff = Math.floor((targetMs - Date.now()) / 1000);
+        if (diff < 0) {
+          $("#cdT").textContent = "Happily married for";
+          diff = -diff;
+        }
+        var parts = [
+          Math.floor(diff / 86400),
+          Math.floor((diff % 86400) / 3600),
+          Math.floor((diff % 3600) / 60),
+          diff % 60
+        ];
+        ["d", "h", "m", "s"].forEach(function (unit, idx) {
+          $("#cd-" + unit).textContent = String(parts[idx]).padStart(2, "0");
+        });
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // RSVP Form
+      var yesBtn = $("#yes"), noBtn = $("#no");
+      function setAttending(isYes) {
+        yesBtn.setAttribute("aria-pressed", isYes);
+        noBtn.setAttribute("aria-pressed", !isYes);
+        $("#cntWrap").hidden = !isYes;
+      }
+      yesBtn.onclick = function () { setAttending(true); };
+      noBtn.onclick = function () { setAttending(false); };
+
+      $("#rsvp").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = $("#rName").value.trim();
+        if (!name) {
+          $("#ok").textContent = "Please add your name.";
+          return;
+        }
+        var isAttending = yesBtn.getAttribute("aria-pressed") === "true";
+        var count = $("#rCount").value;
+        var tpl = isAttending ? yesMsg : noMsg;
+        $("#ok").textContent = tpl.replace("{n}", name);
+
+        var cleanNum = whatsappNumber.replace(/\D/g, "");
+        if (cleanNum && whatsappNumber.indexOf("X") === -1) {
+          var lines = [
+            "Wedding RSVP - Vijith & Lakshmi",
+            "Name: " + name,
+            "Attending: " + (isAttending ? "Joyfully Yes" : "Sadly No")
+          ];
+          if (isAttending) lines.push("Guests: " + count);
+          window.open("https://wa.me/" + cleanNum + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
