@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Ameena &amp; Irfan · Wedding Invitation</title>
+  <meta name="theme-color" content="#2e5e8f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="image" href="https://vivahcard.online/cards/ameena-irfan-palace-doors/assets/doors.webp">
+  <link rel="preload" as="image" href="https://vivahcard.online/cards/ameena-irfan-palace-doors/assets/hero-v2-start.webp">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Jost:wght@400;500&family=Amiri&display=swap">
+  <style>
+    canvas, img, picture, video {
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+      user-drag: none;
+    }
+    body {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    [contenteditable], input, select, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    :root {
+      --paper: #f7f6f1;
+      --card: #fdfdf9;
+      --blue: #2e5e8f;
+      --deep: #24496e;
+      --ink: #2e3440;
+      --soft: #6c7480;
+      --mist: #eef1f2;
+      --line: rgba(38, 49, 43, .14);
+      --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+      --caps: "Jost", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body, html { height: 100%; }
+    body {
+      margin: 0;
+      background: #e3e8ec;
+      color: var(--ink);
+      font: 400 18px/1.55 var(--serif);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--paper);
+      position: relative;
+      overflow: hidden;
+      min-height: 100%;
+    }
+    .pad {
+      padding-left: max(26px, env(safe-area-inset-left, 0px));
+      padding-right: max(26px, env(safe-area-inset-right, 0px));
+    }
+    .lab {
+      font: 400 10.5px/1.6 var(--caps);
+      letter-spacing: .34em;
+      text-transform: uppercase;
+      color: var(--soft);
+    }
+    h2 {
+      font: italic 400 30px/1.2 var(--serif);
+      color: var(--blue);
+      margin: 8px 0 0;
+      text-wrap: balance;
+    }
+    .sec {
+      padding-block: 56px;
+      text-align: center;
+      position: relative;
+    }
+    .btn {
+      display: inline-block;
+      font: 500 10.5px/1 var(--caps);
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--blue);
+      border: 1px solid var(--blue);
+      padding: 13px 20px;
+      text-decoration: none;
+      background: 0 0;
+      cursor: pointer;
+    }
+    .btn.fill {
+      background: var(--blue);
+      color: #fff;
+    }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    /* 3D Door Cover */
+    #cover {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      perspective: 1200px;
+      cursor: pointer;
+      transition: visibility 0s 1.9s;
+    }
+    #cover.gone {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .doors {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+    }
+    .leaf {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      overflow: hidden;
+      transition: transform 1.8s cubic-bezier(.55, .05, .25, 1), filter 1.8s;
+    }
+    .leaf::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 200%;
+      background: url(https://vivahcard.online/cards/ameena-irfan-palace-doors/assets/doors.webp) center / cover no-repeat;
+    }
+    .leaf.l {
+      left: 0;
+      transform-origin: left center;
+    }
+    .leaf.l::before { left: 0; }
+    .leaf.r {
+      right: 0;
+      transform-origin: right center;
+    }
+    .leaf.r::before { right: 0; }
+    #cover.open .leaf.l {
+      transform: rotateY(-104deg);
+      filter: brightness(.8);
+    }
+    #cover.open .leaf.r {
+      transform: rotateY(104deg);
+      filter: brightness(.8);
+    }
+    .glow {
+      position: absolute;
+      top: 8%;
+      bottom: 4%;
+      left: 50%;
+      width: 6px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent, #fff6d6 30%, #ffe9a8 70%, transparent);
+      filter: blur(3px);
+      opacity: .85;
+      animation: glow 2.4s ease-in-out infinite;
+      transition: opacity .4s;
+    }
+    @keyframes glow {
+      50% { opacity: .45; }
+    }
+    .coverText {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 38%;
+      text-align: center;
+      color: #fff;
+      text-shadow: 0 2px 14px rgba(10, 30, 60, .65);
+      transition: opacity .5s;
+      z-index: 2;
+    }
+    .coverText .bless {
+      font: 400 24px/1.4 Amiri, serif;
+      direction: rtl;
+      margin-bottom: 6px;
+    }
+    .coverText .nm {
+      font: italic 600 min(56px, 12.5vw)/1.08 var(--serif);
+      color: #fffdf5;
+      text-shadow: 0 2px 18px rgba(10, 30, 60, .75), 0 0 24px rgba(255, 246, 214, .35);
+      white-space: nowrap;
+    }
+    .coverText .meta {
+      font: 400 10px/1.6 var(--caps);
+      letter-spacing: .2em;
+      margin: 8px auto 0;
+      max-width: 300px;
+    }
+    .coverText .dot {
+      width: 6px;
+      height: 6px;
+      background: #fff;
+      transform: rotate(45deg);
+      margin: 14px auto;
+    }
+    .coverText .tap {
+      font: 400 10px/1 var(--caps);
+      letter-spacing: .32em;
+      opacity: .9;
+    }
+    #cover.open .coverText, #cover.open .glow { opacity: 0; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      height: min(100svh, 900px);
+      min-height: 640px;
+      overflow: hidden;
+      text-align: center;
+      color: #fff;
+    }
+    .hero img.p, .hero video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 60%;
+      background: linear-gradient(180deg, rgba(40, 60, 52, 0), rgba(40, 60, 52, .58) 52%, rgba(36, 52, 46, .88));
+    }
+    .hero .txt {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 64px;
+      z-index: 2;
+    }
+    .hero .bless {
+      font: 400 24px/1.4 Amiri, serif;
+      direction: rtl;
+      margin-bottom: 6px;
+    }
+    .hero .top {
+      font: 400 10.5px/1.7 var(--caps);
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      opacity: .92;
+    }
+    .hero .nm {
+      font: italic 600 min(60px, 13.5vw)/1.06 var(--serif);
+      color: #fffdf5;
+      text-shadow: 0 3px 20px rgba(10, 25, 45, .75), 0 0 26px rgba(255, 246, 214, .35);
+      margin: 10px 0 6px;
+      white-space: nowrap;
+    }
+    .hero .hdate {
+      font: 500 11px/1.4 var(--caps);
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: #fff6d6;
+      margin-bottom: 6px;
+      text-shadow: 0 1px 10px rgba(10, 25, 45, .65);
+    }
+    .hero .sub {
+      font: italic 400 17px var(--serif);
+      opacity: .92;
+    }
+    .dmy {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      margin-top: 16px;
+      font: 400 12px/1 var(--caps);
+      letter-spacing: .28em;
+    }
+    .dmy b {
+      font: 400 34px/1 var(--serif);
+      letter-spacing: 0;
+      padding: 0 18px;
+      border-left: 1px solid rgba(255, 255, 255, .5);
+      border-right: 1px solid rgba(255, 255, 255, .5);
+    }
+
+    /* Decorative String Lights & Countdown */
+    .lights {
+      height: 34px;
+      margin: 0 -10px 10px;
+      background: radial-gradient(circle at 50% 70%, #fff8dc 0 3px, #f2d98a 4px, transparent 5px) 0 10px/48px 24px repeat-x;
+      position: relative;
+    }
+    .lights::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 6px;
+      height: 14px;
+      border-bottom: 1px solid #9aa3ab;
+      border-radius: 0 0 50% 50%/0 0 100% 100%;
+      background: 0 0;
+    }
+    .count {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      max-width: 340px;
+      margin: 16px auto 0;
+    }
+    .count b {
+      display: block;
+      font: 400 32px/1 var(--serif);
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+    }
+    .count span {
+      font: 400 9.5px/1 var(--caps);
+      letter-spacing: .24em;
+      color: var(--soft);
+    }
+    .lead {
+      max-width: 340px;
+      margin: 14px auto 0;
+      font-style: italic;
+      color: var(--ink);
+    }
+    .portrait {
+      width: min(76%, 300px);
+      aspect-ratio: 3/4;
+      margin: 26px auto 0;
+      border-radius: 999px 999px 0 0;
+      overflow: hidden;
+      border: 6px solid var(--card);
+      box-shadow: 0 14px 34px rgba(36, 73, 110, .16);
+    }
+    .portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .court {
+      width: min(86%, 360px);
+      display: block;
+      margin: 18px auto 6px;
+      mix-blend-mode: multiply;
+    }
+
+    /* Events & Families */
+    .ev {
+      padding: 26px 0;
+      border-bottom: 1px solid var(--line);
+      max-width: 380px;
+      margin: 0 auto;
+    }
+    .ev:last-child { border-bottom: 0; }
+    .ev .when {
+      font: 400 20px/1.3 var(--serif);
+      margin-top: 8px;
+    }
+    .ev .where {
+      font: italic 400 20px/1.3 var(--serif);
+      color: var(--blue);
+      margin-top: 10px;
+    }
+    .ev .addr {
+      font: 400 10px/1.6 var(--caps);
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-top: 4px;
+    }
+    .ev .btn { margin-top: 16px; }
+    .fam {
+      display: grid;
+      gap: 14px;
+      max-width: 380px;
+      margin: 24px auto 0;
+    }
+    .fam .c {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 22px 18px;
+    }
+    .fam .nm {
+      font: italic 500 28px/1.2 var(--serif);
+      color: var(--blue);
+      margin: 6px 0 2px;
+    }
+    .fam .of {
+      color: var(--soft);
+      font-size: 15px;
+    }
+
+    /* Photo Gallery (3 photos cleanly filling 2-column layout) */
+    .gal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 400px;
+      margin: 22px auto 0;
+    }
+    .gal img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      display: block;
+    }
+    .gal img:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      aspect-ratio: 4/3;
+    }
+
+    /* RSVP & Floating Button */
+    .couple {
+      width: 200px;
+      display: block;
+      margin: 20px auto 0;
+      mix-blend-mode: multiply;
+      border: 1px solid var(--line);
+      padding: 8px;
+      background: var(--card);
+    }
+    .form {
+      max-width: 340px;
+      margin: 22px auto 0;
+      text-align: left;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .form.open { display: flex; }
+    .form label {
+      font: 400 10px/1 var(--caps);
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--soft);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .form input, .form select {
+      font: 400 18px var(--serif);
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 11px 12px;
+    }
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .seg button {
+      font: 400 10.5px var(--caps);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      padding: 12px;
+      border: 1px solid var(--blue);
+      background: 0 0;
+      color: var(--blue);
+      cursor: pointer;
+    }
+    .seg button[aria-pressed=true] {
+      background: var(--blue);
+      color: #fff;
+    }
+    .toast {
+      font: italic 400 18px var(--serif);
+      color: var(--blue);
+      min-height: 1.5em;
+      text-align: center;
+    }
+    .float {
+      position: fixed;
+      left: 50%;
+      bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 10px));
+      transform: translateX(-50%);
+      z-index: 20;
+      font: 500 10px/1 var(--caps);
+      letter-spacing: .26em;
+      color: #fff;
+      background: var(--blue);
+      border-radius: 999px;
+      padding: 14px 24px;
+      text-decoration: none;
+      box-shadow: 0 8px 22px rgba(36, 73, 110, .35);
+      opacity: 0;
+      transition: opacity .5s;
+    }
+    .float.on { opacity: 1; }
+
+    /* Guest Book & Footer */
+    .wishes {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 380px;
+      margin: 22px auto 0;
+      text-align: left;
+    }
+    .wish {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 14px 16px;
+    }
+    .wish p {
+      margin: 0;
+      font-size: 17px;
+    }
+    .wish small {
+      font: 400 9.5px/1 var(--caps);
+      letter-spacing: .22em;
+      color: var(--blue);
+      text-transform: uppercase;
+    }
+    .end {
+      background: var(--blue);
+      color: #fff;
+      text-align: center;
+      padding-block: 56px 96px;
+    }
+    .end svg.star {
+      width: 70px;
+      height: 70px;
+    }
+    .end .nm {
+      font: italic 500 44px/1.1 var(--serif);
+      margin-top: 12px;
+    }
+    .end .meta {
+      font: 400 10.5px/1.6 var(--caps);
+      letter-spacing: .3em;
+      margin-top: 8px;
+      opacity: .85;
+    }
+    .rv { transition: opacity 1s ease, transform 1s ease; }
+    .rv.pre {
+      opacity: .001;
+      transform: translateY(16px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="cover" role="button" tabindex="0" aria-label="Open the invitation">
+      <div class="doors">
+        <div class="leaf l"></div>
+        <div class="leaf r"></div>
+        <div class="glow"></div>
+        <div class="coverText">
+          <div class="bless" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+          <div class="nm">Ameena &amp; Irfan</div>
+          <div class="meta">Sunday, 27 December 2026 · Neerchal House, Cherkala</div>
+          <div class="dot"></div>
+          <div class="tap">TAP TO OPEN THE INVITATION</div>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section class="hero">
+        <img class="p" src="https://vivahcard.online/cards/ameena-irfan-palace-doors/assets/hero-v2-start.webp" alt="">
+        <video id="heroVid" src="https://vivahcard.online/cards/ameena-irfan-palace-doors/assets/hero-v2.mp4" poster="https://vivahcard.online/cards/ameena-irfan-palace-doors/assets/hero-v2-start.webp" muted playsinline preload="auto"></video>
+        <div class="txt pad">
+          <div class="bless" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+          <div class="top">By the grace of Allah, together with their families</div>
+          <div class="nm">Ameena &amp; Irfan</div>
+          <div class="hdate">Sunday, 27 December 2026</div>
+          <div class="sub">invite you to share the joy of their reception</div>
+          <div class="dmy"><span>DEC</span><b>27</b><span>2026</span></div>
+        </div>
+      </section>
+
+      <section class="sec pad rv" style="padding-top:20px">
+        <div class="lights"></div>
+        <div class="lab" id="cdLab">Counting down</div>
+        <h2 id="cdHead">Until the day of a lifetime</h2>
+        <div class="count">
+          <div><b id="cd">-</b><span>DAYS</span></div>
+          <div><b id="ch">-</b><span>HOURS</span></div>
+          <div><b id="cm">-</b><span>MINUTES</span></div>
+          <div><b id="cs">-</b><span>SECONDS</span></div>
+        </div>
+      </section>
+
+      <section class="sec pad rv" style="background:var(--card)">
+        <div class="lab">Welcome</div>
+        <h2>It is our joy to welcome you</h2>
+        <p class="lead">“For indeed, with hardship will be ease. Indeed, with hardship will be ease.”<br><span style="font-size:15px;color:var(--soft)">Quran 94 : 5–6</span></p>
+        <div class="portrait"><img src="https://vivahcard.online/cards/ameena-irfan-palace-doors/photos/photo_3.jpg" alt="Ameena &amp; Irfan"></div>
+        <p class="lead" style="margin-top:22px">Today we celebrate the answer to our deepest duas. We request the honour of your presence, in shaa Allah.</p>
+      </section>
+
+      <section class="sec pad rv">
+        <div class="lab">The celebration</div>
+        <h2>Where &amp; when</h2>
+        <img class="court" src="https://vivahcard.online/cards/ameena-irfan-palace-doors/assets/q_court.webp" alt="">
+        <div class="ev">
+          <div class="lab">Reception</div>
+          <div class="when">Sunday, 27 December 2026 · 11:30 Am</div>
+          <div class="where">Neerchal House</div>
+          <div class="addr">Cherkala, Kasaragod, Kerala</div>
+          <a class="btn" href="https://maps.google.com/?q=Neerchal+House+Cherkala" target="_blank" rel="noopener">View on the map</a>
+        </div>
+      </section>
+
+      <section class="sec pad rv" style="background:var(--card)">
+        <div class="lights"></div>
+        <div class="lab">Two families</div>
+        <h2>With their blessings</h2>
+        <div class="fam">
+          <div class="c">
+            <div class="lab">The bride</div>
+            <div class="nm">Ameena CN</div>
+            <div>Daughter of Abdul Basheer CN &amp; Ayshath Sahira EM</div>
+            <div class="of">Neerchal House, Cherkala</div>
+          </div>
+          <div class="c">
+            <div class="lab">The groom</div>
+            <div class="nm">Muhammed Irfan</div>
+            <div>Son of Abdul Razak &amp; Safiya</div>
+            <div class="of">Attenganam, Kanhangad</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec pad rv">
+        <div class="lab">Moments</div>
+        <h2>From our album</h2>
+        <div class="gal">
+          <img src="https://vivahcard.online/cards/ameena-irfan-palace-doors/photos/photo_1.jpg" alt="Ameena &amp; Irfan photo 1" loading="lazy">
+          <img src="https://vivahcard.online/cards/ameena-irfan-palace-doors/photos/photo_3.jpg" alt="Ameena &amp; Irfan photo 2" loading="lazy">
+          <img src="https://vivahcard.online/cards/ameena-irfan-palace-doors/photos/photo_2.jpg" alt="Ameena &amp; Irfan photo 3" loading="lazy">
+        </div>
+      </section>
+
+      <section class="sec pad rv" id="rsvpSec" style="background:var(--card)">
+        <div class="lights"></div>
+        <div class="lab">Join us</div>
+        <h2>Will you honour us?</h2>
+        <div class="lab" style="margin-top:8px">Kindly let us know</div>
+        <img class="couple" src="https://vivahcard.online/cards/ameena-irfan-palace-doors/assets/q_couple.webp" alt="">
+        <div style="margin-top:18px"><button class="btn" id="openR" type="button">RSVP</button></div>
+        <form class="form" id="rsvp" novalidate>
+          <label>Your name<input id="rName" autocomplete="name" placeholder="As on the invitation"></label>
+          <div class="seg" role="group" aria-label="Attending">
+            <button type="button" id="yes" aria-pressed="true">Joyfully yes</button>
+            <button type="button" id="no" aria-pressed="false">Sadly no</button>
+          </div>
+          <label id="cntWrap">Guests coming
+            <select id="rCount">
+              <option>1</option>
+              <option selected>2</option>
+              <option>3</option>
+              <option>4</option>
+              <option>5</option>
+            </select>
+          </label>
+          <button class="btn fill" type="submit">Send reply</button>
+          <div class="toast" id="toast" role="status"></div>
+        </form>
+      </section>
+
+      <section class="sec pad rv">
+        <div class="lab">Guest book</div>
+        <h2>Wishes &amp; blessings</h2>
+        <div class="wishes">
+          <div class="wish">
+            <p>Wishing you both a lifetime of love and laughter.</p>
+            <small>A dear friend</small>
+          </div>
+          <div class="wish">
+            <p>So happy for you two. Can't wait to celebrate!</p>
+            <small>Family</small>
+          </div>
+        </div>
+      </section>
+
+      <footer class="end pad">
+        <svg class="star" viewBox="-50 -50 100 100" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.6">
+          <rect x="-30" y="-30" width="60" height="60"/>
+          <rect x="-30" y="-30" width="60" height="60" transform="rotate(45)"/>
+          <circle r="16"/>
+          <rect x="-11" y="-11" width="22" height="22" transform="rotate(45)"/>
+        </svg>
+        <div class="nm">Ameena &amp; Irfan</div>
+        <div class="meta">27 · 12 · 2026 · NEERCHAL HOUSE, CHERKALA</div>
+        <div style="font-style:italic;margin-top:12px;opacity:.9">With duas, Ameena &amp; Irfan.</div>
+      </footer>
+
+      <a class="float" id="float" href="#rsvpSec">RSVP</a>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // === HOST CONFIGURATION ===
+      // Replace with your WhatsApp number (country code + digits, e.g. "919876543210")
+      var whatsappNumber = "91XXXXXXXXXX";
+      var $ = function (sel) { return document.querySelector(sel); };
+      var cover = $("#cover");
+      var vid = $("#heroVid");
+      document.body.style.overflow = "hidden";
+      var opened = false;
+
+      function openInvite() {
+        if (opened) return;
+        opened = true;
+        cover.classList.add("open");
+        vid.currentTime = 0;
+        var p = vid.play();
+        if (p && p.catch) p.catch(function () {});
+        setTimeout(function () {
+          cover.classList.add("gone");
+          document.body.style.overflow = "";
+          $("#float").classList.add("on");
+          if (!("IntersectionObserver" in window)) return;
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.remove("pre");
+                io.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12 });
+          document.querySelectorAll(".rv").forEach(function (el) {
+            if (el.getBoundingClientRect().top > innerHeight) {
+              el.classList.add("pre");
+              io.observe(el);
+            }
+          });
+        }, 1900);
+      }
+
+      cover.addEventListener("click", openInvite);
+      cover.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openInvite();
+        }
+      });
+
+      // Live Countdown
+      var targetMs = new Date("2026-12-27T11:30:00+05:30").getTime();
+      var pad2 = function (v) { return String(v).padStart(2, "0"); };
+      function updateCountdown() {
+        var diff = Math.floor((targetMs - Date.now()) / 1000);
+        var past = diff < 0;
+        var abs = Math.abs(diff);
+        if (past) {
+          $("#cdLab").textContent = "Happily married";
+          $("#cdHead").textContent = "Together for";
+        }
+        $("#cd").textContent = Math.floor(abs / 86400);
+        abs %= 86400;
+        $("#ch").textContent = pad2(Math.floor(abs / 3600));
+        abs %= 3600;
+        $("#cm").textContent = pad2(Math.floor(abs / 60));
+        $("#cs").textContent = pad2(abs % 60);
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // RSVP Form & WhatsApp
+      $("#openR").onclick = function () {
+        $("#rsvp").classList.add("open");
+        $("#openR").hidden = true;
+        $("#rName").focus();
+      };
+
+      var yesBtn = $("#yes"), noBtn = $("#no");
+      function setAttending(isYes) {
+        yesBtn.setAttribute("aria-pressed", isYes);
+        noBtn.setAttribute("aria-pressed", !isYes);
+        $("#cntWrap").hidden = !isYes;
+      }
+      yesBtn.onclick = function () { setAttending(true); };
+      noBtn.onclick = function () { setAttending(false); };
+
+      $("#rsvp").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = $("#rName").value.trim();
+        if (!name) {
+          $("#toast").textContent = "Please add your name.";
+          return;
+        }
+        var isAttending = yesBtn.getAttribute("aria-pressed") === "true";
+        var count = $("#rCount").value;
+        $("#toast").textContent = isAttending
+          ? "Thank you, " + name + ". See you there."
+          : "Thank you, " + name + ". You'll be missed.";
+
+        var cleanNum = whatsappNumber.replace(/\D/g, "");
+        if (cleanNum && whatsappNumber.indexOf("X") === -1) {
+          var lines = [
+            "Wedding RSVP - Ameena & Irfan",
+            "Name: " + name,
+            "Attending: " + (isAttending ? "Joyfully Yes" : "Sadly No")
+          ];
+          if (isAttending) lines.push("Guests: " + count);
+          window.open("https://wa.me/" + cleanNum + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
