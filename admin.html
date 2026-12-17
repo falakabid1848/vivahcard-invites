@@ -95,21 +95,34 @@
   .btn-primary:hover { background: var(--wine); }
   .btn-outline { background: transparent; color: var(--maroon); border: 1px solid rgba(122,15,31,0.35); padding: 7px 13px; font-size: 12px; }
   .btn-danger { background: transparent; color: #b3261e; border: 1px solid rgba(179,38,30,0.3); padding: 7px 12px; font-size: 12px; }
-  .list { display: flex; flex-direction: column; gap: 14px; }
+  .list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 1120px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .list { grid-template-columns: 1fr; } }
   .item {
-    border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px;
-    background: #fffdfb;
+    border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+    background: #fffdfb; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
   }
-  .item-top {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  .item-cover-wrap {
+    position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 12px;
+    overflow: hidden; background: #f5ede6; border: 1px solid var(--border);
   }
   .item-cover {
-    width: 100%; max-height: 140px; object-fit: cover; border-radius: 12px;
-    margin-bottom: 10px; border: 1px solid var(--border);
+    width: 100%; height: 100%; object-fit: cover; display: block;
   }
-  .item-info h3 { font-size: 15px; color: var(--wine); margin-bottom: 3px; }
-  .item-info p { font-size: 12px; color: var(--muted); word-break: break-all; }
-  .item-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .rank-badge {
+    position: absolute; top: 8px; left: 8px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(122,15,31,0.92); color: #fff; font-size: 11px; font-weight: 800;
+    border: 1px solid rgba(212,175,55,0.75);
+  }
+  .rank-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .rank-input { width: 54px !important; padding: 5px 6px !important; border-radius: 8px !important; font-size: 12px !important; text-align: center; }
+  .item-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-direction: column;
+  }
+  .item-info h3 { font-size: 14px; color: var(--wine); margin-bottom: 2px; word-break: break-word; }
+  .item-info p { font-size: 11px; color: var(--muted); word-break: break-all; }
+  .item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .item-actions .btn { padding: 5px 10px; font-size: 11px; }
   .empty { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
   .toast {
     position: fixed; bottom: 20px; right: 20px; background: var(--wine); color: #fff;
@@ -807,9 +820,11 @@ async function loadPublishedCards() {
   files.sort((a, b) => {
     const sa = a.name.replace(/\.html$/, '');
     const sb = b.name.replace(/\.html$/, '');
-    const fa = featuredList.includes(sa) ? 1 : 0;
-    const fb = featuredList.includes(sb) ? 1 : 0;
-    return fb - fa || sa.localeCompare(sb);
+    const ia = featuredList.indexOf(sa);
+    const ib = featuredList.indexOf(sb);
+    const ra = ia >= 0 ? ia : 999999;
+    const rb = ib >= 0 ? ib : 999999;
+    return ra - rb || sa.localeCompare(sb);
   });
   $('count').textContent = files.length;
   if (!files.length) {
@@ -821,7 +836,9 @@ async function loadPublishedCards() {
     const slug = f.name.replace(/\.html$/, '');
     const publicUrl = `${baseUrl}/cards/${encodeURIComponent(f.name)}`;
     const cover = coverMap[slug];
-    const isFeat = featuredList.includes(slug);
+    const rankIdx = featuredList.indexOf(slug);
+    const isFeat = rankIdx >= 0;
+    const rankNum = isFeat ? rankIdx + 1 : '';
     const cat = categoryMap[slug] || 'Wedding';
     const catOptions = ALL_CATEGORIES.map(c => `<option value="${c}" ${c === cat ? 'selected' : ''}>${c}</option>`).join('');
     const cardType = (typeMap[slug] || 'auto').toLowerCase();
@@ -831,26 +848,40 @@ async function loadPublishedCards() {
       { v: 'pdf', l: 'PDF' }
     ].map(t => `<option value="${t.v}" ${t.v === cardType ? 'selected' : ''}>${t.l}</option>`).join('');
     const coverUrl = cover ? `${baseUrl}/covers/${encodeURIComponent(cover.name)}?v=${encodeURIComponent(cover.sha.slice(0,6))}` : '';
+    const safeSlug = escapeHtml(slug);
     return `
       <div class="item" style="${isFeat ? 'border-color:#b68938;background:#fffbf3;' : ''}">
-        ${coverUrl ? `<img class="item-cover" src="${coverUrl}" alt="Cover photo" />` : ''}
-        <div class="item-top">
-          <div class="item-info">
-            <h3>${isFeat ? '★ ' : ''}${escapeHtml(slug)}</h3>
-            <p>${escapeHtml(publicUrl)}</p>
+        <div>
+          <div class="item-cover-wrap">
+            ${coverUrl ? `<img class="item-cover" src="${coverUrl}" alt="Cover photo" loading="lazy" />` : `<div style="width:100%;height:100%;display:grid;place-items:center;color:var(--muted);font-size:12px;">No Cover</div>`}
+            <span class="rank-badge">${isFeat ? `★ Rank #${rankNum}` : 'Unranked'}</span>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <select onchange="setCardType('${escapeHtml(slug)}', this.value)" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;background:#fff;">${typeOptions}</select>
-            <select onchange="setCardCategory('${escapeHtml(slug)}', this.value)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:12px;background:#fff;">${catOptions}</select>
+          <div class="item-top" style="margin-top:10px;">
+            <div class="item-info">
+              <h3>${safeSlug}</h3>
+              <p>${escapeHtml(publicUrl)}</p>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;width:100%;">
+              <select onchange="setCardType('${safeSlug}', this.value)" style="flex:1;padding:5px 7px;border-radius:8px;border:1px solid var(--border);font-size:11.5px;background:#fff;">${typeOptions}</select>
+              <select onchange="setCardCategory('${safeSlug}', this.value)" style="flex:1;padding:5px 7px;border-radius:8px;border:1px solid var(--border);font-size:11.5px;background:#fff;">${catOptions}</select>
+            </div>
           </div>
         </div>
-        <div class="item-actions">
-          <button class="btn btn-outline" onclick="toggleFeature('${escapeHtml(slug)}')">${isFeat ? '★ Unfeature' : '☆ Feature (Top)'}</button>
-          <a class="btn btn-outline" href="${publicUrl}" target="_blank" rel="noopener">Open</a>
-          <button class="btn btn-outline" onclick="copyUrl('${escapeHtml(publicUrl)}')">Copy Link</button>
-          <button class="btn btn-outline" onclick="pickCoverFor('${escapeHtml(slug)}','${escapeHtml(f.path)}')">${cover ? 'Change Cover' : 'Add Cover'}</button>
-          ${cover ? `<button class="btn btn-danger" onclick="deleteCover('${escapeHtml(slug)}','${escapeHtml(f.path)}','${escapeHtml(cover.path)}','${escapeHtml(cover.sha)}')">Delete Cover</button>` : ''}
-          <button class="btn btn-danger" onclick="deleteCard('${escapeHtml(f.path)}','${escapeHtml(f.sha)}','${cover ? escapeHtml(cover.path) : ''}','${cover ? escapeHtml(cover.sha) : ''}')">Delete Card</button>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="rank-row">
+            <input type="number" min="1" class="rank-input" id="rank-${safeSlug}" value="${rankNum}" placeholder="#" title="Website display rank (1 = first)" />
+            <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:11px;" onclick="setCardRank('${safeSlug}', document.getElementById('rank-${safeSlug}').value)">Set Rank</button>
+            <button type="button" class="btn btn-outline" style="padding:5px 8px;font-size:11px;" title="Move up" onclick="moveCardRank('${safeSlug}', -1)">▲</button>
+            <button type="button" class="btn btn-outline" style="padding:5px 8px;font-size:11px;" title="Move down" onclick="moveCardRank('${safeSlug}', 1)">▼</button>
+            <button type="button" class="btn btn-outline" style="padding:5px 8px;font-size:11px;" title="${isFeat ? 'Remove from ranked list' : 'Pin to #1'}" onclick="toggleFeature('${safeSlug}')">${isFeat ? '★' : '☆'}</button>
+          </div>
+          <div class="item-actions">
+            <a class="btn btn-outline" href="${publicUrl}" target="_blank" rel="noopener">Open</a>
+            <button class="btn btn-outline" onclick="copyUrl('${escapeHtml(publicUrl)}')">Copy</button>
+            <button class="btn btn-outline" onclick="pickCoverFor('${safeSlug}','${escapeHtml(f.path)}')">${cover ? 'Cover' : '+ Cover'}</button>
+            ${cover ? `<button class="btn btn-danger" onclick="deleteCover('${safeSlug}','${escapeHtml(f.path)}','${escapeHtml(cover.path)}','${escapeHtml(cover.sha)}')">Del Cover</button>` : ''}
+            <button class="btn btn-danger" onclick="deleteCard('${escapeHtml(f.path)}','${escapeHtml(f.sha)}','${cover ? escapeHtml(cover.path) : ''}','${cover ? escapeHtml(cover.sha) : ''}')">Delete</button>
+          </div>
         </div>
       </div>
     `;
@@ -917,7 +948,54 @@ window.toggleFeature = async (slug) => {
   }
   const put = await ghPut('featured.json', toBase64Utf8(JSON.stringify(list)), `Update featured list`, sha);
   if (put.ok) {
-    showToast('Updated featured order!');
+    showToast('Updated website rank!');
+    await loadPublishedCards();
+  }
+};
+
+window.setCardRank = async (slug, rankVal) => {
+  const targetRank = parseInt(rankVal, 10);
+  const res = await ghGet('featured.json');
+  let list = [];
+  let sha = null;
+  if (res.ok) {
+    const d = await res.json();
+    sha = d.sha;
+    try { list = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, ''))))); } catch {}
+  }
+  list = list.filter(s => s !== slug);
+  if (!isNaN(targetRank) && targetRank >= 1) {
+    const idx = Math.min(targetRank - 1, list.length);
+    list.splice(idx, 0, slug);
+  }
+  const put = await ghPut('featured.json', toBase64Utf8(JSON.stringify(list)), `Set rank for ${slug} to ${targetRank || 'unranked'}`, sha);
+  if (put.ok) {
+    showToast(!isNaN(targetRank) && targetRank >= 1 ? `Ranked #${Math.min(targetRank, list.length)} on website!` : 'Removed from ranked list');
+    await loadPublishedCards();
+  }
+};
+
+window.moveCardRank = async (slug, delta) => {
+  const res = await ghGet('featured.json');
+  let list = [];
+  let sha = null;
+  if (res.ok) {
+    const d = await res.json();
+    sha = d.sha;
+    try { list = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, ''))))); } catch {}
+  }
+  const curIdx = list.indexOf(slug);
+  if (curIdx === -1) {
+    list = delta < 0 ? [slug, ...list] : [...list, slug];
+  } else {
+    const nextIdx = Math.max(0, Math.min(list.length - 1, curIdx + delta));
+    if (nextIdx === curIdx) return;
+    list.splice(curIdx, 1);
+    list.splice(nextIdx, 0, slug);
+  }
+  const put = await ghPut('featured.json', toBase64Utf8(JSON.stringify(list)), `Move rank for ${slug}`, sha);
+  if (put.ok) {
+    showToast(`Updated rank to #${list.indexOf(slug) + 1}!`);
     await loadPublishedCards();
   }
 };

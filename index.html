@@ -1062,7 +1062,13 @@ async function loadCards() {
     };
   }));
 
-  allCards.sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0) || a.slug.localeCompare(b.slug));
+  allCards.sort((a, b) => {
+    const idxA = Array.isArray(featuredList) ? featuredList.indexOf(a.slug) : -1;
+    const idxB = Array.isArray(featuredList) ? featuredList.indexOf(b.slug) : -1;
+    const ra = idxA >= 0 ? idxA : 999999;
+    const rb = idxB >= 0 ? idxB : 999999;
+    return ra - rb || a.slug.localeCompare(b.slug);
+  });
   updateTabCounts();
   renderGrid();
 }
