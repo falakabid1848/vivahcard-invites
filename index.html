@@ -2464,6 +2464,7 @@ async function renderMyWebsitesSection() {
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <a href="${escapeHtml(w.shortUrl || w.customUrl)}" target="_blank" rel="noopener" class="theme-chip" style="text-decoration:none;">Open Link</a>
           <button type="button" class="theme-chip" onclick="navigator.clipboard.writeText('${escapeHtml(w.shortUrl || w.customUrl)}');this.textContent='Copied!';">Copy</button>
+          <button type="button" class="theme-chip" style="background:#16a34a;color:#fff;border-color:#15803d;" onclick="shareSavedWebsiteWa(${idx})">📲 Share</button>
           ${showPay ? `<button type="button" class="theme-chip active" onclick="payForSavedWebsite(${idx})">Pay &amp; Keep Alive</button>` : ''}
         </div>
       </div>`;
@@ -2645,7 +2646,7 @@ const WA_LANG_TEMPLATES = [
   { id: 'sd', label: 'Sindhi – سنڌي', tpl: '💍 {bride_name} ۽ {groom_name} جي شادي جي خوشيءَ واري تقريب ۾ توهان کي دل سان دعوت ڏيون ٿا!\n\n📅 تاريخ: {wedding_date}\n🕒 وقت: {wedding_time}\n📍 هنڌ: {venue}\n\nتوهان جي موجودگي اسان جي خوشي کي ٻيڻو ڪندي.\n\nشادي جو دعوت نامو ڏسو: {invitation_link}' }
 ];
 
-window.openWhatsAppLangModal = function(linkUrl) {
+window.openWhatsAppLangModal = function(linkUrl, meta) {
   let modal = $('waLangModal');
   if (!modal) {
     modal = document.createElement('div');
@@ -2660,11 +2661,12 @@ window.openWhatsAppLangModal = function(linkUrl) {
     </div>`;
     document.body.appendChild(modal);
   }
-  const bVal = ($('edBride') && $('edBride').value.trim()) || 'Bride';
-  const gVal = ($('edGroom') && $('edGroom').value.trim()) || 'Groom';
-  const dVal = ($('edDate') && $('edDate').value.trim()) || '-';
-  const tmVal = ($('edTime') && $('edTime').value.trim()) || '-';
-  const vVal = [($('edVenue') && $('edVenue').value.trim()), ($('edAddress') && $('edAddress').value.trim())].filter(Boolean).join(', ') || '-';
+  const m = meta && typeof meta === 'object' ? meta : null;
+  const bVal = (m && m.bride) || ($('edBride') && $('edBride').value.trim()) || 'Bride';
+  const gVal = (m && m.groom) || ($('edGroom') && $('edGroom').value.trim()) || 'Groom';
+  const dVal = (m && m.date) || ($('edDate') && $('edDate').value.trim()) || '-';
+  const tmVal = (m && m.time) || ($('edTime') && $('edTime').value.trim()) || '-';
+  const vVal = (m && m.venue) || [($('edVenue') && $('edVenue').value.trim()), ($('edAddress') && $('edAddress').value.trim())].filter(Boolean).join(', ') || '-';
   const listEl = $('waLangList');
   listEl.innerHTML = '';
   WA_LANG_TEMPLATES.forEach(item => {
@@ -2687,6 +2689,40 @@ window.openWhatsAppLangModal = function(linkUrl) {
     listEl.appendChild(btn);
   });
   modal.classList.add('open');
+};
+
+window.shareSavedWebsiteWa = function(idx) {
+  const created = getCreatedWebsites();
+  const w = created[idx];
+  if (!w) return;
+  const linkUrl = w.shortUrl || w.customUrl || '';
+  if (!linkUrl) return;
+  let bride = '';
+  let groom = '';
+  let date = '';
+  let time = '';
+  let venue = '';
+  try {
+    const u = new URL(w.customUrl || linkUrl, location.origin);
+    const p = u.searchParams;
+    groom = (p.get('g') || '').trim();
+    bride = (p.get('b') || '').trim();
+    date = (p.get('d') || '').trim();
+    time = (p.get('tm') || '').trim();
+    venue = [p.get('v') || '', p.get('addr') || ''].map(s => s.trim()).filter(Boolean).join(', ');
+  } catch (e) {}
+  if ((!groom || !bride) && w.couple) {
+    const parts = w.couple.split(/\s*[&+]\s*/);
+    if (!groom && parts[0]) groom = parts[0].trim();
+    if (!bride && parts[1]) bride = parts[1].trim();
+  }
+  window.openWhatsAppLangModal(linkUrl, {
+    bride: bride || 'Bride',
+    groom: groom || 'Groom',
+    date: date || '-',
+    time: time || '-',
+    venue: venue || '-'
+  });
 };
 if ($('prepCloseBtn')) {
   $('prepCloseBtn').addEventListener('click', () => {
