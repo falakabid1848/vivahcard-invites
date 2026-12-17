@@ -2693,7 +2693,8 @@ window.openWhatsAppLangModal = function(linkUrl, meta) {
 };
 
 window.shareSavedWebsiteWa = function(idx) {
-  const created = getCreatedWebsites();
+  let created = [];
+  try { created = JSON.parse(localStorage.getItem(CREATED_KEY) || '[]'); } catch {}
   const w = created[idx];
   if (!w) return;
   const linkUrl = w.shortUrl || w.customUrl || '';
