@@ -2493,16 +2493,15 @@ function showWebsitePrepModal(targetUrl, headingText) {
   openBtn.style.opacity = '0.45';
   openBtn.style.cursor = 'not-allowed';
   openBtn.setAttribute('aria-disabled', 'true');
-  openBtn.textContent = 'Wait 30s...';
+  openBtn.textContent = 'Please wait...';
   bar.style.width = '0%';
   const totalMs = 30000;
   const start = Date.now();
-  txt.textContent = 'Preparing your website... 30s remaining';
+  txt.textContent = 'Preparing your website...';
   modal.classList.add('open');
   vcPrepTimer = setInterval(() => {
     const elapsed = Date.now() - start;
     const pct = Math.min(100, (elapsed / totalMs) * 100);
-    const remSec = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
     bar.style.width = pct.toFixed(1) + '%';
     if (elapsed >= totalMs) {
       clearInterval(vcPrepTimer);
@@ -2516,8 +2515,8 @@ function showWebsitePrepModal(targetUrl, headingText) {
       openBtn.textContent = 'Open Now';
       window.open(targetUrl, '_blank', 'noopener');
     } else {
-      txt.textContent = `Preparing your website... ${remSec}s remaining`;
-      openBtn.textContent = `Wait ${remSec}s...`;
+      txt.textContent = 'Preparing your website...';
+      openBtn.textContent = 'Please wait...';
     }
   }, 150);
 }
