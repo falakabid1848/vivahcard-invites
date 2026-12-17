@@ -2428,9 +2428,9 @@ async function renderMyWebsitesSection() {
     const dTitle = [draft.groom, draft.bride].filter(Boolean).join(' & ') || draft.title || draft.slug;
     const matchedSite = Array.isArray(created) ? created.find(w => w.tplSlug === draft.slug) : null;
     const draftUrl = (matchedSite && (matchedSite.shortUrl || matchedSite.customUrl)) || (draft.customSlug ? `${BASE}/i/${draft.customSlug}` : '');
-    html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fdf8f3;border:1px solid #e6d8cc;margin-bottom:${created.length ? '8px' : '0'};">
-      <div style="font-size:12.5px;"><strong>Last Edited:</strong> ${escapeHtml(dTitle)} <span style="color:#6f5d60;font-size:11px;">(${new Date(draft.updatedAt).toLocaleString()})</span></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    html += `<div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:#fdf8f3;border:1px solid #e6d8cc;margin-bottom:${created.length ? '8px' : '0'};">
+      <div style="font-size:12.5px;line-height:1.4;"><strong>Last Edited:</strong> ${escapeHtml(dTitle)} <span style="color:#6f5d60;font-size:11px;">(${new Date(draft.updatedAt).toLocaleString()})</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         ${draftUrl ? `<a href="${escapeHtml(draftUrl)}" target="_blank" rel="noopener" class="theme-chip" style="text-decoration:none;">Open Link</a>` : ''}
         <button type="button" class="theme-chip active" id="btnResumeLastDraft">Continue Editing</button>
       </div>
@@ -2441,27 +2441,28 @@ async function renderMyWebsitesSection() {
       const isVer = verifiedMap[String(w.requestedSlug || '').toLowerCase()] || verifiedMap[w.id];
       const rem = w.isTrial && w.expiresAt ? Number(w.expiresAt) - Date.now() : 0;
       const badge = isVer
-        ? `<span style="padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:700;">✓ Active</span>`
+        ? `<span style="padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:700;white-space:nowrap;">✓ Active</span>`
         : w.isTrial
           ? (rem > 0
-              ? `<span class="vc-trial-countdown" data-exp="${w.expiresAt}" style="padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:700;">⏳ Expires in ${formatRemaining(rem)}</span>`
-              : `<span style="padding:2px 8px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:700;">🔴 Trial Expired</span>`)
-          : `<span style="padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#075985;font-size:11px;font-weight:700;">🕒 Pending Approval</span>`;
+              ? `<span class="vc-trial-countdown" data-exp="${w.expiresAt}" style="padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:700;white-space:nowrap;">⏳ Expires in ${formatRemaining(rem)}</span>`
+              : `<span style="padding:2px 8px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:700;white-space:nowrap;">🔴 Trial Expired</span>`)
+          : `<span style="padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#075985;font-size:11px;font-weight:700;white-space:nowrap;">🕒 Pending Approval</span>`;
       const showPay = !isVer && w.isTrial;
       const gUserNow = getGoogleUser();
       const slugKey = String(w.requestedSlug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
       const clickHtml = gUserNow && slugKey
-        ? `<div class="vc-click-row" data-click-slug="${escapeHtml(slugKey)}" style="margin-top:6px;padding:5px 9px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#166534;">
+        ? `<div class="vc-click-row" data-click-slug="${escapeHtml(slugKey)}" style="padding:6px 10px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#166534;">
             <span class="vc-click-val">📊 Loading clicks...</span>
             <button type="button" onclick="refreshLinkClicks('${escapeHtml(slugKey)}', this)" style="border:none;background:transparent;color:#15803d;font-weight:700;cursor:pointer;font-size:11px;">↻ Refresh</button>
           </div>`
         : '';
-      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fffaf5;border:1px solid #e6d8cc;margin-top:6px;">
-        <div style="min-width:0;flex:1;">
-          <div style="font-size:13px;font-weight:700;color:#4d091d;">${escapeHtml(w.couple || w.title || 'My Website')} ${badge}</div>
-          ${clickHtml}
+      return `<div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:#fffaf5;border:1px solid #e6d8cc;margin-top:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="font-size:13.5px;font-weight:700;color:#4d091d;">${escapeHtml(w.couple || w.title || 'My Website')}</div>
+          ${badge}
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${clickHtml}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <a href="${escapeHtml(w.shortUrl || w.customUrl)}" target="_blank" rel="noopener" class="theme-chip" style="text-decoration:none;">Open Link</a>
           <button type="button" class="theme-chip" onclick="navigator.clipboard.writeText('${escapeHtml(w.shortUrl || w.customUrl)}');this.textContent='Copied!';">Copy</button>
           <button type="button" class="theme-chip" style="background:#16a34a;color:#fff;border-color:#15803d;" onclick="shareSavedWebsiteWa(${idx})">📲 Share</button>
