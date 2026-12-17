@@ -859,6 +859,54 @@ loadSitePaymentConfig();
 let currentRawHtml = '';
 let currentTemplateDefaults = { title: '', groom: '', bride: '', date: '', venue: '', addr: '' };
 let currentExtraTexts = [];
+let currentHiddenGroups = new Set();
+function getHiddenSectionData() {
+  if (!currentHiddenGroups.size) return null;
+  const snips = [];
+  const seen = new Set();
+  currentExtraTexts.forEach((item, idx) => {
+    const gName = item.group || 'Screen 1 — Cover';
+    if (!currentHiddenGroups.has(gName)) return;
+    const orig = (item.text || '').trim();
+    if (orig.length >= 4 && !seen.has(orig)) { seen.add(orig); snips.push(orig); }
+    const ta = document.querySelector(`textarea[data-extra-idx="${idx}"]`);
+    const cur = ta ? ta.value.trim() : '';
+    if (cur.length >= 4 && !seen.has(cur)) { seen.add(cur); snips.push(cur); }
+  });
+  const rmFoot = [...currentHiddenGroups].some(g => /footer/i.test(g));
+  return { snips: snips.slice(0, 40), rmFoot };
+}
+window.toggleSectionGroup = function(ev, gName, btn) {
+  ev.preventDefault();
+  ev.stopPropagation();
+  const det = btn.closest('details');
+  if (currentHiddenGroups.has(gName)) {
+    currentHiddenGroups.delete(gName);
+    btn.textContent = '🗑️ Delete';
+    btn.style.color = '#b91c1c';
+    btn.style.borderColor = '#fecaca';
+    btn.style.background = '#fef2f2';
+    if (det) {
+      det.style.opacity = '1';
+      det.open = true;
+      const bodyDiv = det.querySelector('.vc-sec-body');
+      if (bodyDiv) bodyDiv.style.display = 'flex';
+    }
+  } else {
+    currentHiddenGroups.add(gName);
+    btn.textContent = '↺ Restore';
+    btn.style.color = '#15803d';
+    btn.style.borderColor = '#bbf7d0';
+    btn.style.background = '#f0fdf4';
+    if (det) {
+      det.style.opacity = '0.68';
+      det.open = false;
+      const bodyDiv = det.querySelector('.vc-sec-body');
+      if (bodyDiv) bodyDiv.style.display = 'none';
+    }
+  }
+  updatePreviewFrame();
+};
 
 function extractTemplateDefaults(rawHtml) {
   const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
@@ -1208,6 +1256,7 @@ function buildEditorFields() {
   } else {
     currentTemplateDefaults = extractTemplateDefaults(currentRawHtml);
     currentExtraTexts = extractAllEditableTexts(currentRawHtml, currentTemplateDefaults);
+    currentHiddenGroups = new Set();
     const d0 = currentTemplateDefaults;
     pane.innerHTML = `
       <div class="ed-tabs" style="display:flex;gap:6px;position:sticky;top:0;z-index:15;background:var(--surface);padding:4px 0 8px;border-bottom:1px solid var(--border);margin-bottom:4px;">
@@ -1246,8 +1295,11 @@ function buildEditorFields() {
         });
         return [...groups.entries()].map(([gName, items]) => `
           <details open style="border:1px solid #eadfd4;border-radius:12px;padding:10px 12px;background:#fffaf5;margin:4px 0;">
-            <summary style="cursor:pointer;font-size:12px;font-weight:800;color:#6a1b2e;">${escapeHtml(gName)} (${items.length})</summary>
-            <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+            <summary style="cursor:pointer;font-size:12px;font-weight:800;color:#6a1b2e;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span>${escapeHtml(gName)} (${items.length})</span>
+              <button type="button" onclick="toggleSectionGroup(event, '${escapeHtml(gName)}', this)" style="padding:3px 8px;border-radius:999px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-size:10.5px;font-weight:700;cursor:pointer;">🗑️ Delete</button>
+            </summary>
+            <div class="vc-sec-body" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
               ${items.map(it => `
                 <div class="field" style="margin:0;">
                   <label style="font-size:10.5px;color:#7a6a6d;">${escapeHtml(it.text.slice(0, 32))}</label>
@@ -1634,6 +1686,10 @@ function buildEditorFields() {
           }
         } catch {}
       }
+      const hsData = getHiddenSectionData();
+      if (hsData) {
+        p.set('hs', btoa(unescape(encodeURIComponent(JSON.stringify(hsData)))));
+      }
       if (activeTab === 'pdf' || activeTab === 'video') p.set('mode', activeTab);
       if (!($('chkCustomSlug') && $('chkCustomSlug').checked)) {
         p.set('ref', 'vivahcard-digital-wedding-invitation-studio-standard-public-url');
@@ -1853,6 +1909,11 @@ function generateEditedHtml() {
   if (activeTab === 'video') {
     const autoScrollScript = `<script>(function(){setTimeout(function(){var app=document.getElementById('app');var pages=document.querySelectorAll('.page');if(app&&pages.length>1){app.scrollTo({top:pages[1].offsetTop||app.clientHeight,behavior:'smooth'});}else if(pages.length>1){pages[1].scrollIntoView({behavior:'smooth'});}else{window.scrollTo({top:document.documentElement.scrollHeight/2,behavior:'smooth'});}},8000);})();<\/script>`;
     out = out.replace(/<\/body>/i, `${autoScrollScript}</body>`);
+  }
+  const hsData = getHiddenSectionData();
+  if (hsData) {
+    const hsScript = `<script>(function(){var d=${JSON.stringify(hsData)};function run(){var all=Array.prototype.slice.call(document.querySelectorAll('section,.page,.screen,footer,.r.t-rec'));all=all.filter(function(el){return !all.some(function(o){return o!==el&&o.contains(el);});});all.forEach(function(el){if(d.rmFoot&&el.tagName==='FOOTER'){el.remove();return;}var txt=(el.textContent||'').replace(/\\s+/g,' ');if((d.snips||[]).some(function(s){return txt.indexOf(s)!==-1;})){el.remove();}});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',run);}else{run();}})();<\/script>`;
+    out = out.replace(/<\/body>/i, `${hsScript}</body>`);
   }
   if (!currentRemoveWatermark) {
     const wm = `<a href="https://vivahcard.online/" target="_blank" rel="noopener" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(106,27,46,0.92);color:#fff;padding:6px 14px;border-radius:999px;font-family:sans-serif;font-size:11px;font-weight:600;text-decoration:none;border:1px solid rgba(212,175,55,0.75);white-space:nowrap;">✦ Made with VivahCard • vivahcard.online</a>`;
