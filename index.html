@@ -497,7 +497,15 @@
       </div>
     </div>
     <div class="header-actions">
-      <button type="button" class="pill-btn" id="btnGoogleSignIn" onclick="openGoogleAuthModal()" style="cursor:pointer;border:1.5px solid #d4af37;background:#fffaf5;color:#6a1b2e;font-weight:700;">G Sign in</button>
+      <button type="button" class="pill-btn" id="btnGoogleSignIn" onclick="openGoogleAuthModal()" style="cursor:pointer;background:#fff;color:#3c1d24;border:1.5px solid rgba(212,175,55,0.75);box-shadow:0 4px 12px rgba(74,10,22,0.08);font-weight:700;">
+        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/>
+          <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.6l4 3.1c1-2.9 3.7-4.9 6.8-4.9z"/>
+        </svg>
+        <span id="btnGoogleSignInLabel">Sign in with Google</span>
+      </button>
       <a class="pill-btn" href="privacy.html" target="_blank" rel="noopener">Terms &amp; Privacy</a>
       <a class="pill-btn primary" href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener">
         <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
@@ -2523,18 +2531,19 @@ async function getUserSyncTopic(email) {
 }
 function updateGoogleHeaderBtn() {
   const btn = $('btnGoogleSignIn');
+  const lbl = $('btnGoogleSignInLabel');
   if (!btn) return;
   const u = getGoogleUser();
   if (u && u.email) {
-    btn.textContent = 'G ' + (u.name || u.email.split('@')[0]);
-    btn.style.background = '#dcfce7';
+    if (lbl) lbl.textContent = u.name || u.email.split('@')[0];
+    btn.style.background = '#f0fdf4';
     btn.style.color = '#166534';
     btn.style.borderColor = '#86efac';
   } else {
-    btn.textContent = 'G Sign in';
-    btn.style.background = '#fffaf5';
-    btn.style.color = '#6a1b2e';
-    btn.style.borderColor = '#d4af37';
+    if (lbl) lbl.textContent = 'Sign in with Google';
+    btn.style.background = '#fff';
+    btn.style.color = '#3c1d24';
+    btn.style.borderColor = 'rgba(212,175,55,0.75)';
   }
 }
 async function syncGoogleUserCloud(pullOnly) {
