@@ -2691,7 +2691,7 @@ window.openWhatsAppLangModal = function(linkUrl, meta) {
     btn.className = 'theme-chip';
     btn.style.cssText = 'text-align:left;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;';
     btn.textContent = item.label;
-    btn.onclick = () => {
+    btn.onclick = async () => {
       const msg = item.tpl
         .replace(/\{bride_name\}/g, bVal)
         .replace(/\{groom_name\}/g, gVal)
@@ -2701,11 +2701,15 @@ window.openWhatsAppLangModal = function(linkUrl, meta) {
         .replace(/\{invitation_link\}/g, linkUrl);
       modal.classList.remove('open');
       const encodedMsg = encodeURIComponent(msg);
-      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')) {
-        window.location.href = `whatsapp://send?text=${encodedMsg}`;
-      } else {
-        window.open(`https://api.whatsapp.com/send?text=${encodedMsg}`, '_blank', 'noopener');
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') && navigator.share) {
+        try {
+          await navigator.share({ text: msg });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
       }
+      window.open(`https://api.whatsapp.com/send?text=${encodedMsg}`, '_blank', 'noopener');
     };
     listEl.appendChild(btn);
   });
