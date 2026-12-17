@@ -2490,6 +2490,11 @@ function showWebsitePrepModal(targetUrl, headingText) {
   titleEl.textContent = headingText || 'Preparing Your Wedding Website...';
   subEl.textContent = targetUrl;
   openBtn.href = targetUrl;
+  openBtn.style.pointerEvents = 'none';
+  openBtn.style.opacity = '0.45';
+  openBtn.style.cursor = 'not-allowed';
+  openBtn.setAttribute('aria-disabled', 'true');
+  openBtn.textContent = 'Wait 30s...';
   bar.style.width = '0%';
   const totalMs = 30000;
   const start = Date.now();
@@ -2505,9 +2510,15 @@ function showWebsitePrepModal(targetUrl, headingText) {
       vcPrepTimer = null;
       bar.style.width = '100%';
       txt.textContent = '✓ Ready! Opening your website in a new tab...';
+      openBtn.style.pointerEvents = 'auto';
+      openBtn.style.opacity = '1';
+      openBtn.style.cursor = 'pointer';
+      openBtn.removeAttribute('aria-disabled');
+      openBtn.textContent = 'Open Now';
       window.open(targetUrl, '_blank', 'noopener');
     } else {
       txt.textContent = `Preparing your website... ${remSec}s remaining`;
+      openBtn.textContent = `Wait ${remSec}s...`;
     }
   }, 150);
 }
