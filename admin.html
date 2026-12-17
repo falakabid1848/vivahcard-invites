@@ -1469,7 +1469,9 @@ async function loadForceUpdateConfig() {
     if (typeof data.upiVideoPriceInr === 'number') $('upiVideoPriceInput').value = data.upiVideoPriceInr;
     if (typeof data.upiCustomUrlPriceInr === 'number') $('upiCustomUrlPriceInput').value = data.upiCustomUrlPriceInr;
     if (typeof data.adsenseClientId === 'string' && $('adsenseClientInput')) $('adsenseClientInput').value = data.adsenseClientId;
-    if (typeof data.firebaseApiKey === 'string' && $('firebaseApiKeyInput')) $('firebaseApiKeyInput').value = data.firebaseApiKey;
+    if ((data.firebaseApiKeyB64 || data.firebaseApiKey) && $('firebaseApiKeyInput')) {
+      $('firebaseApiKeyInput').value = data.firebaseApiKeyB64 ? atob(data.firebaseApiKeyB64) : data.firebaseApiKey;
+    }
     if (typeof data.firebaseAuthDomain === 'string' && $('firebaseAuthDomainInput')) $('firebaseAuthDomainInput').value = data.firebaseAuthDomain;
     if (typeof data.firebaseProjectId === 'string' && $('firebaseProjectIdInput')) $('firebaseProjectIdInput').value = data.firebaseProjectId;
     if (typeof data.firebaseAppId === 'string' && $('firebaseAppIdInput')) $('firebaseAppIdInput').value = data.firebaseAppId;
@@ -1503,7 +1505,7 @@ async function saveAppConfig(statusMsg) {
     upiVideoPriceInr: upiVideoPrice,
     upiCustomUrlPriceInr: upiCustomUrlPrice,
     adsenseClientId: $('adsenseClientInput') ? $('adsenseClientInput').value.trim() : '',
-    firebaseApiKey: $('firebaseApiKeyInput') ? $('firebaseApiKeyInput').value.trim() : '',
+    firebaseApiKeyB64: $('firebaseApiKeyInput') && $('firebaseApiKeyInput').value.trim() ? btoa($('firebaseApiKeyInput').value.trim()) : '',
     firebaseAuthDomain: $('firebaseAuthDomainInput') ? $('firebaseAuthDomainInput').value.trim() : '',
     firebaseProjectId: $('firebaseProjectIdInput') ? $('firebaseProjectIdInput').value.trim() : '',
     firebaseAppId: $('firebaseAppIdInput') ? $('firebaseAppIdInput').value.trim() : '',

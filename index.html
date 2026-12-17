@@ -2658,7 +2658,7 @@ let vcFirebaseAuth = null;
 async function ensureFirebaseAuth() {
   if (vcFirebaseAuth) return vcFirebaseAuth;
   const cfg = await fetchJsonSafe(`${BASE}/app_config.json?t=${Date.now()}`, {});
-  const apiKey = (cfg.firebaseApiKey || '').trim();
+  const apiKey = (cfg.firebaseApiKeyB64 ? atob(cfg.firebaseApiKeyB64) : (cfg.firebaseApiKey || '')).trim();
   const authDomain = (cfg.firebaseAuthDomain || '').trim();
   const projectId = (cfg.firebaseProjectId || '').trim();
   const appId = (cfg.firebaseAppId || '').trim();
