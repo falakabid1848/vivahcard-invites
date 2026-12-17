@@ -18,7 +18,8 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="VivahCard — Wedding &amp; Event Invitation Studio" />
 <meta name="twitter:description" content="Create royal digital wedding invitations, PDF cards, video invites, and custom branded links." />
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <meta name="theme-color" content="#6a1b2e" />
 <script type="application/ld+json">
 {
@@ -506,7 +507,6 @@
         </svg>
         <span id="btnGoogleSignInLabel">Sign in with Google</span>
       </button>
-      <a class="pill-btn" href="privacy.html" target="_blank" rel="noopener">Terms &amp; Privacy</a>
       <a class="pill-btn primary" href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener">
         <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285F4" d="M3.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l.1.1 9.3-9.3v-.2L3.7 2.2l-.1.1z"/>
@@ -575,10 +575,11 @@
       &nbsp;·&nbsp;
       <a href="contact.html" style="color:#6a1b2e;font-weight:700;text-decoration:none;">Contact Us</a>
       &nbsp;·&nbsp;
-      <a href="privacy.html" style="color:#6a1b2e;font-weight:700;text-decoration:none;">Terms of Use &amp; Privacy Policy</a>
-      &nbsp;·&nbsp;
       <a href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener" style="color:#6a1b2e;font-weight:700;text-decoration:none;">VivahCard Android App</a>
     </p>
+    <div style="margin-top:12px;">
+      <a class="pill-btn" href="privacy.html" target="_blank" rel="noopener" style="display:inline-flex;background:#fffaf5;border:1px solid #d4af37;color:#6a1b2e;font-weight:700;">Terms of Use &amp; Privacy Policy</a>
+    </div>
   </footer>
 </div>
 
@@ -2642,7 +2643,61 @@ function loadAllLinkClicks() {
     refreshLinkClicks(el.getAttribute('data-click-slug'));
   });
 }
+let vcFirebaseAuth = null;
+async function ensureFirebaseAuth() {
+  if (vcFirebaseAuth) return vcFirebaseAuth;
+  const cfg = await fetchJsonSafe(`${BASE}/app_config.json?t=${Date.now()}`, {});
+  const apiKey = (cfg.firebaseApiKey || '').trim();
+  const authDomain = (cfg.firebaseAuthDomain || '').trim();
+  const projectId = (cfg.firebaseProjectId || '').trim();
+  const appId = (cfg.firebaseAppId || '').trim();
+  if (!apiKey || !authDomain || !projectId || typeof firebase === 'undefined') return null;
+  if (!firebase.apps || !firebase.apps.length) {
+    firebase.initializeApp({ apiKey, authDomain, projectId, appId: appId || undefined });
+  }
+  vcFirebaseAuth = firebase.auth();
+  return vcFirebaseAuth;
+}
+
+window.startFirebaseGoogleSignIn = async function() {
+  const auth = await ensureFirebaseAuth();
+  if (!auth) return false;
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  try {
+    const res = await auth.signInWithPopup(provider);
+    if (res && res.user && res.user.email) {
+      localStorage.setItem(GOOGLE_USER_KEY, JSON.stringify({
+        uid: res.user.uid,
+        email: res.user.email,
+        name: res.user.displayName || res.user.email.split('@')[0],
+        photoURL: res.user.photoURL || ''
+      }));
+      updateGoogleHeaderBtn();
+      syncGoogleUserCloud(false);
+      return true;
+    }
+  } catch (err) {
+    if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+      await auth.signInWithRedirect(provider);
+    } else {
+      throw err;
+    }
+  }
+  return false;
+};
+
 window.openGoogleAuthModal = async function() {
+  const u = getGoogleUser();
+  if (!u || !u.email) {
+    const auth = await ensureFirebaseAuth();
+    if (auth) {
+      try {
+        const ok = await window.startFirebaseGoogleSignIn();
+        if (ok) return;
+      } catch {}
+    }
+  }
   let modal = $('googleAuthModal');
   if (!modal) {
     modal = document.createElement('div');
@@ -2657,43 +2712,40 @@ window.openGoogleAuthModal = async function() {
     </div>`;
     document.body.appendChild(modal);
   }
-  const u = getGoogleUser();
+  const curUser = getGoogleUser();
   const body = $('gAuthBody');
-  if (u && u.email) {
+  if (curUser && curUser.email) {
     body.innerHTML = `
-      <p style="font-size:13px;color:#5c4b4e;margin:0 0 12px;">Signed in as <strong>${escapeHtml(u.name || u.email)}</strong> (${escapeHtml(u.email)}). Your websites and link click tracking are synced across Web &amp; Android.</p>
+      <p style="font-size:13px;color:#5c4b4e;margin:0 0 12px;">Signed in with Google as <strong>${escapeHtml(curUser.name || curUser.email)}</strong> (${escapeHtml(curUser.email)}). Your websites and link click tracking are synced across Web &amp; Android.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn-primary" style="flex:1;" onclick="syncGoogleUserCloud(false);$('googleAuthModal').classList.remove('open');">Sync Now</button>
-        <button type="button" class="theme-chip" style="color:#b91c1c;" onclick="localStorage.removeItem('${GOOGLE_USER_KEY}');updateGoogleHeaderBtn();renderMyWebsitesSection();$('googleAuthModal').classList.remove('open');">Sign Out</button>
+        <button type="button" class="theme-chip" style="color:#b91c1c;" onclick="(async function(){try{var a=await ensureFirebaseAuth();if(a)await a.signOut();}catch{}localStorage.removeItem('${GOOGLE_USER_KEY}');updateGoogleHeaderBtn();renderMyWebsitesSection();$('googleAuthModal').classList.remove('open');})()">Sign Out</button>
       </div>`;
   } else {
     body.innerHTML = `
-      <p style="font-size:12.5px;color:#5c4b4e;margin:0 0 10px;">Sign in optionally to save your created websites across devices and track link clicks.</p>
-      <div id="gsiBtnWrap" style="margin-bottom:10px;"></div>
-      <input id="gManualEmail" type="email" placeholder="Your Google Email (e.g. name@gmail.com) *" style="width:100%;padding:10px;border-radius:10px;border:1px solid #d6c5b8;margin-bottom:8px;box-sizing:border-box;" />
-      <input id="gManualName" placeholder="Your Name (Optional)" style="width:100%;padding:10px;border-radius:10px;border:1px solid #d6c5b8;margin-bottom:10px;box-sizing:border-box;" />
-      <button type="button" class="btn-primary" style="width:100%;" onclick="(function(){var em=$('gManualEmail').value.trim();if(em.indexOf('@')===-1){alert('Enter a valid Google email');return;}var nm=$('gManualName').value.trim()||em.split('@')[0];localStorage.setItem('${GOOGLE_USER_KEY}',JSON.stringify({email:em,name:nm}));updateGoogleHeaderBtn();syncGoogleUserCloud(false);$('googleAuthModal').classList.remove('open');})()">Continue with Google Email</button>`;
-    try {
-      const cfg = await fetchJsonSafe(`${BASE}/app_config.json?t=${Date.now()}`, {});
-      if (cfg.googleClientId && window.google && google.accounts && google.accounts.id) {
-        google.accounts.id.initialize({
-          client_id: cfg.googleClientId,
-          callback: (resp) => {
-            try {
-              const payload = JSON.parse(atob(resp.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-              localStorage.setItem(GOOGLE_USER_KEY, JSON.stringify({ email: payload.email, name: payload.name || payload.email.split('@')[0] }));
-              updateGoogleHeaderBtn();
-              syncGoogleUserCloud(false);
-              modal.classList.remove('open');
-            } catch {}
-          }
-        });
-        google.accounts.id.renderButton($('gsiBtnWrap'), { theme: 'outline', size: 'large', width: 320 });
-      }
-    } catch {}
+      <p style="font-size:13px;color:#5c4b4e;margin:0 0 12px;">Firebase Google Sign-In is not configured yet. Please add your Firebase Web Config (<strong>API Key</strong>, <strong>Auth Domain</strong>, <strong>Project ID</strong>, <strong>App ID</strong>) in the Admin Panel.</p>
+      <button type="button" class="btn-primary" style="width:100%;" onclick="$('googleAuthModal').classList.remove('open')">OK</button>`;
   }
   modal.classList.add('open');
 };
+
+(async function checkFirebaseRedirect() {
+  try {
+    const auth = await ensureFirebaseAuth();
+    if (!auth) return;
+    const res = await auth.getRedirectResult();
+    if (res && res.user && res.user.email) {
+      localStorage.setItem(GOOGLE_USER_KEY, JSON.stringify({
+        uid: res.user.uid,
+        email: res.user.email,
+        name: res.user.displayName || res.user.email.split('@')[0],
+        photoURL: res.user.photoURL || ''
+      }));
+      updateGoogleHeaderBtn();
+      syncGoogleUserCloud(false);
+    }
+  } catch {}
+})();
 
 renderCategories();
 loadAdBanners();

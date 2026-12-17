@@ -487,6 +487,20 @@
       </div>
 
       <div class="card">
+        <h2>Firebase Google Sign-In (Website)</h2>
+        <p class="desc">Paste your Firebase Web App config from <strong>Firebase Console → Project Settings → Your Apps → Web</strong> (with Google Sign-In enabled in Authentication and <code>vivahcard.online</code> added to Authorized domains).</p>
+        <label for="firebaseApiKeyInput">Firebase API Key</label>
+        <input type="text" id="firebaseApiKeyInput" placeholder="AIzaSy..." />
+        <label for="firebaseAuthDomainInput">Firebase Auth Domain</label>
+        <input type="text" id="firebaseAuthDomainInput" placeholder="your-project.firebaseapp.com" />
+        <label for="firebaseProjectIdInput">Firebase Project ID</label>
+        <input type="text" id="firebaseProjectIdInput" placeholder="your-project-id" />
+        <label for="firebaseAppIdInput">Firebase App ID</label>
+        <input type="text" id="firebaseAppIdInput" placeholder="1:1234567890:web:abcdef..." />
+        <button class="btn btn-primary" onclick="saveAppConfig('Saved Firebase Google Sign-In config')" style="margin-top:10px;">Save Firebase Config</button>
+      </div>
+
+      <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <h2 style="margin:0;">Admin Security (Google Authenticator 2FA)</h2>
           <span class="pill" id="twoFaStatusPill">Disabled</span>
@@ -1453,6 +1467,10 @@ async function loadForceUpdateConfig() {
     if (typeof data.upiVideoPriceInr === 'number') $('upiVideoPriceInput').value = data.upiVideoPriceInr;
     if (typeof data.upiCustomUrlPriceInr === 'number') $('upiCustomUrlPriceInput').value = data.upiCustomUrlPriceInr;
     if (typeof data.adsenseClientId === 'string' && $('adsenseClientInput')) $('adsenseClientInput').value = data.adsenseClientId;
+    if (typeof data.firebaseApiKey === 'string' && $('firebaseApiKeyInput')) $('firebaseApiKeyInput').value = data.firebaseApiKey;
+    if (typeof data.firebaseAuthDomain === 'string' && $('firebaseAuthDomainInput')) $('firebaseAuthDomainInput').value = data.firebaseAuthDomain;
+    if (typeof data.firebaseProjectId === 'string' && $('firebaseProjectIdInput')) $('firebaseProjectIdInput').value = data.firebaseProjectId;
+    if (typeof data.firebaseAppId === 'string' && $('firebaseAppIdInput')) $('firebaseAppIdInput').value = data.firebaseAppId;
   } catch {}
 }
 
@@ -1483,6 +1501,10 @@ async function saveAppConfig(statusMsg) {
     upiVideoPriceInr: upiVideoPrice,
     upiCustomUrlPriceInr: upiCustomUrlPrice,
     adsenseClientId: $('adsenseClientInput') ? $('adsenseClientInput').value.trim() : '',
+    firebaseApiKey: $('firebaseApiKeyInput') ? $('firebaseApiKeyInput').value.trim() : '',
+    firebaseAuthDomain: $('firebaseAuthDomainInput') ? $('firebaseAuthDomainInput').value.trim() : '',
+    firebaseProjectId: $('firebaseProjectIdInput') ? $('firebaseProjectIdInput').value.trim() : '',
+    firebaseAppId: $('firebaseAppIdInput') ? $('firebaseAppIdInput').value.trim() : '',
     updatedAt: Date.now()
   };
   let sha = null;
