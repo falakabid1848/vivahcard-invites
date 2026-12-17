@@ -2373,7 +2373,6 @@ async function renderMyWebsitesSection() {
       return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fffaf5;border:1px solid #e6d8cc;margin-top:6px;">
         <div style="min-width:0;flex:1;">
           <div style="font-size:13px;font-weight:700;color:#4d091d;">${escapeHtml(w.couple || w.title || 'My Website')} ${badge}</div>
-          <div style="font-size:11.5px;color:#6a1b2e;word-break:break-all;">${escapeHtml(w.shortUrl || w.customUrl)}</div>
           ${clickHtml}
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
