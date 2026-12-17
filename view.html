@@ -261,6 +261,9 @@
     } catch {}
   }
 
+  if (bgUrl && /^data:image/i.test(bgUrl) || phUrl) {
+    html = html.replace(/<\/head>/i, `<style id="vcImgFix">img[src^="data:image"]{object-fit:cover !important;max-width:100% !important;}</style></head>`);
+  }
   const replaceSvgClass = (htmlStr, cls, val) => {
     const re = new RegExp(`(<text\\b[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>)([\\s\\S]*?)(<\\/text>)`, 'gi');
     return htmlStr.replace(re, (full, o, inner, c) => {
