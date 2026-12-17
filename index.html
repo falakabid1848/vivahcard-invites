@@ -2700,7 +2700,12 @@ window.openWhatsAppLangModal = function(linkUrl, meta) {
         .replace(/\{venue\}/g, vVal)
         .replace(/\{invitation_link\}/g, linkUrl);
       modal.classList.remove('open');
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+      const encodedMsg = encodeURIComponent(msg);
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')) {
+        window.location.href = `whatsapp://send?text=${encodedMsg}`;
+      } else {
+        window.open(`https://api.whatsapp.com/send?text=${encodedMsg}`, '_blank', 'noopener');
+      }
     };
     listEl.appendChild(btn);
   });
