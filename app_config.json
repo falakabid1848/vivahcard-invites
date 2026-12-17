@@ -6,12 +6,16 @@
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite",
   "requiredVideoAds": 5,
   "adCooldownSeconds": 10,
-  "upiId": "abidkavanur-3@oksbi",
-  "upiPayeeName": "Abid KT",
+  "upiId": "",
+  "upiPayeeName": "VivahCard",
   "upiPriceInr": 299,
   "upiPdfPriceInr": 99,
   "upiVideoPriceInr": 499,
   "upiCustomUrlPriceInr": 99,
   "adsenseClientId": "",
-  "updatedAt": 1797430848118
+  "firebaseApiKey": "AIzaSyBhAhCkzMzyuYOpetTm3R1s947DlAN6Xnw",
+  "firebaseAuthDomain": "vivahcard-f03c2.firebaseapp.com",
+  "firebaseProjectId": "vivahcard-f03c2",
+  "firebaseAppId": "1:461978103986:web:8654f9d1b2213cd73959ab",
+  "updatedAt": 1797486709789
 }
