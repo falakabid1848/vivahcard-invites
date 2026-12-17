@@ -45,11 +45,92 @@
       });
     } catch {}
     if (!isVerified) {
+      const cleanViewUrl = window.location.href.replace(/([?&])exp=[^&]*/g, '$1').replace(/([?&])tslug=[^&]*/g, '$1').replace(/[?&]$/, '');
       if (tslug && window.top === window.self) {
-        window.location.replace(`${base}/i/${tslug}`);
+        window.location.replace(`${base}/i/${tslug}?u=${encodeURIComponent(cleanViewUrl)}`);
         return;
       }
-      document.getElementById('loading').innerHTML = `<div style="text-align:center;max-width:360px;padding:24px;background:#fffaf5;color:#2b1d20;border-radius:18px;border:1.5px solid #d4af37;"><strong>⏳ 3-Day Free Trial Expired</strong><p style="font-size:13px;color:#5c4b4e;margin:10px 0 14px;">Please complete payment to reactivate this invitation.</p><a href="${tslug ? `${base}/i/${tslug}` : `${base}/`}" target="_top" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#6a1b2e;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">Pay &amp; Reactivate</a></div>`;
+      const escLocal = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      let cfg = {};
+      try {
+        const cr = await fetch(`${base}/app_config.json?t=${Date.now()}`);
+        if (cr.ok) cfg = await cr.json();
+      } catch {}
+      const upiId = (cfg.upiId || '').trim();
+      const payee = (cfg.upiPayeeName || 'VivahCard').trim();
+      const basePrice = Number(cfg.upiPriceInr) > 0 ? Number(cfg.upiPriceInr) : 299;
+      const customFee = tslug && Number(cfg.upiCustomUrlPriceInr) >= 0 ? Number(cfg.upiCustomUrlPriceInr) : 0;
+      const amount = basePrice + customFee;
+      const paySlug = tslug || ('reactivate-' + Date.now().toString(36));
+      const upiQuery = `pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payee)}&am=${encodeURIComponent(amount)}&cu=INR&tn=${encodeURIComponent('VivahCard Reactivate ' + paySlug)}`;
+      const upiUri = `upi://pay?${upiQuery}`;
+      const payLink = tslug ? `${base}/i/${tslug}?u=${encodeURIComponent(cleanViewUrl)}` : '';
+      document.getElementById('loading').innerHTML = `
+        <div style="text-align:left;max-width:410px;width:92vw;padding:22px;background:#fffaf5;color:#2b1d20;border-radius:18px;border:1.5px solid #d4af37;box-shadow:0 20px 50px rgba(0,0,0,0.45);font-family:system-ui,-apple-system,sans-serif;">
+          <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-size:11px;font-weight:800;margin-bottom:8px;">⏳ 3-Day Free Trial Ended</div>
+          <div style="font-size:19px;font-weight:800;color:#5b0f21;margin-bottom:6px;">Pay Now to Continue</div>
+          <p style="font-size:12.5px;color:#5c4b4e;margin:0 0 12px;line-height:1.45;">Your 3-day free trial has ended. Complete payment of <strong>₹${amount}</strong> below — once approved, this exact same link will work again permanently.</p>
+          ${upiId ? `<div style="text-align:center;background:#f8efe4;border:1px solid #e6d8cc;border-radius:12px;padding:12px;margin-bottom:12px;">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUri)}" alt="UPI QR" style="width:160px;height:160px;border-radius:8px;display:block;margin:0 auto 8px;" />
+            <div style="font-size:12px;font-weight:700;margin-bottom:8px;">UPI: ${escLocal(upiId)}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
+              <a href="tez://upi/pay?${upiQuery}" target="_top" style="padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:700;text-decoration:none;background:#fff;border:1px solid #d1d5db;color:#111;">GPay</a>
+              <a href="phonepe://pay?${upiQuery}" target="_top" style="padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:700;text-decoration:none;background:#5f259f;color:#fff;">PhonePe</a>
+              <a href="paytmmp://pay?${upiQuery}" target="_top" style="padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:700;text-decoration:none;background:#00baf2;color:#fff;">Paytm</a>
+              <a href="${upiUri}" target="_top" style="padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:700;text-decoration:none;background:#6a1b2e;color:#fff;">Other UPI</a>
+            </div>
+          </div>` : ''}
+          <div id="vcExpForm">
+            <input id="vcExpTx" placeholder="Transaction ID / UTR *" style="width:100%;padding:9px 11px;margin-bottom:8px;border-radius:9px;border:1px solid #d6c5b8;font-size:13px;box-sizing:border-box;" />
+            <input id="vcExpHolder" placeholder="Account Holder Name *" style="width:100%;padding:9px 11px;margin-bottom:8px;border-radius:9px;border:1px solid #d6c5b8;font-size:13px;box-sizing:border-box;" />
+            <input id="vcExpWa" type="tel" placeholder="WhatsApp Number *" style="width:100%;padding:9px 11px;margin-bottom:8px;border-radius:9px;border:1px solid #d6c5b8;font-size:13px;box-sizing:border-box;" />
+            <div id="vcExpErr" style="display:none;color:#b91c1c;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
+            <button type="button" id="vcExpSubmit" style="width:100%;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#7b1e32,#530e1f);color:#fff;font-weight:800;font-size:13px;cursor:pointer;">Pay Now &amp; Reactivate</button>
+            ${payLink ? `<a href="${escLocal(payLink)}" target="_top" style="display:block;text-align:center;margin-top:8px;font-size:12px;font-weight:700;color:#6a1b2e;text-decoration:underline;">Open Full Payment Page ↗</a>` : ''}
+          </div>
+          <div id="vcExpOk" style="display:none;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px;text-align:center;color:#166534;font-size:12.5px;margin-top:8px;">
+            <strong>✓ Payment Submitted!</strong><br/>Once approved by admin, this exact same link will work again permanently.<br/>
+            <button type="button" onclick="location.reload()" style="margin-top:8px;padding:8px 14px;border:none;border-radius:8px;background:#166534;color:#fff;font-weight:700;cursor:pointer;">Refresh Status</button>
+          </div>
+        </div>`;
+      const subBtn = document.getElementById('vcExpSubmit');
+      if (subBtn) {
+        subBtn.onclick = async () => {
+          const txId = document.getElementById('vcExpTx').value.trim();
+          const holderName = document.getElementById('vcExpHolder').value.trim();
+          const whatsapp = document.getElementById('vcExpWa').value.trim();
+          const errEl = document.getElementById('vcExpErr');
+          errEl.style.display = 'none';
+          if (txId.length < 6) { errEl.textContent = 'Please enter a valid Transaction ID / UTR.'; errEl.style.display = 'block'; return; }
+          if (holderName.length < 2) { errEl.textContent = 'Please enter the account holder name.'; errEl.style.display = 'block'; return; }
+          if (whatsapp.replace(/\D/g, '').length < 10) { errEl.textContent = 'Please enter a valid 10-digit WhatsApp number.'; errEl.style.display = 'block'; return; }
+          subBtn.disabled = true; subBtn.textContent = 'Submitting...';
+          try {
+            await fetch('https://ntfy.sh/vivahcard_pay_8633936066750748', {
+              method: 'POST',
+              headers: { 'Title': `VivahCard Trial Renewal Rs.${amount}` },
+              body: JSON.stringify({
+                id: 'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                slug: tpl,
+                orderType: 'link',
+                requestedSlug: paySlug,
+                websiteUrl: tslug ? `${base}/i/${tslug}` : cleanViewUrl,
+                basePrice,
+                customUrlPrice: customFee,
+                customUrl: cleanViewUrl,
+                txId, holderName, whatsapp, amount,
+                createdAt: Date.now(),
+                status: 'pending'
+              })
+            });
+            document.getElementById('vcExpForm').style.display = 'none';
+            document.getElementById('vcExpOk').style.display = 'block';
+          } catch {
+            errEl.textContent = 'Network error. Please try again.'; errEl.style.display = 'block';
+            subBtn.disabled = false; subBtn.textContent = 'Pay Now & Reactivate';
+          }
+        };
+      }
       return;
     }
   }

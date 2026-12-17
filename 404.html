@@ -103,6 +103,13 @@
   async function loadTrials() {
     const list = [];
     try {
+      const r0 = await fetch(`${BASE}/trials.json?t=${Date.now()}`);
+      if (r0.ok) {
+        const arr = await r0.json();
+        if (Array.isArray(arr)) list.push(...arr);
+      }
+    } catch {}
+    try {
       const r = await fetch(`https://ntfy.sh/${TRIAL_TOPIC}/json?poll=1&since=all`);
       if (r.ok) {
         (await r.text()).split('\n').forEach(line => {
@@ -113,6 +120,10 @@
           } catch {}
         });
       }
+    } catch {}
+    try {
+      const localCreated = JSON.parse(localStorage.getItem('vc_created_websites_v1') || '[]');
+      if (Array.isArray(localCreated)) list.push(...localCreated);
     } catch {}
     return list;
   }
@@ -146,18 +157,33 @@
     return;
   }
 
+  const pendingPay = Array.isArray(payments) && payments.find(r => {
+    if (!r || r.deleted || r.status !== 'pending') return false;
+    const rs = String(r.requestedSlug || '').toLowerCase();
+    const su = String(r.shortUrl || '').toLowerCase().replace(/\/+$/, '');
+    return rs === slug || su.endsWith('/i/' + slug);
+  });
+
   const trials = await loadTrials();
   const matchingTrials = trials.filter(t => String(t.requestedSlug || '').toLowerCase() === slug);
   matchingTrials.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  const trial = matchingTrials[0];
+  const paramUrl = new URLSearchParams(window.location.search).get('u') || '';
+  const trial = matchingTrials[0] || (paramUrl ? { requestedSlug: slug, customUrl: paramUrl, expiresAt: 0 } : null);
 
-  if (!trial || !trial.customUrl) {
-    app.innerHTML = `<div class="card" style="text-align:center;"><h1>Invitation Not Found</h1><p>This custom link does not exist or has been removed.</p><a href="${BASE}/" class="btn" style="display:inline-block;text-decoration:none;">Visit VivahCard</a></div>`;
+  if (trial && trial.customUrl && Date.now() < Number(trial.expiresAt || 0)) {
+    mountIframe(trial.customUrl, trial.couple || 'VivahCard Invitation');
     return;
   }
 
-  if (Date.now() < Number(trial.expiresAt || 0)) {
-    mountIframe(trial.customUrl, trial.couple || 'VivahCard Invitation');
+  if (pendingPay) {
+    app.innerHTML = `
+      <div class="card" style="text-align:center;">
+        <div class="badge" style="background:#e0f2fe;color:#075985;border-color:#bae6fd;">🕒 Payment Pending Approval</div>
+        <h1>Reactivating Your Wedding Website</h1>
+        <p>Your payment for <strong>vivahcard.online/i/${esc(slug)}</strong> is submitted and awaiting admin verification. Once approved, this exact same link will work again permanently.</p>
+        <button type="button" class="btn" onclick="location.reload()">Refresh Website Status</button>
+      </div>
+    `;
     return;
   }
 
@@ -174,9 +200,9 @@
 
   app.innerHTML = `
     <div class="card">
-      <div class="badge">⏳ 3-Day Free Trial Expired</div>
-      <h1>Reactivate Your Wedding Website</h1>
-      <p>Your 3-day free trial for <strong>vivahcard.online/i/${esc(slug)}</strong> has ended. Complete payment of <strong>₹${amount}</strong> below — once approved by admin, this exact link goes live permanently.</p>
+      <div class="badge">⏳ 3-Day Free Trial Ended</div>
+      <h1>Pay Now to Continue</h1>
+      <p>Your 3-day free trial for <strong>vivahcard.online/i/${esc(slug)}</strong> has ended. Complete payment of <strong>₹${amount}</strong> below — once approved by admin, this exact same link will work again permanently.</p>
       ${upiId ? `
       <div class="qr-box">
         <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}" alt="UPI QR" />
@@ -232,10 +258,11 @@
     btn.disabled = true;
     btn.textContent = 'Submitting...';
 
-    const cleanUrl = trial.customUrl.replace(/([?&])exp=[^&]*/g, '$1').replace(/([?&])tslug=[^&]*/g, '$1').replace(/[?&]$/, '');
+    const rawCustomUrl = (trial && trial.customUrl) ? String(trial.customUrl) : '';
+    const cleanUrl = rawCustomUrl.replace(/([?&])exp=[^&]*/g, '$1').replace(/([?&])tslug=[^&]*/g, '$1').replace(/[?&]$/, '');
     const record = {
       id: 'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-      slug: trial.slug || '',
+      slug: (trial && (trial.slug || trial.tplSlug)) || '',
       orderType: 'link',
       requestedSlug: slug,
       websiteUrl: `${BASE}/i/${slug}`,

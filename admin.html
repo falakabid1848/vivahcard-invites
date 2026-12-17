@@ -1459,6 +1459,19 @@ async function savePaymentsJson(records, msg) {
 
 async function publishShortInvitePage(item) {
   const cfg = getCfg();
+  if (!item.customUrl && item.requestedSlug) {
+    try {
+      const tr = await fetch(`https://vivahcard.online/trials.json?t=${Date.now()}`);
+      if (tr.ok) {
+        const tarr = await tr.json();
+        const found = Array.isArray(tarr) && tarr.find(t => String(t.requestedSlug || '').toLowerCase() === String(item.requestedSlug).toLowerCase() && t.customUrl);
+        if (found) item.customUrl = found.customUrl;
+      }
+    } catch {}
+  }
+  if (item.customUrl) {
+    item.customUrl = String(item.customUrl).replace(/([?&])exp=[^&]*/g, '$1').replace(/([?&])tslug=[^&]*/g, '$1').replace(/[?&]$/, '');
+  }
   if (!cfg.token || !item.customUrl) return item.shortUrl || item.customUrl || '';
   if (item.shortUrl) return item.shortUrl;
   let g = '', b = '', t = 'Wedding Invitation', tpl = '', d = '', v = '';
@@ -1790,10 +1803,35 @@ async function loadCreatedLinksDatabase() {
     });
   }
 
-  // 1. Trial links from ntfy.sh/vivahcard_trial_v1
+  // 1. Trial links from trials.json + ntfy.sh/vivahcard_trial_v1
+  let storedTrials = [];
+  let trialsSha = null;
+  try {
+    const tr = await fetch(`${siteBase}/trials.json?t=${Date.now()}`);
+    if (tr.ok) {
+      const arr = await tr.json();
+      if (Array.isArray(arr)) {
+        storedTrials = arr;
+        arr.forEach(d => {
+          if (d && d.requestedSlug) {
+            upsert(d.requestedSlug, {
+              couple: d.couple || d.requestedSlug,
+              template: d.slug || '',
+              url: d.shortUrl || `${siteBase}/i/${d.requestedSlug}`,
+              source: d.source || 'Website 3-Day Trial',
+              status: 'trial',
+              createdAt: d.createdAt || 0,
+              expiresAt: d.expiresAt || 0
+            });
+          }
+        });
+      }
+    }
+  } catch {}
   try {
     const r = await fetch('https://ntfy.sh/vivahcard_trial_v1/json?poll=1&since=all');
     if (r.ok) {
+      let addedNew = false;
       (await r.text()).split('\n').forEach(line => {
         if (!line.trim()) return;
         try {
@@ -1801,19 +1839,31 @@ async function loadCreatedLinksDatabase() {
           if (ev.event === 'message' && ev.message) {
             const d = JSON.parse(ev.message);
             if (d && d.requestedSlug) {
+              const srcLabel = String(ev.title || '').startsWith('App') ? 'Android App Trial' : 'Website 3-Day Trial';
               upsert(d.requestedSlug, {
                 couple: d.couple || d.requestedSlug,
                 template: d.slug || '',
                 url: d.shortUrl || `${siteBase}/i/${d.requestedSlug}`,
-                source: String(ev.title || '').startsWith('App') ? 'Android App Trial' : 'Website 3-Day Trial',
+                source: srcLabel,
                 status: 'trial',
                 createdAt: d.createdAt || (ev.time ? ev.time * 1000 : 0),
                 expiresAt: d.expiresAt || 0
               });
+              if (!storedTrials.some(t => String(t.requestedSlug || '').toLowerCase() === String(d.requestedSlug).toLowerCase() && t.createdAt === d.createdAt)) {
+                storedTrials.push({ ...d, source: srcLabel });
+                addedNew = true;
+              }
             }
           }
         } catch {}
       });
+      if (addedNew && getCfg().token) {
+        try {
+          const gr = await ghGet('trials.json');
+          if (gr.ok) { const gj = await gr.json(); trialsSha = gj.sha; }
+          await ghPut('trials.json', JSON.stringify(storedTrials), 'Sync trial links', trialsSha);
+        } catch {}
+      }
     }
   } catch {}
 
