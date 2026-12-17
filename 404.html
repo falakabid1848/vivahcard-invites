@@ -137,7 +137,11 @@
   }
 
   function mountIframe(url, title) {
-    document.body.innerHTML = `<iframe src="${esc(url)}" allow="autoplay; fullscreen" title="${esc(title || 'VivahCard Invitation')}"></iframe>`;
+    let finalUrl = String(url || '');
+    if (finalUrl && finalUrl.indexOf('trk=') === -1 && finalUrl.indexOf('tslug=') === -1) {
+      finalUrl += (finalUrl.indexOf('?') >= 0 ? '&' : '?') + 'trk=slug_' + encodeURIComponent(slug);
+    }
+    document.body.innerHTML = `<iframe src="${esc(finalUrl)}" allow="autoplay; fullscreen" title="${esc(title || 'VivahCard Invitation')}"></iframe>`;
   }
 
   const payments = await loadPayments();

@@ -18,6 +18,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="VivahCard — Wedding &amp; Event Invitation Studio" />
 <meta name="twitter:description" content="Create royal digital wedding invitations, PDF cards, video invites, and custom branded links." />
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <meta name="theme-color" content="#6a1b2e" />
 <script type="application/ld+json">
 {
@@ -496,6 +497,7 @@
       </div>
     </div>
     <div class="header-actions">
+      <button type="button" class="pill-btn" id="btnGoogleSignIn" onclick="openGoogleAuthModal()" style="cursor:pointer;border:1.5px solid #d4af37;background:#fffaf5;color:#6a1b2e;font-weight:700;">G Sign in</button>
       <a class="pill-btn" href="privacy.html" target="_blank" rel="noopener">Terms &amp; Privacy</a>
       <a class="pill-btn primary" href="https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite" target="_blank" rel="noopener">
         <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
@@ -2259,6 +2261,7 @@ function saveCreatedWebsite(entry) {
     else list.unshift(entry);
     localStorage.setItem(CREATED_KEY, JSON.stringify(list.slice(0, 10)));
     renderMyWebsitesSection();
+    if (typeof syncGoogleUserCloud === 'function' && getGoogleUser()) syncGoogleUserCloud(false);
   } catch {}
 }
 
@@ -2350,10 +2353,19 @@ async function renderMyWebsitesSection() {
               : `<span style="padding:2px 8px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:700;">🔴 Trial Expired</span>`)
           : `<span style="padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#075985;font-size:11px;font-weight:700;">🕒 Pending Approval</span>`;
       const showPay = !isVer && w.isTrial;
+      const gUserNow = getGoogleUser();
+      const slugKey = String(w.requestedSlug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+      const clickHtml = gUserNow && slugKey
+        ? `<div class="vc-click-row" data-click-slug="${escapeHtml(slugKey)}" style="margin-top:6px;padding:5px 9px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#166534;">
+            <span class="vc-click-val">📊 Loading clicks...</span>
+            <button type="button" onclick="refreshLinkClicks('${escapeHtml(slugKey)}', this)" style="border:none;background:transparent;color:#15803d;font-weight:700;cursor:pointer;font-size:11px;">↻ Refresh</button>
+          </div>`
+        : '';
       return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fffaf5;border:1px solid #e6d8cc;margin-top:6px;">
         <div style="min-width:0;flex:1;">
           <div style="font-size:13px;font-weight:700;color:#4d091d;">${escapeHtml(w.couple || w.title || 'My Website')} ${badge}</div>
           <div style="font-size:11.5px;color:#6a1b2e;word-break:break-all;">${escapeHtml(w.shortUrl || w.customUrl)}</div>
+          ${clickHtml}
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <a href="${escapeHtml(w.shortUrl || w.customUrl)}" target="_blank" rel="noopener" class="theme-chip" style="text-decoration:none;">Open Link</a>
@@ -2362,6 +2374,9 @@ async function renderMyWebsitesSection() {
         </div>
       </div>`;
     }).join('');
+  }
+  if (getGoogleUser()) {
+    setTimeout(() => loadAllLinkClicks(), 50);
   }
   sec.innerHTML = html;
   sec.style.display = 'block';
@@ -2494,10 +2509,189 @@ if ($('prepCloseBtn')) {
   });
 }
 
+// === Optional Google Sign-In + Cloud Sync + Link Click Tracking ===
+const GOOGLE_USER_KEY = 'vc_google_user_v1';
+function getGoogleUser() {
+  try { return JSON.parse(localStorage.getItem(GOOGLE_USER_KEY) || 'null'); } catch { return null; }
+}
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str || '').trim().toLowerCase()));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function getUserSyncTopic(email) {
+  return 'vivahcard_user_' + (await sha256Hex(email)).slice(0, 20);
+}
+function updateGoogleHeaderBtn() {
+  const btn = $('btnGoogleSignIn');
+  if (!btn) return;
+  const u = getGoogleUser();
+  if (u && u.email) {
+    btn.textContent = 'G ' + (u.name || u.email.split('@')[0]);
+    btn.style.background = '#dcfce7';
+    btn.style.color = '#166534';
+    btn.style.borderColor = '#86efac';
+  } else {
+    btn.textContent = 'G Sign in';
+    btn.style.background = '#fffaf5';
+    btn.style.color = '#6a1b2e';
+    btn.style.borderColor = '#d4af37';
+  }
+}
+async function syncGoogleUserCloud(pullOnly) {
+  const u = getGoogleUser();
+  if (!u || !u.email) return;
+  try {
+    const topic = await getUserSyncTopic(u.email);
+    const r = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`);
+    let cloudLinks = [];
+    if (r.ok) {
+      (await r.text()).split('\n').forEach(line => {
+        if (!line.trim()) return;
+        try {
+          const ev = JSON.parse(line);
+          if (ev.event === 'message' && ev.message) {
+            const d = JSON.parse(ev.message);
+            if (Array.isArray(d.links)) cloudLinks = d.links;
+          }
+        } catch {}
+      });
+    }
+    const localLinks = JSON.parse(localStorage.getItem(CREATED_KEY) || '[]');
+    const bySlug = new Map();
+    [...localLinks, ...cloudLinks].forEach(item => {
+      const k = String(item.requestedSlug || item.slug || item.id || '').toLowerCase();
+      if (!k) return;
+      const mapped = {
+        id: item.id || ('sync_' + k),
+        tplSlug: item.tplSlug || '',
+        title: item.title || 'Wedding Invitation',
+        couple: item.couple || item.title || k,
+        requestedSlug: item.requestedSlug || item.slug || k,
+        shortUrl: item.shortUrl || item.url || `${BASE}/i/${k}`,
+        customUrl: item.customUrl || item.url || '',
+        createdAt: Number(item.createdAt || Date.now()),
+        expiresAt: Number(item.expiresAt || 0),
+        isTrial: item.isTrial !== undefined ? !!item.isTrial : !!item.isFreeTrial,
+        status: item.status || 'trial'
+      };
+      const prev = bySlug.get(k);
+      if (!prev || mapped.createdAt > prev.createdAt || mapped.expiresAt > prev.expiresAt) {
+        bySlug.set(k, mapped);
+      }
+    });
+    const merged = Array.from(bySlug.values()).sort((a, b) => b.createdAt - a.createdAt).slice(0, 15);
+    localStorage.setItem(CREATED_KEY, JSON.stringify(merged));
+    if (!pullOnly) {
+      const androidCompatibleLinks = merged.map(m => ({
+        slug: m.requestedSlug,
+        url: m.shortUrl || m.customUrl,
+        title: m.couple || m.title,
+        createdAt: m.createdAt,
+        expiresAt: m.expiresAt,
+        isFreeTrial: !!m.isTrial
+      }));
+      await fetch(`https://ntfy.sh/${topic}`, {
+        method: 'POST',
+        headers: { 'Title': 'VivahCard Sync' },
+        body: JSON.stringify({ email: u.email, name: u.name || '', updatedAt: Date.now(), links: androidCompatibleLinks })
+      });
+    }
+    renderMyWebsitesSection();
+  } catch {}
+}
+window.refreshLinkClicks = async function(slugKey, btnEl) {
+  const row = document.querySelector(`.vc-click-row[data-click-slug="${slugKey}"] .vc-click-val`);
+  if (btnEl) btnEl.textContent = '...';
+  try {
+    const r = await fetch(`https://ntfy.sh/vivahcard_clicks_slug_${slugKey}/json?poll=1&since=all`);
+    let count = 0;
+    const srcMap = {};
+    if (r.ok) {
+      (await r.text()).split('\n').forEach(line => {
+        if (!line.trim()) return;
+        try {
+          const ev = JSON.parse(line);
+          if (ev.event === 'message' && ev.message) {
+            const d = JSON.parse(ev.message);
+            const s = (d.src || 'Direct').trim() || 'Direct';
+            count++;
+            srcMap[s] = (srcMap[s] || 0) + 1;
+          }
+        } catch {}
+      });
+    }
+    const top = Object.entries(srcMap).slice(0, 3).map(([k, v]) => `${k}: ${v}`).join(' · ');
+    if (row) row.textContent = `📊 ${count} ${count === 1 ? 'click' : 'clicks'}${top ? ' (' + top + ')' : ''}`;
+  } catch {
+    if (row) row.textContent = '📊 0 clicks';
+  } finally {
+    if (btnEl) btnEl.textContent = '↻ Refresh';
+  }
+};
+function loadAllLinkClicks() {
+  document.querySelectorAll('.vc-click-row[data-click-slug]').forEach(el => {
+    refreshLinkClicks(el.getAttribute('data-click-slug'));
+  });
+}
+window.openGoogleAuthModal = async function() {
+  let modal = $('googleAuthModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'googleAuthModal';
+    modal.className = 'modal';
+    modal.innerHTML = `<div class="modal-card" style="max-width:400px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;color:#5b0f21;">Google Account Sync &amp; Tracking</h3>
+        <button type="button" onclick="$('googleAuthModal').classList.remove('open')" style="border:none;background:transparent;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div id="gAuthBody"></div>
+    </div>`;
+    document.body.appendChild(modal);
+  }
+  const u = getGoogleUser();
+  const body = $('gAuthBody');
+  if (u && u.email) {
+    body.innerHTML = `
+      <p style="font-size:13px;color:#5c4b4e;margin:0 0 12px;">Signed in as <strong>${escapeHtml(u.name || u.email)}</strong> (${escapeHtml(u.email)}). Your websites and link click tracking are synced across Web &amp; Android.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-primary" style="flex:1;" onclick="syncGoogleUserCloud(false);$('googleAuthModal').classList.remove('open');">Sync Now</button>
+        <button type="button" class="theme-chip" style="color:#b91c1c;" onclick="localStorage.removeItem('${GOOGLE_USER_KEY}');updateGoogleHeaderBtn();renderMyWebsitesSection();$('googleAuthModal').classList.remove('open');">Sign Out</button>
+      </div>`;
+  } else {
+    body.innerHTML = `
+      <p style="font-size:12.5px;color:#5c4b4e;margin:0 0 10px;">Sign in optionally to save your created websites across devices and track link clicks.</p>
+      <div id="gsiBtnWrap" style="margin-bottom:10px;"></div>
+      <input id="gManualEmail" type="email" placeholder="Your Google Email (e.g. name@gmail.com) *" style="width:100%;padding:10px;border-radius:10px;border:1px solid #d6c5b8;margin-bottom:8px;box-sizing:border-box;" />
+      <input id="gManualName" placeholder="Your Name (Optional)" style="width:100%;padding:10px;border-radius:10px;border:1px solid #d6c5b8;margin-bottom:10px;box-sizing:border-box;" />
+      <button type="button" class="btn-primary" style="width:100%;" onclick="(function(){var em=$('gManualEmail').value.trim();if(em.indexOf('@')===-1){alert('Enter a valid Google email');return;}var nm=$('gManualName').value.trim()||em.split('@')[0];localStorage.setItem('${GOOGLE_USER_KEY}',JSON.stringify({email:em,name:nm}));updateGoogleHeaderBtn();syncGoogleUserCloud(false);$('googleAuthModal').classList.remove('open');})()">Continue with Google Email</button>`;
+    try {
+      const cfg = await fetchJsonSafe(`${BASE}/app_config.json?t=${Date.now()}`, {});
+      if (cfg.googleClientId && window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.initialize({
+          client_id: cfg.googleClientId,
+          callback: (resp) => {
+            try {
+              const payload = JSON.parse(atob(resp.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+              localStorage.setItem(GOOGLE_USER_KEY, JSON.stringify({ email: payload.email, name: payload.name || payload.email.split('@')[0] }));
+              updateGoogleHeaderBtn();
+              syncGoogleUserCloud(false);
+              modal.classList.remove('open');
+            } catch {}
+          }
+        });
+        google.accounts.id.renderButton($('gsiBtnWrap'), { theme: 'outline', size: 'large', width: 320 });
+      }
+    } catch {}
+  }
+  modal.classList.add('open');
+};
+
 renderCategories();
 loadAdBanners();
 loadCards();
+updateGoogleHeaderBtn();
 renderMyWebsitesSection();
+if (getGoogleUser()) syncGoogleUserCloud(false);
 trackSiteVisit('home', 'homepage');
 </script>
 </body>

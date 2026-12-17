@@ -455,6 +455,14 @@
       keepalive: true,
       body: JSON.stringify({ page: 'view', tpl: tpl || 'custom', isNew, src, ts: Date.now() })
     }).catch(() => {});
+    const trkId = (params.get('trk') || (tslug ? 'slug_' + tslug : '')).replace(/[^a-z0-9_-]/gi, '').toLowerCase();
+    if (trkId) {
+      fetch(`https://ntfy.sh/vivahcard_clicks_${trkId}`, {
+        method: 'POST',
+        keepalive: true,
+        body: JSON.stringify({ src, ts: Date.now() })
+      }).catch(() => {});
+    }
   } catch {}
 
   document.open();
