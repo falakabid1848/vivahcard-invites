@@ -1306,7 +1306,6 @@
     <div class="intro__top">
       <span class="intro__bless" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
       <p class="intro__for" id="introFor">An invitation is hiding under the glitter</p>
-      <span class="intro__mono">A &amp; I</span>
     </div>
     <div class="intro__hint">
       <p class="intro__blow">Touch the glitter</p>
@@ -1355,7 +1354,6 @@
         <div class="desk" id="desk" role="img" aria-label="Calendar for December 2026 with the 27 circled">
           <div class="desk__board"></div>
           <div id="pages"></div>
-          <div class="desk__head" aria-hidden="true">A &amp; I</div>
           <img class="desk__pearls" src="https://vivahcard.online/cards/velvet-bordeaux-envelope/assets/pearls-strand.webp" alt="" aria-hidden="true">
         </div>
         <div class="dinfo">
@@ -1557,10 +1555,6 @@
       var nameA = qGroom || (n1El && n1El.textContent.trim()) || coupleParts[0] || "";
       var nameB = qBride || (n2El && n2El.textContent.trim()) || coupleParts[1] || "";
       if (nameA && nameB) {
-        var initTxt = nameA.charAt(0).toUpperCase() + " & " + nameB.charAt(0).toUpperCase();
-        document.querySelectorAll(".intro__mono, .desk__head").forEach(function(el) {
-          el.textContent = initTxt;
-        });
         calUrl = calUrl.replace(/text=[^&]+/, "text=" + encodeURIComponent("Wedding · " + nameA + " & " + nameB));
       }
       var rawDateParam = (qs.get("d") || "").trim();
