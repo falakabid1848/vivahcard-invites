@@ -1547,14 +1547,15 @@
       var qs = new URLSearchParams(location.search);
       var qGroom = (qs.get("g") || "").trim();
       var qBride = (qs.get("b") || "").trim();
-      var heroH1 = document.querySelector(".hero__names h1");
-      if (qGroom && qBride && heroH1) {
-        heroH1.innerHTML = qGroom.replace(/</g, "&lt;") + " <span>&amp;</span> " + qBride.replace(/</g, "&lt;");
-      }
+      var heroH1 = document.querySelector("h1.hero__names") || document.querySelector(".hero__names");
+      var n1El = document.querySelector(".hero__n--1");
+      var n2El = document.querySelector(".hero__n--2");
+      if (qGroom && n1El) n1El.textContent = qGroom;
+      if (qBride && n2El) n2El.textContent = qBride;
       var coupleTxt = heroH1 ? heroH1.textContent.replace(/\s+/g, " ").trim() : "";
       var coupleParts = coupleTxt.split(/\s*[&+]\s*/).map(function(s){ return s.trim(); }).filter(Boolean);
-      var nameA = qGroom || coupleParts[0] || "";
-      var nameB = qBride || coupleParts[1] || "";
+      var nameA = qGroom || (n1El && n1El.textContent.trim()) || coupleParts[0] || "";
+      var nameB = qBride || (n2El && n2El.textContent.trim()) || coupleParts[1] || "";
       if (nameA && nameB) {
         var initTxt = nameA.charAt(0).toUpperCase() + " & " + nameB.charAt(0).toUpperCase();
         document.querySelectorAll(".intro__mono, .desk__head").forEach(function(el) {
