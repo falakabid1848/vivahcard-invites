@@ -1000,6 +1000,19 @@ function extractAllEditableTexts(rawHtml, defaults) {
   return result;
 }
 
+function vcDecodeEntities(s) {
+  return String(s || '')
+    .replace(/&amp;/gi, '&')
+    .replace(/&rsquo;|&#8217;/gi, '\u2019')
+    .replace(/&lsquo;|&#8216;/gi, '\u2018')
+    .replace(/&rdquo;|&#8221;/gi, '\u201D')
+    .replace(/&ldquo;|&#8220;/gi, '\u201C')
+    .replace(/&mdash;|&#8212;/gi, '\u2014')
+    .replace(/&ndash;|&#8211;/gi, '\u2013')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&#39;|&apos;/gi, "'");
+}
+
 function replaceTextOutsideTags(htmlStr, pairs) {
   const valid = pairs.filter(p => p[0] && p[1] !== undefined && p[1] !== null && p[1] !== '' && p[0] !== p[1]).sort((a, b) => b[0].length - a[0].length);
   if (!valid.length) return htmlStr;
@@ -1015,8 +1028,9 @@ function replaceTextOutsideTags(htmlStr, pairs) {
       } else if (chunk.includes(orig)) {
         chunk = chunk.split(orig).join(repl);
       } else {
-        const normChunk = chunk.replace(/\s+/g, ' ').trim();
+        const normChunk = vcDecodeEntities(chunk).replace(/\s+/g, ' ').trim();
         if (normChunk === orig) chunk = repl;
+        else if (normChunk.includes(orig)) chunk = vcDecodeEntities(chunk).split(orig).join(repl);
       }
     }
     parts[i] = chunk;
@@ -2236,9 +2250,11 @@ $('btnSubmitPayment').addEventListener('click', async () => {
   const compactViewUrl = (() => {
     try {
       const u = new URL(pendingCustomUrl, BASE);
-      ['extra', 'bg', 'photo', 'gphotos'].forEach(k => u.searchParams.delete(k));
+      ['bg', 'photo', 'gphotos'].forEach(k => u.searchParams.delete(k));
       const s = u.toString();
-      if (s.length <= 1800) return s;
+      if (s.length <= 3500) return s;
+      u.searchParams.delete('ex');
+      return u.toString();
     } catch {}
     const cp = new URLSearchParams({ tpl: currentCard ? currentCard.slug : '' });
     if ($('edGroom') && $('edGroom').value.trim()) cp.set('g', $('edGroom').value.trim());
@@ -2248,7 +2264,7 @@ $('btnSubmitPayment').addEventListener('click', async () => {
     if ($('edVenue') && $('edVenue').value.trim()) cp.set('v', $('edVenue').value.trim());
     return `${BASE}/view.html?${cp.toString()}`;
   })();
-  const safeCustomUrl = (pendingCustomUrl && pendingCustomUrl.length > 1800) ? compactViewUrl : (pendingCustomUrl || compactViewUrl);
+  const safeCustomUrl = (pendingCustomUrl && pendingCustomUrl.length > 3500) ? compactViewUrl : (pendingCustomUrl || compactViewUrl);
   const safeWebsiteUrl = pendingCustomSlug ? `${BASE}/i/${pendingCustomSlug}` : safeCustomUrl;
 
   const record = {
