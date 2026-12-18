@@ -1405,6 +1405,22 @@
       var noMsg = "Thank you for letting us know. You will be in our duas.";
 
       var qs = new URLSearchParams(location.search);
+      var qGroom = (qs.get("g") || "").trim();
+      var qBride = (qs.get("b") || "").trim();
+      var heroH1 = document.querySelector(".hero__names h1");
+      if (qGroom && qBride && heroH1) {
+        heroH1.innerHTML = qGroom.replace(/</g, "&lt;") + " <span>&amp;</span> " + qBride.replace(/</g, "&lt;");
+        var vellumN = document.querySelector(".vellum__names");
+        if (vellumN) vellumN.innerHTML = qGroom.replace(/</g, "&lt;") + "<i>&amp;</i>" + qBride.replace(/</g, "&lt;");
+        var cardSig = document.querySelector(".card__sig");
+        if (cardSig) cardSig.textContent = qGroom + " & " + qBride;
+        var pullCaseDisp = document.querySelector(".pull__case .disp");
+        if (pullCaseDisp) pullCaseDisp.innerHTML = qGroom.replace(/</g, "&lt;") + "<br>&amp; " + qBride.replace(/</g, "&lt;");
+      }
+      var coupleTxt = heroH1 ? heroH1.textContent.replace(/\s+/g, " ").trim() : "";
+      if (coupleTxt) {
+        calUrl = calUrl.replace(/text=[^&]+/, "text=" + encodeURIComponent("Wedding · " + coupleTxt));
+      }
       var rawDateParam = (qs.get("d") || "").trim();
       var rawDomDate = ((document.querySelector(".hero__date") && document.querySelector(".hero__date").textContent) || "").trim();
       function vcParseDate(str) {

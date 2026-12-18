@@ -487,24 +487,25 @@
     .dstage {
       position: sticky;
       top: 0;
-      height: 100vh;
-      height: 100svh;
+      min-height: 100vh;
+      min-height: 100svh;
+      height: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: calc(20px + env(safe-area-inset-top)) var(--pad) 20px;
-      overflow: hidden;
+      padding: calc(16px + env(safe-area-inset-top)) var(--pad) calc(24px + env(safe-area-inset-bottom));
+      overflow: visible;
       z-index: 2;
     }
-    .dstage .t { font-size: clamp(56px, 15vw, 78px); }
+    .dstage .t { font-size: clamp(48px, 13vw, 72px); }
     .dstage .sub { margin-top: 4px; }
     .desk {
       position: relative;
       z-index: 0;
-      width: min(74vw, 290px, 40svh);
+      width: min(70vw, 250px, 34svh);
       aspect-ratio: 5/6;
-      margin-top: max(40px, 5svh);
+      margin-top: clamp(18px, 3svh, 34px);
       perspective: 1100px;
       perspective-origin: 50% -20%;
     }
@@ -647,7 +648,7 @@
       pointer-events: none;
     }
     .dinfo {
-      margin-top: max(76px, 8svh);
+      margin-top: clamp(24px, 4svh, 52px);
       text-align: center;
       opacity: 0;
       transform: translateY(14px);
@@ -1544,6 +1545,23 @@
       var noMsg = "Thank you for letting us know. You will be in our duas.";
 
       var qs = new URLSearchParams(location.search);
+      var qGroom = (qs.get("g") || "").trim();
+      var qBride = (qs.get("b") || "").trim();
+      var heroH1 = document.querySelector(".hero__names h1");
+      if (qGroom && qBride && heroH1) {
+        heroH1.innerHTML = qGroom.replace(/</g, "&lt;") + " <span>&amp;</span> " + qBride.replace(/</g, "&lt;");
+      }
+      var coupleTxt = heroH1 ? heroH1.textContent.replace(/\s+/g, " ").trim() : "";
+      var coupleParts = coupleTxt.split(/\s*[&+]\s*/).map(function(s){ return s.trim(); }).filter(Boolean);
+      var nameA = qGroom || coupleParts[0] || "";
+      var nameB = qBride || coupleParts[1] || "";
+      if (nameA && nameB) {
+        var initTxt = nameA.charAt(0).toUpperCase() + " & " + nameB.charAt(0).toUpperCase();
+        document.querySelectorAll(".intro__mono, .desk__head").forEach(function(el) {
+          el.textContent = initTxt;
+        });
+        calUrl = calUrl.replace(/text=[^&]+/, "text=" + encodeURIComponent("Wedding · " + nameA + " & " + nameB));
+      }
       var rawDateParam = (qs.get("d") || "").trim();
       var rawDomDate = ((document.querySelector(".hero__date") && document.querySelector(".hero__date").textContent) || "").trim();
       function vcParseDate(str) {
