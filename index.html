@@ -1956,7 +1956,7 @@ function generateEditedHtml() {
   }
   const hsData = getHiddenSectionData();
   if (hsData) {
-    const hsScript = `<script>(function(){var d=${JSON.stringify(hsData)};function run(){var all=Array.prototype.slice.call(document.querySelectorAll('header,section,.page,.screen,footer,.r.t-rec'));all=all.filter(function(el){return !all.some(function(o){return o!==el&&o.contains(el);});});all.forEach(function(el){if(d.rmFoot&&el.tagName==='FOOTER'){el.remove();return;}var txt=(el.textContent||'').replace(/\\s+/g,' ');if((d.snips||[]).some(function(s){return txt.indexOf(s)!==-1;})){el.remove();}});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){run();setTimeout(run,150);});}else{run();setTimeout(run,150);}})();<\/script>`;
+    const hsScript = `<script>(function(){var d=${JSON.stringify(hsData)};function run(){var all=Array.prototype.slice.call(document.querySelectorAll('header,section,.page,.screen,.slide,[class*="screen"],[class*="slide"],.schedule,.events,.foot,.footer,footer,.r.t-rec'));all=all.filter(function(el){return !all.some(function(o){return o!==el&&o.contains(el);});});all.forEach(function(el){if(d.rmFoot&&(el.tagName==='FOOTER'||/\\b(?:foot|footer)\\b/i.test(el.className||''))){el.remove();return;}var txt=(el.textContent||'').replace(/\\s+/g,' ');if((d.snips||[]).some(function(s){return txt.indexOf(s)!==-1;})){el.remove();}});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){run();setTimeout(run,150);});}else{run();setTimeout(run,150);}})();<\/script>`;
     out = out.replace(/<\/body>/i, `${hsScript}</body>`);
   }
   if (!currentRemoveWatermark) {
@@ -2252,7 +2252,7 @@ $('btnSubmitPayment').addEventListener('click', async () => {
       const u = new URL(pendingCustomUrl, BASE);
       ['bg', 'photo', 'gphotos'].forEach(k => u.searchParams.delete(k));
       const s = u.toString();
-      if (s.length <= 3500) return s;
+      if (s.length <= 5500) return s;
       u.searchParams.delete('ex');
       return u.toString();
     } catch {}
@@ -2264,7 +2264,7 @@ $('btnSubmitPayment').addEventListener('click', async () => {
     if ($('edVenue') && $('edVenue').value.trim()) cp.set('v', $('edVenue').value.trim());
     return `${BASE}/view.html?${cp.toString()}`;
   })();
-  const safeCustomUrl = (pendingCustomUrl && pendingCustomUrl.length > 3500) ? compactViewUrl : (pendingCustomUrl || compactViewUrl);
+  const safeCustomUrl = (pendingCustomUrl && pendingCustomUrl.length > 5500) ? compactViewUrl : (pendingCustomUrl || compactViewUrl);
   const safeWebsiteUrl = pendingCustomSlug ? `${BASE}/i/${pendingCustomSlug}` : safeCustomUrl;
 
   const record = {
