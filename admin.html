@@ -1575,6 +1575,9 @@ async function publishShortInvitePage(item) {
   }
   if (item.customUrl) {
     item.customUrl = String(item.customUrl).replace(/([?&])exp=[^&]*/g, '$1').replace(/([?&])tslug=[^&]*/g, '$1').replace(/[?&]$/, '');
+    if (/\/i\/[^/]+\/?$/i.test(item.customUrl) && item.slug) {
+      item.customUrl = `https://vivahcard.online/view.html?tpl=${encodeURIComponent(item.slug)}`;
+    }
   }
   if (!cfg.token || !item.customUrl) return item.shortUrl || item.customUrl || '';
   if (item.shortUrl) return item.shortUrl;

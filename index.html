@@ -2233,10 +2233,23 @@ $('btnSubmitPayment').addEventListener('click', async () => {
   $('btnSubmitPayment').disabled = true;
   $('btnSubmitPayment').textContent = 'Submitting...';
 
-  const safeWebsiteUrl = pendingCustomSlug
-    ? `${BASE}/i/${pendingCustomSlug}`
-    : (pendingCustomUrl && pendingCustomUrl.length > 1400 ? `${BASE}/view.html?tpl=${encodeURIComponent(currentCard ? currentCard.slug : '')}` : pendingCustomUrl);
-  const safeCustomUrl = (pendingCustomUrl && pendingCustomUrl.length > 1400) ? safeWebsiteUrl : pendingCustomUrl;
+  const compactViewUrl = (() => {
+    try {
+      const u = new URL(pendingCustomUrl, BASE);
+      ['extra', 'bg', 'photo', 'gphotos'].forEach(k => u.searchParams.delete(k));
+      const s = u.toString();
+      if (s.length <= 1800) return s;
+    } catch {}
+    const cp = new URLSearchParams({ tpl: currentCard ? currentCard.slug : '' });
+    if ($('edGroom') && $('edGroom').value.trim()) cp.set('g', $('edGroom').value.trim());
+    if ($('edBride') && $('edBride').value.trim()) cp.set('b', $('edBride').value.trim());
+    if ($('edDate') && $('edDate').value.trim()) cp.set('d', $('edDate').value.trim());
+    if ($('edTime') && $('edTime').value.trim()) cp.set('tm', $('edTime').value.trim());
+    if ($('edVenue') && $('edVenue').value.trim()) cp.set('v', $('edVenue').value.trim());
+    return `${BASE}/view.html?${cp.toString()}`;
+  })();
+  const safeCustomUrl = (pendingCustomUrl && pendingCustomUrl.length > 1800) ? compactViewUrl : (pendingCustomUrl || compactViewUrl);
+  const safeWebsiteUrl = pendingCustomSlug ? `${BASE}/i/${pendingCustomSlug}` : safeCustomUrl;
 
   const record = {
     id: 'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
@@ -2459,20 +2472,22 @@ async function renderMyWebsitesSection() {
     return;
   }
   let verifiedMap = {};
-  try {
-    const r = await fetch(`${BASE}/payments.json?t=${Date.now()}`);
-    if (r.ok) {
-      const arr = await r.json();
-      if (Array.isArray(arr)) {
-        arr.forEach(p => {
-          if (p && !p.deleted && p.status === 'verified') {
-            if (p.requestedSlug) verifiedMap[String(p.requestedSlug).toLowerCase()] = true;
-            if (p.id) verifiedMap[p.id] = true;
-          }
-        });
+  for (const payUrl of [`${BASE}/payments.json?t=${Date.now()}`, `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/payments.json?t=${Date.now()}`]) {
+    try {
+      const r = await fetch(payUrl);
+      if (r.ok) {
+        const arr = await r.json();
+        if (Array.isArray(arr)) {
+          arr.forEach(p => {
+            if (p && !p.deleted && p.status === 'verified') {
+              if (p.requestedSlug) verifiedMap[String(p.requestedSlug).toLowerCase()] = true;
+              if (p.id) verifiedMap[p.id] = true;
+            }
+          });
+        }
       }
-    }
-  } catch {}
+    } catch {}
+  }
 
   let html = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap;"><strong style="font-size:14px;color:#4d091d;">📌 My Websites &amp; Last Edited</strong><span style="font-size:11px;color:#6f5d60;">Saved on this device</span></div>`;
   if (draft && draft.slug) {
