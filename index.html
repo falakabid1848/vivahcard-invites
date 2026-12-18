@@ -1600,10 +1600,23 @@ function buildEditorFields() {
         customSlugAvailable = false;
         st.style.color = '#b91c1c';
         st.textContent = `✕ "${clean}" is already taken. Try one of these:`;
-        const candidates = [`${clean}-2026`, `${clean}-invite`, `${clean}-1`, `${clean}-2`, `${clean}-card`];
+        const gRaw = ($('edGroom') ? $('edGroom').value.trim() : '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'groom';
+        const bRaw = ($('edBride') ? $('edBride').value.trim() : '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'bride';
+        const yrRaw = (($('edDate') ? $('edDate').value : '').match(/\b(20\d{2})\b/) || [])[1] || String(new Date().getFullYear());
+        const candidates = [...new Set([
+          `${gRaw}-weds-${bRaw}`,
+          `${bRaw}-weds-${gRaw}`,
+          `${gRaw}-and-${bRaw}`,
+          `${bRaw}-and-${gRaw}`,
+          `${gRaw}-${bRaw}-${yrRaw}`,
+          `${bRaw}-${gRaw}-${yrRaw}`,
+          `${clean}-${yrRaw}`,
+          `${clean}-1`,
+          `${clean}-2`
+        ])].filter(c => c !== clean);
         const avail = [];
         for (const cand of candidates) {
-          if (avail.length >= 3) break;
+          if (avail.length >= 6) break;
           if (!(await isSlugTakenRemote(cand, claimed))) avail.push(cand);
         }
         if (avail.length) {
@@ -1643,6 +1656,22 @@ function buildEditorFields() {
         ? 'linear-gradient(135deg,#6a1b2e,#4d091d)'
         : 'linear-gradient(135deg,#fffaf2,#fdf1dc)';
       $('btnCustomSlugToggle').style.color = on ? '#fff' : '#4d091d';
+      if (on && $('slugSuggestions')) {
+        const gRaw = ($('edGroom') ? $('edGroom').value.trim() : '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'groom';
+        const bRaw = ($('edBride') ? $('edBride').value.trim() : '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'bride';
+        const yrRaw = (($('edDate') ? $('edDate').value : '').match(/\b(20\d{2})\b/) || [])[1] || String(new Date().getFullYear());
+        const opts = [...new Set([`${gRaw}-weds-${bRaw}`, `${bRaw}-weds-${gRaw}`, `${gRaw}-and-${bRaw}`, `${bRaw}-and-${gRaw}`, `${gRaw}-${bRaw}-${yrRaw}`, `${bRaw}-${gRaw}-${yrRaw}`])];
+        $('slugSuggestions').innerHTML = '';
+        $('slugSuggestions').style.display = 'flex';
+        opts.forEach(s => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'theme-chip';
+          btn.textContent = s;
+          btn.onclick = () => { $('edCustomSlug').value = s; runSlugCheck(); };
+          $('slugSuggestions').appendChild(btn);
+        });
+      }
       $('customSlugSub').style.color = on ? 'rgba(255,255,255,0.8)' : '#6f5d60';
       $('customSlugSub').textContent = on ? 'Enter your preferred link below' : 'Choose your own personalized invite link';
       $('customSlugPill').textContent = on ? '✓ Added' : '+ Add';
@@ -2029,7 +2058,20 @@ function openCustomUrlOfferModal() {
   $('offerSlugInput').value = suggested;
   $('offerShortPreview').textContent = `${BASE}/i/${suggested}`;
   $('offerSlugStatus').textContent = '';
-  $('offerSlugSuggestions').style.display = 'none';
+  $('offerSlugSuggestions').innerHTML = '';
+  const yrOffer = (($('edDate') ? $('edDate').value : '').match(/\b(20\d{2})\b/) || [])[1] || String(new Date().getFullYear());
+  const gOffer = gVal.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'groom';
+  const bOffer = bVal.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'bride';
+  const offerOpts = [...new Set([`${gOffer}-weds-${bOffer}`, `${bOffer}-weds-${gOffer}`, `${gOffer}-and-${bOffer}`, `${bOffer}-and-${gOffer}`, `${gOffer}-${bOffer}-${yrOffer}`, `${bOffer}-${gOffer}-${yrOffer}`])];
+  $('offerSlugSuggestions').style.display = 'flex';
+  offerOpts.forEach(s => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-chip';
+    btn.textContent = s;
+    btn.onclick = () => { $('offerSlugInput').value = s; syncOfferSlugCheck(); };
+    $('offerSlugSuggestions').appendChild(btn);
+  });
   $('customUrlOfferModal').classList.add('open');
   syncOfferSlugCheck();
 }
@@ -2056,6 +2098,7 @@ async function syncOfferSlugCheck() {
     st.textContent = $('slugStatus').textContent;
   }
   if (!ok && $('slugSuggestions') && $('slugSuggestions').children.length) {
+    sugBox.innerHTML = '';
     sugBox.style.display = 'flex';
     [...$('slugSuggestions').children].forEach(ch => {
       const btn = document.createElement('button');
