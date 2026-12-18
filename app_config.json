@@ -12,6 +12,7 @@
   "upiPdfPriceInr": 99,
   "upiVideoPriceInr": 499,
   "upiCustomUrlPriceInr": 99,
+  "paytmGatewayUrl": "",
   "adsenseClientId": "",
   "firebaseApiKeyB64": "QUl6YVN5QmhBaENrek16eXVZT3BldFRtM1Ixczk0N0RsQU42WG53",
   "firebaseAuthDomain": "vivahcard-f03c2.firebaseapp.com",
