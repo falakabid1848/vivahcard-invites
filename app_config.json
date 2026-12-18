@@ -12,7 +12,7 @@
   "upiPdfPriceInr": 99,
   "upiVideoPriceInr": 499,
   "upiCustomUrlPriceInr": 99,
-  "paymentWebhookUrl": "",
+  "paymentWebhookUrl": "https://misty-dew-83d4.abidkavanur.workers.dev",
   "adsenseClientId": "",
   "firebaseApiKeyB64": "",
   "firebaseAuthDomain": "",
