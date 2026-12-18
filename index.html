@@ -691,11 +691,6 @@
             <span id="payBreakTotalAmt">₹299</span>
           </div>
         </div>
-        <div id="paytmAutoBox" style="display:none;margin-bottom:13px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#eef9ff,#e0f2fe);border:1.5px solid #0284c7;text-align:center;">
-          <div style="font-size:12px;font-weight:800;color:#0369a1;margin-bottom:8px;">⚡ Instant Payment (Auto-Approved in Seconds)</div>
-          <button type="button" id="btnPaytmInstant" style="width:100%;padding:12px 16px;border:none;border-radius:12px;background:linear-gradient(135deg,#00baf2,#002e6e);color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,186,242,0.28);">Pay ₹<span id="paytmAmtLabel">299</span> via Paytm / UPI</button>
-          <div id="paytmStatusMsg" style="display:none;margin-top:8px;font-size:12px;font-weight:700;color:#0369a1;"></div>
-        </div>
         <div id="payQrWrap" style="text-align:center;background:linear-gradient(180deg,#fcf8f2,#f7efe4);border:1px solid #e6d8cc;border-radius:14px;padding:14px;margin-bottom:13px;">
           <div class="qr-scanner-box" id="payQrBox">
             <div class="qr-scanner-line"></div>
@@ -805,7 +800,6 @@ let sitePriceInr = 299;
 let sitePdfPriceInr = 99;
 let siteVideoPriceInr = 499;
 let siteCustomUrlPriceInr = 99;
-let sitePaytmGatewayUrl = '';
 let sitePlayUrl = 'https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite';
 let pendingCustomUrl = '';
 let pendingOrderType = 'link';
@@ -847,7 +841,6 @@ async function loadSitePaymentConfig() {
         if (typeof d.upiPdfPriceInr === 'number' && d.upiPdfPriceInr > 0) sitePdfPriceInr = d.upiPdfPriceInr;
         if (typeof d.upiVideoPriceInr === 'number' && d.upiVideoPriceInr > 0) siteVideoPriceInr = d.upiVideoPriceInr;
         if (typeof d.upiCustomUrlPriceInr === 'number' && d.upiCustomUrlPriceInr >= 0) siteCustomUrlPriceInr = d.upiCustomUrlPriceInr;
-        if (typeof d.paytmGatewayUrl === 'string') sitePaytmGatewayUrl = d.paytmGatewayUrl.trim().replace(/\/+$/, '');
         if (d.playStoreUrl) sitePlayUrl = d.playStoreUrl.trim();
         if (d.adsenseClientId && /^ca-pub-\d{10,}$/i.test(d.adsenseClientId.trim()) && !document.getElementById('vcAdsenseScript')) {
           const s = document.createElement('script');
@@ -2160,10 +2153,6 @@ async function openPayGateModal(orderType = 'link') {
   $('payPlayStoreBtn').href = sitePlayUrl;
   $('payPriceBadge').textContent = `₹${activePrice}`;
   $('payAmtLabel').textContent = activePrice;
-  if ($('paytmAmtLabel')) $('paytmAmtLabel').textContent = activePrice;
-  if ($('paytmAutoBox')) $('paytmAutoBox').style.display = sitePaytmGatewayUrl ? 'block' : 'none';
-  if ($('paytmStatusMsg')) { $('paytmStatusMsg').style.display = 'none'; $('paytmStatusMsg').textContent = ''; }
-  if ($('btnPaytmInstant')) $('btnPaytmInstant').disabled = false;
   $('payErrorMsg').style.display = 'none';
   $('paySuccessBox').style.display = 'none';
   $('payFormFields').style.display = 'flex';
@@ -2198,128 +2187,6 @@ $('payUpiDeepLink').addEventListener('click', () => {
   const picker = $('upiAppPicker');
   picker.style.display = picker.style.display === 'flex' ? 'none' : 'flex';
 });
-
-function loadPaytmCheckoutScript(src) {
-  return new Promise((resolve, reject) => {
-    if (window.Paytm && window.Paytm.CheckoutJS) { resolve(); return; }
-    const s = document.createElement('script');
-    s.src = src;
-    s.crossOrigin = 'anonymous';
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error('Failed to load Paytm Checkout'));
-    document.head.appendChild(s);
-  });
-}
-
-if ($('btnPaytmInstant')) {
-  $('btnPaytmInstant').addEventListener('click', async () => {
-    if (!sitePaytmGatewayUrl) return;
-    const btn = $('btnPaytmInstant');
-    const st = $('paytmStatusMsg');
-    const customFee = pendingCustomSlug ? siteCustomUrlPriceInr : 0;
-    const baseAmt = pendingOrderType === 'pdf' ? sitePdfPriceInr : (pendingOrderType === 'video' ? siteVideoPriceInr : sitePriceInr);
-    const activePrice = baseAmt + customFee;
-    btn.disabled = true;
-    st.style.display = 'block';
-    st.textContent = 'Starting Paytm Checkout...';
-    try {
-      const initRes = await fetch(`${sitePaytmGatewayUrl}/api/paytm/initiate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amount: activePrice,
-          slug: currentCard ? currentCard.slug : 'invite',
-          orderType: pendingOrderType,
-          requestedSlug: pendingCustomSlug || '',
-          websiteUrl: pendingCustomSlug ? `${BASE}/i/${pendingCustomSlug}` : pendingCustomUrl,
-          customUrl: pendingCustomUrl || ''
-        })
-      });
-      const initData = await initRes.json();
-      if (!initRes.ok || !initData.txnToken) {
-        throw new Error(initData.error || 'Could not initiate Paytm payment');
-      }
-      await loadPaytmCheckoutScript(initData.checkoutJsUrl);
-      const config = {
-        root: '',
-        flow: 'DEFAULT',
-        data: {
-          orderId: initData.orderId,
-          token: initData.txnToken,
-          tokenType: 'TXN_TOKEN',
-          amount: String(initData.amount)
-        },
-        handler: {
-          notifyMerchant: (eventName) => {
-            if (eventName === 'APP_CLOSED') {
-              btn.disabled = false;
-              st.textContent = 'Payment window closed.';
-            }
-          },
-          transactionStatus: async () => {
-            st.textContent = 'Verifying payment...';
-            try { window.Paytm.CheckoutJS.close(); } catch {}
-            const verRes = await fetch(`${sitePaytmGatewayUrl}/api/paytm/verify`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                orderId: initData.orderId,
-                amount: activePrice,
-                slug: currentCard ? currentCard.slug : 'invite',
-                orderType: pendingOrderType,
-                requestedSlug: pendingCustomSlug || '',
-                websiteUrl: pendingCustomSlug ? `${BASE}/i/${pendingCustomSlug}` : pendingCustomUrl,
-                customUrl: pendingCustomUrl || ''
-              })
-            });
-            const verData = await verRes.json();
-            if (verData && verData.verified) {
-              st.style.color = '#15803d';
-              st.textContent = `✓ Payment Verified! Txn: ${verData.txId}`;
-              if (pendingOrderType === 'link') {
-                const gVal = $('edGroom') ? $('edGroom').value.trim() : '';
-                const bVal = $('edBride') ? $('edBride').value.trim() : '';
-                saveCreatedWebsite({
-                  id: `pay_${initData.orderId}`,
-                  tplSlug: currentCard ? currentCard.slug : 'invite',
-                  title: currentCard ? currentCard.title : 'Wedding Invitation',
-                  couple: [gVal, bVal].filter(Boolean).join(' & ') || (currentCard ? currentCard.title : 'My Invitation'),
-                  bride: bVal,
-                  groom: gVal,
-                  date: $('edDate') ? $('edDate').value.trim() : '',
-                  time: $('edTime') ? $('edTime').value.trim() : '',
-                  venue: [($('edVenue') ? $('edVenue').value.trim() : ''), ($('edAddress') ? $('edAddress').value.trim() : '')].filter(Boolean).join(', '),
-                  requestedSlug: pendingCustomSlug || '',
-                  shortUrl: pendingCustomSlug ? `${BASE}/i/${pendingCustomSlug}` : pendingCustomUrl,
-                  customUrl: pendingCustomUrl || '',
-                  createdAt: Date.now(),
-                  expiresAt: 0,
-                  isTrial: false,
-                  status: 'verified'
-                });
-                $('payGateModal').classList.remove('open');
-                showWebsitePrepModal(pendingCustomSlug ? `${BASE}/i/${pendingCustomSlug}` : pendingCustomUrl, '✓ Payment Verified! Preparing Website...');
-              } else {
-                $('paySuccessText').innerHTML = `Payment verified automatically (Txn: <strong>${escapeHtml(verData.txId)}</strong>)!`;
-                $('paySuccessBox').style.display = 'block';
-              }
-            } else {
-              btn.disabled = false;
-              st.style.color = '#b91c1c';
-              st.textContent = verData.message || 'Payment not completed.';
-            }
-          }
-        }
-      };
-      await window.Paytm.CheckoutJS.init(config);
-      window.Paytm.CheckoutJS.invoke();
-    } catch (err) {
-      btn.disabled = false;
-      st.style.color = '#b91c1c';
-      st.textContent = err.message || 'Paytm Checkout failed.';
-    }
-  });
-}
 
 $('copyUpiIdBtn').addEventListener('click', async () => {
   if (!siteUpiId) return;
