@@ -2586,11 +2586,32 @@ async function activateFreeWebTrial(slug, baseViewUrl) {
     status: 'trial'
   };
   try {
-    await fetch(`https://ntfy.sh/${TRIAL_TOPIC}`, {
-      method: 'POST',
-      headers: { 'Title': `3-Day Trial: ${cleanSlug}` },
-      body: JSON.stringify(payload)
-    });
+    let trialSent = false;
+    if (sitePaymentWebhookUrl) {
+      const wRes = await fetch(`${sitePaymentWebhookUrl}/trial`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (wRes.ok) trialSent = true;
+    }
+    if (!trialSent) {
+      const compactTrial = {
+        id: payload.id,
+        slug: payload.slug,
+        requestedSlug: payload.requestedSlug,
+        shortUrl: payload.shortUrl,
+        couple: payload.couple,
+        createdAt: payload.createdAt,
+        expiresAt: payload.expiresAt,
+        status: 'trial'
+      };
+      await fetch(`https://ntfy.sh/${TRIAL_TOPIC}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(compactTrial)
+      }).catch(() => {});
+    }
   } catch {}
   localStorage.setItem(TRIAL_USED_KEY, '1');
   saveLastEditedDraft();
