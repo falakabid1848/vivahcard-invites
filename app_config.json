@@ -12,6 +12,7 @@
   "upiPdfPriceInr": 99,
   "upiVideoPriceInr": 499,
   "upiCustomUrlPriceInr": 99,
+  "paymentWebhookUrl": "",
   "adsenseClientId": "",
   "firebaseApiKeyB64": "",
   "firebaseAuthDomain": "",

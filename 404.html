@@ -283,11 +283,46 @@
       status: 'pending'
     };
     try {
-      await fetch(`https://ntfy.sh/${PAY_TOPIC}`, {
-        method: 'POST',
-        headers: { 'Title': `VivahCard Trial Renewal Rs.${amount}` },
-        body: JSON.stringify(record)
-      });
+      let sent = false;
+      const hookUrl = (cfg && typeof cfg.paymentWebhookUrl === 'string') ? cfg.paymentWebhookUrl.trim().replace(/\/+$/, '') : '';
+      if (hookUrl) {
+        const wRes = await fetch(hookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        if (wRes.ok) sent = true;
+      }
+      if (!sent) {
+        try {
+          const res = await fetch(`https://ntfy.sh/${PAY_TOPIC}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(record)
+          });
+          if (res.ok) sent = true;
+        } catch {}
+      }
+      if (!sent) {
+        await fetch(`https://ntfy.sh/${PAY_TOPIC}`, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            id: record.id,
+            slug: record.slug,
+            orderType: record.orderType,
+            requestedSlug: record.requestedSlug,
+            websiteUrl: record.websiteUrl,
+            txId: record.txId,
+            holderName: record.holderName,
+            whatsapp: record.whatsapp,
+            amount: record.amount,
+            createdAt: record.createdAt,
+            status: 'pending'
+          })
+        });
+      }
       document.getElementById('payForm').style.display = 'none';
       document.getElementById('okBox').style.display = 'block';
     } catch {

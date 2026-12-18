@@ -800,6 +800,7 @@ let sitePriceInr = 299;
 let sitePdfPriceInr = 99;
 let siteVideoPriceInr = 499;
 let siteCustomUrlPriceInr = 99;
+let sitePaymentWebhookUrl = '';
 let sitePlayUrl = 'https://play.google.com/store/apps/details?id=com.vivahcard.weddinginvite';
 let pendingCustomUrl = '';
 let pendingOrderType = 'link';
@@ -841,6 +842,7 @@ async function loadSitePaymentConfig() {
         if (typeof d.upiPdfPriceInr === 'number' && d.upiPdfPriceInr > 0) sitePdfPriceInr = d.upiPdfPriceInr;
         if (typeof d.upiVideoPriceInr === 'number' && d.upiVideoPriceInr > 0) siteVideoPriceInr = d.upiVideoPriceInr;
         if (typeof d.upiCustomUrlPriceInr === 'number' && d.upiCustomUrlPriceInr >= 0) siteCustomUrlPriceInr = d.upiCustomUrlPriceInr;
+        if (typeof d.paymentWebhookUrl === 'string') sitePaymentWebhookUrl = d.paymentWebhookUrl.trim().replace(/\/+$/, '');
         if (d.playStoreUrl) sitePlayUrl = d.playStoreUrl.trim();
         if (d.adsenseClientId && /^ca-pub-\d{10,}$/i.test(d.adsenseClientId.trim()) && !document.getElementById('vcAdsenseScript')) {
           const s = document.createElement('script');
@@ -2255,14 +2257,24 @@ $('btnSubmitPayment').addEventListener('click', async () => {
 
   try {
     let sent = false;
-    try {
-      const res = await fetch(`https://ntfy.sh/${PAY_TOPIC}`, {
+    if (sitePaymentWebhookUrl) {
+      const wRes = await fetch(sitePaymentWebhookUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(record)
       });
-      if (res.ok) sent = true;
-    } catch {}
+      if (wRes.ok) sent = true;
+    }
+    if (!sent) {
+      try {
+        const res = await fetch(`https://ntfy.sh/${PAY_TOPIC}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(record)
+        });
+        if (res.ok) sent = true;
+      } catch {}
+    }
     if (!sent) {
       await fetch(`https://ntfy.sh/${PAY_TOPIC}`, {
         method: 'POST',
