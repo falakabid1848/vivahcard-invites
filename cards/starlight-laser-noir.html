@@ -1404,13 +1404,48 @@
       var yesMsg = "Alhamdulillah, we can't wait to see you.";
       var noMsg = "Thank you for letting us know. You will be in our duas.";
 
+      var qs = new URLSearchParams(location.search);
+      var rawDateParam = (qs.get("d") || "").trim();
+      var rawDomDate = ((document.querySelector(".hero__date") && document.querySelector(".hero__date").textContent) || "").trim();
+      function vcParseDate(str) {
+        if (!str) return null;
+        var clean = str.replace(/^(monday|tuesday|wednesday|thursday|friday|saturday|sunday),?\s*/i, "").replace(/(\d+)(st|nd|rd|th)\b/gi, "$1").trim();
+        var iso = clean.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+        if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), 11, 30, 0);
+        var dmy = clean.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+        if (dmy) return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]), 11, 30, 0);
+        var parsed = new Date(clean);
+        if (!isNaN(parsed.getTime()) && parsed.getFullYear() >= 2000) return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), 11, 30, 0);
+        return null;
+      }
+      var parsedEv = vcParseDate(rawDateParam) || vcParseDate(rawDomDate);
+      if (parsedEv) {
+        var pY = parsedEv.getFullYear();
+        var pM = String(parsedEv.getMonth() + 1).padStart(2, "0");
+        var pD = String(parsedEv.getDate()).padStart(2, "0");
+        eventDate = pY + "-" + pM + "-" + pD + "T11:30:00+05:30";
+        calUrl = calUrl.replace(/dates=[^&]+/, "dates=" + pY + pM + pD + "T113000/" + pY + pM + pD + "T153000");
+        var mNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        var wNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        var pullBig = document.querySelector(".pull__big");
+        if (pullBig) pullBig.textContent = pD + "." + pM;
+        var pullMeta = document.querySelectorAll(".pull__card .meta span");
+        if (pullMeta.length >= 2) {
+          pullMeta[0].textContent = wNames[parsedEv.getDay()];
+          pullMeta[1].textContent = String(pY);
+          if (qs.get("tm") && pullMeta[2]) pullMeta[2].textContent = qs.get("tm").trim();
+        }
+        var calHeading = document.querySelector("#s2 .head h2.disp--m");
+        if (calHeading) calHeading.innerHTML = wNames[parsedEv.getDay()] + ",<br>" + parsedEv.getDate() + " " + mNames[parsedEv.getMonth()];
+      }
+
       var root = document.documentElement;
       var reduced = Laser.still;
       var hasIO = "IntersectionObserver" in window;
       function buzz(pattern) { try { navigator.vibrate && navigator.vibrate(pattern); } catch (e) {} }
 
-      var guest = (new URLSearchParams(location.search).get("g") || "").trim().slice(0, 60);
-      if (guest) {
+      var guest = (qs.get("g") || "").trim().slice(0, 60);
+      if (guest && !qs.get("b")) {
         document.getElementById("dear").textContent = "Dear " + guest;
         document.getElementById("gName").value = guest;
       }

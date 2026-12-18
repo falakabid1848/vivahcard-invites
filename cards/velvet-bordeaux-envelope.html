@@ -1543,13 +1543,43 @@
       var yesMsg = "Alhamdulillah, we can't wait to see you.";
       var noMsg = "Thank you for letting us know. You will be in our duas.";
 
+      var qs = new URLSearchParams(location.search);
+      var rawDateParam = (qs.get("d") || "").trim();
+      var rawDomDate = ((document.querySelector(".hero__date") && document.querySelector(".hero__date").textContent) || "").trim();
+      function vcParseDate(str) {
+        if (!str) return null;
+        var clean = str.replace(/^(monday|tuesday|wednesday|thursday|friday|saturday|sunday),?\s*/i, "").replace(/(\d+)(st|nd|rd|th)\b/gi, "$1").trim();
+        var iso = clean.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+        if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), 11, 30, 0);
+        var dmy = clean.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+        if (dmy) return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]), 11, 30, 0);
+        var parsed = new Date(clean);
+        if (!isNaN(parsed.getTime()) && parsed.getFullYear() >= 2000) return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), 11, 30, 0);
+        return null;
+      }
+      var parsedEv = vcParseDate(rawDateParam) || vcParseDate(rawDomDate);
+      if (parsedEv) {
+        var pY = parsedEv.getFullYear();
+        var pM = String(parsedEv.getMonth() + 1).padStart(2, "0");
+        var pD = String(parsedEv.getDate()).padStart(2, "0");
+        eventDate = pY + "-" + pM + "-" + pD + "T11:30:00+05:30";
+        calUrl = calUrl.replace(/dates=[^&]+/, "dates=" + pY + pM + pD + "T113000/" + pY + pM + pD + "T153000");
+        var mNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        var wNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        var deskEl = document.getElementById("desk");
+        if (deskEl) deskEl.setAttribute("aria-label", "Calendar for " + mNames[parsedEv.getMonth()] + " " + pY + " with the " + parsedEv.getDate() + " circled");
+        var dinfoB = document.querySelector(".dinfo__d b");
+        if (dinfoB && rawDateParam) dinfoB.textContent = rawDateParam;
+        else if (dinfoB && rawDomDate) dinfoB.textContent = rawDomDate;
+      }
+
       var root = document.documentElement;
       var reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
       var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
       function buzz(pattern) { try { navigator.vibrate && navigator.vibrate(pattern); } catch (e) {} }
 
-      var guest = (new URLSearchParams(location.search).get("g") || "").trim().slice(0, 60);
-      if (guest) {
+      var guest = (qs.get("g") || "").trim().slice(0, 60);
+      if (guest && !qs.get("b")) {
         document.getElementById("introFor").textContent = guest + ", your invitation is under the glitter";
         document.getElementById("dear").textContent = "Dear " + guest;
         document.getElementById("gName").value = guest;
