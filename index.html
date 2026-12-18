@@ -870,10 +870,10 @@ function getHiddenSectionData() {
   currentExtraTexts.forEach((item, idx) => {
     const gName = item.group || 'Screen 1 — Cover';
     if (!currentHiddenGroups.has(gName)) return;
-    const orig = (item.text || '').trim();
+    const orig = (item.text || '').replace(/\s+/g, ' ').trim();
     if (orig.length >= 4 && !seen.has(orig)) { seen.add(orig); snips.push(orig); }
     const ta = document.querySelector(`textarea[data-extra-idx="${idx}"]`);
-    const cur = ta ? ta.value.trim() : '';
+    const cur = ta ? ta.value.replace(/\s+/g, ' ').trim() : '';
     if (cur.length >= 4 && !seen.has(cur)) { seen.add(cur); snips.push(cur); }
   });
   const rmFoot = [...currentHiddenGroups].some(g => /footer/i.test(g));
@@ -1956,7 +1956,7 @@ function generateEditedHtml() {
   }
   const hsData = getHiddenSectionData();
   if (hsData) {
-    const hsScript = `<script>(function(){var d=${JSON.stringify(hsData)};function run(){var all=Array.prototype.slice.call(document.querySelectorAll('section,.page,.screen,footer,.r.t-rec'));all=all.filter(function(el){return !all.some(function(o){return o!==el&&o.contains(el);});});all.forEach(function(el){if(d.rmFoot&&el.tagName==='FOOTER'){el.remove();return;}var txt=(el.textContent||'').replace(/\\s+/g,' ');if((d.snips||[]).some(function(s){return txt.indexOf(s)!==-1;})){el.remove();}});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',run);}else{run();}})();<\/script>`;
+    const hsScript = `<script>(function(){var d=${JSON.stringify(hsData)};function run(){var all=Array.prototype.slice.call(document.querySelectorAll('header,section,.page,.screen,footer,.r.t-rec'));all=all.filter(function(el){return !all.some(function(o){return o!==el&&o.contains(el);});});all.forEach(function(el){if(d.rmFoot&&el.tagName==='FOOTER'){el.remove();return;}var txt=(el.textContent||'').replace(/\\s+/g,' ');if((d.snips||[]).some(function(s){return txt.indexOf(s)!==-1;})){el.remove();}});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){run();setTimeout(run,150);});}else{run();setTimeout(run,150);}})();<\/script>`;
     out = out.replace(/<\/body>/i, `${hsScript}</body>`);
   }
   if (!currentRemoveWatermark) {
