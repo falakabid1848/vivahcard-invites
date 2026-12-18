@@ -2091,11 +2091,76 @@ function renderCreatedLinksDatabase() {
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="text-decoration:none;">Open</a>
           <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${escapeHtml(item.url)}');showToast('Link copied!');">Copy</button>
+          <button type="button" class="btn btn-sm" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;" onclick="deleteCreatedWebsiteLink('${escapeHtml(item.slug)}', this)">🗑️ Delete</button>
         </div>
       </div>
     `;
   }).join('');
 }
+
+window.deleteCreatedWebsiteLink = async function(slug, btn) {
+  const cleanSlug = String(slug || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
+  if (!cleanSlug) return;
+  if (!confirm(`Delete /i/${cleanSlug} permanently?\nThis website link will stop working and the URL will become available again for users.`)) return;
+  const cfg = getGhConfig();
+  if (!cfg.token) { showToast('Save GitHub Token in Settings first.'); return; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Deleting...'; }
+  try {
+    try {
+      const f = await ghRequest(`i/${cleanSlug}/index.html`);
+      if (f && f.sha) {
+        await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/i/${cleanSlug}/index.html`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${cfg.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `Delete website link /i/${cleanSlug}`,
+            sha: f.sha,
+            branch: cfg.branch || 'main'
+          })
+        });
+      }
+    } catch {}
+
+    try {
+      const tr = await ghRequest('trials.json');
+      if (tr && tr.content) {
+        const arr = JSON.parse(decodeURIComponent(escape(atob(tr.content.replace(/\n/g, '')))));
+        if (Array.isArray(arr)) {
+          const next = arr.filter(x => String(x && x.requestedSlug || '').toLowerCase() !== cleanSlug);
+          if (next.length !== arr.length) {
+            await ghPutFile('trials.json', next, tr.sha, `Remove trial link /i/${cleanSlug}`);
+          }
+        }
+      }
+    } catch {}
+
+    let payChanged = false;
+    paymentRecords = paymentRecords.map(p => {
+      const rs = String(p && p.requestedSlug || '').toLowerCase();
+      const su = String(p && p.shortUrl || '').toLowerCase().replace(/\/+$/, '');
+      if (rs === cleanSlug || su.endsWith('/i/' + cleanSlug)) {
+        payChanged = true;
+        return { ...p, deleted: true };
+      }
+      return p;
+    });
+    if (payChanged) {
+      await savePaymentsJson(paymentRecords, `Delete link payment /i/${cleanSlug}`);
+    }
+
+    createdLinksDb = createdLinksDb.filter(x => x.slug !== cleanSlug);
+    renderCreatedLinksDatabase();
+    renderPaymentsList();
+    showToast(`/i/${cleanSlug} deleted — URL is now available again!`);
+  } catch (e) {
+    showToast('Delete failed: ' + (e.message || e));
+    if (btn) { btn.disabled = false; btn.textContent = '🗑️ Delete'; }
+  }
+};
 
 if ($('refreshCreatedLinksBtn')) {
   $('refreshCreatedLinksBtn').addEventListener('click', () => {
