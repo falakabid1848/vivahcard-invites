@@ -32,7 +32,8 @@
     "whatsapp": "95675784585",
     "amount": 299,
     "createdAt": 1797593389782,
-    "status": "pending"
+    "status": "pending",
+    "deleted": true
   },
   {
     "id": "pay_1797592709812_donzb",
