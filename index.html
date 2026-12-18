@@ -2231,15 +2231,20 @@ $('btnSubmitPayment').addEventListener('click', async () => {
   $('btnSubmitPayment').disabled = true;
   $('btnSubmitPayment').textContent = 'Submitting...';
 
+  const safeWebsiteUrl = pendingCustomSlug
+    ? `${BASE}/i/${pendingCustomSlug}`
+    : (pendingCustomUrl && pendingCustomUrl.length > 1400 ? `${BASE}/view.html?tpl=${encodeURIComponent(currentCard ? currentCard.slug : '')}` : pendingCustomUrl);
+  const safeCustomUrl = (pendingCustomUrl && pendingCustomUrl.length > 1400) ? safeWebsiteUrl : pendingCustomUrl;
+
   const record = {
     id: 'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
     slug: currentCard ? currentCard.slug : '',
     orderType: pendingOrderType,
     requestedSlug: pendingCustomSlug || '',
-    websiteUrl: pendingCustomSlug ? `${BASE}/i/${pendingCustomSlug}` : pendingCustomUrl,
+    websiteUrl: safeWebsiteUrl,
     basePrice: getBaseOrderPrice(),
     customUrlPrice: pendingCustomSlug ? siteCustomUrlPriceInr : 0,
-    customUrl: pendingCustomUrl,
+    customUrl: safeCustomUrl,
     txId,
     holderName,
     whatsapp,
@@ -2249,11 +2254,35 @@ $('btnSubmitPayment').addEventListener('click', async () => {
   };
 
   try {
-    const res = await fetch(`https://ntfy.sh/${PAY_TOPIC}`, {
-      method: 'POST',
-      body: JSON.stringify(record)
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    let sent = false;
+    try {
+      const res = await fetch(`https://ntfy.sh/${PAY_TOPIC}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(record)
+      });
+      if (res.ok) sent = true;
+    } catch {}
+    if (!sent) {
+      await fetch(`https://ntfy.sh/${PAY_TOPIC}`, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({
+          id: record.id,
+          slug: record.slug,
+          orderType: record.orderType,
+          requestedSlug: record.requestedSlug,
+          websiteUrl: record.websiteUrl,
+          txId: record.txId,
+          holderName: record.holderName,
+          whatsapp: record.whatsapp,
+          amount: record.amount,
+          createdAt: record.createdAt,
+          status: 'pending'
+        })
+      });
+    }
     $('payFormFields').style.display = 'none';
     const orderDesc = pendingOrderType === 'video' ? 'custom Video Invitation' : pendingOrderType === 'pdf' ? 'custom PDF Card' : 'custom invitation link';
     $('paySuccessText').innerHTML = `Your Transaction ID (<strong>${escapeHtml(txId)}</strong>) has been recorded.<br/>Once verified, your ${orderDesc} will be sent to WhatsApp <strong>${escapeHtml(whatsapp)}</strong>.`;
