@@ -3140,5 +3140,41 @@ renderMyWebsitesSection();
 if (getGoogleUser()) syncGoogleUserCloud(false);
 trackSiteVisit('home', 'homepage');
 </script>
+<style>
+  body, img, svg { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select { -webkit-user-select: text; user-select: text; }
+</style>
+<script>
+(function(){
+  if (window.top !== window.self) {
+    try {
+      var refHost = document.referrer ? new URL(document.referrer).hostname : '';
+      if (refHost && !/(?:^|\.)vivahcard\.online$|falakabid1848\.github\.io$|^localhost$/i.test(refHost)) {
+        window.top.location = window.location.href;
+      }
+    } catch (e) {}
+  }
+  var isEditable = function(el) {
+    return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+  };
+  document.addEventListener('contextmenu', function(e) { if (!isEditable(e.target)) e.preventDefault(); });
+  document.addEventListener('dragstart', function(e) { e.preventDefault(); });
+  document.addEventListener('copy', function(e) { if (!isEditable(e.target)) e.preventDefault(); });
+  document.addEventListener('cut', function(e) { if (!isEditable(e.target)) e.preventDefault(); });
+  document.addEventListener('keydown', function(e) {
+    var k = (e.key || '').toUpperCase();
+    var ctrl = e.ctrlKey || e.metaKey;
+    if (k === 'F12' || (ctrl && e.shiftKey && (k === 'I' || k === 'J' || k === 'C')) || (ctrl && (k === 'U' || k === 'S'))) {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }
+    if (ctrl && (k === 'C' || k === 'X') && !isEditable(e.target)) {
+      e.preventDefault();
+      return false;
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
