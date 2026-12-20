@@ -167,6 +167,17 @@
     return;
   }
 
+  const insertBeforeLastBody = (docStr, snippet) => {
+    const m = [...docStr.matchAll(/<\/body>/gi)];
+    if (!m.length) return docStr + snippet;
+    const last = m[m.length - 1];
+    return docStr.slice(0, last.index) + snippet + docStr.slice(last.index);
+  };
+  const insertBeforeFirstHead = (docStr, snippet) => {
+    const m = docStr.match(/<\/head>/i);
+    if (!m) return snippet + docStr;
+    return docStr.slice(0, m.index) + snippet + docStr.slice(m.index);
+  };
   const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const svgParam = params.get('svg') || '';
   if (svgParam) {
@@ -262,7 +273,7 @@
   }
 
   if (bgUrl && /^data:image/i.test(bgUrl) || phUrl) {
-    html = html.replace(/<\/head>/i, `<style id="vcImgFix">img[src^="data:image"]{object-fit:cover !important;max-width:100% !important;}</style></head>`);
+    html = insertBeforeFirstHead(html, `<style id="vcImgFix">img[src^="data:image"]{object-fit:cover !important;max-width:100% !important;}</style>`);
   }
   const replaceSvgClass = (htmlStr, cls, val) => {
     const re = new RegExp(`(<text\\b[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>)([\\s\\S]*?)(<\\/text>)`, 'gi');
@@ -280,7 +291,7 @@
   };
 
   if (t) {
-    html = html.replace(/(<(?:div|p|span)[^>]*class="[^"]*(?:label|kick)[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span)>)/i, `$1${t}$3`);
+    html = html.replace(/(<(?:div|p|span)[^>]*class="[^"]*(?:label|kick)[^"]*"[^>]*>)([^<]*)(<\/(?:div|p|span)>)/i, `$1${t}$3`);
     html = html.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Event\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<\/p>)/gi, `$1${t}$3`);
     html = replaceSvgClass(html, 't-kicker', t);
   }
@@ -316,7 +327,7 @@
     }
   }
   if (v) {
-    html = html.replace(/(<(?:div|p|span|h2)[^>]*class="[^"]*\b(?:venue|place|home)\b[^"]*"[^>]*>)([\s\S]*?)(<\/(?:div|p|span|h2)>)/i, `$1${v}$3`);
+    html = html.replace(/(<(?:div|p|span|h2)[^>]*class="[^"]*\b(?:venue|place|home)\b[^"]*"[^>]*>)([^<]*)(<\/(?:div|p|span|h2)>)/i, `$1${v}$3`);
     html = html.replace(/(<p[^>]*class="[^"]*\blbl\b[^"]*"[^>]*>\s*Venue\s*<\/p>\s*<p[^>]*class="[^"]*\bval\b[^"]*"[^>]*>)([\s\S]*?)(<br\b[\s\S]*?<\/p>|<\/p>)/gi, (full, o, inner, tail) => {
       if (tail.startsWith('<br')) return o + v + tail;
       return o + v + tail;
@@ -415,7 +426,7 @@
   } else if (bgUrl) {
     html = html.replace(/<audio\b[\s\S]*?<\/audio>/gi, '');
     const bgWidget = `<audio id="vcBgAudio" src="${esc(bgUrl)}" loop autoplay playsinline></audio><script>(function(){var a=document.getElementById('vcBgAudio');if(!a)return;var start=function(){a.play().catch(function(){});};start();document.addEventListener('click',start,{once:true});document.addEventListener('touchstart',start,{once:true});})();<\/script>`;
-    html = html.replace(/<\/body>/i, `${bgWidget}</body>`);
+    html = insertBeforeLastBody(html, bgWidget);
   }
   if (th) {
     const palettes = {
@@ -424,13 +435,13 @@
       navy: ':root{--accent:#1a2744;--gold:#cbd5e1;}'
     };
     if (palettes[th]) {
-      html = html.replace(/<\/head>/i, `<style>${palettes[th]}</style></head>`);
+      html = insertBeforeFirstHead(html, `<style>${palettes[th]}</style>`);
     }
   }
   if (rsvp) {
     const coupleLbl = esc(`${g || 'Groom'} & ${b || 'Bride'}`);
     const rsvpHtml = `<div id="vcRsvpBox" style="max-width:480px;margin:18px auto;padding:16px;border-radius:14px;background:#fffaf5;border:1px solid #d4af37;text-align:center;font-family:sans-serif;box-sizing:border-box;"><h3 style="color:#6a1b2e;margin:0 0 10px;">RSVP &amp; Wishes</h3><input id="vcRsvpName" placeholder="Your Name *" style="width:100%;padding:9px;margin-bottom:7px;border-radius:8px;border:1px solid #d4af37;box-sizing:border-box;" /><input id="vcRsvpCount" type="number" min="1" max="20" value="1" placeholder="Number of Guests" style="width:100%;padding:9px;margin-bottom:7px;border-radius:8px;border:1px solid #d4af37;box-sizing:border-box;" /><input id="vcRsvpMsg" placeholder="Wishes / Blessing (Optional)" style="width:100%;padding:9px;margin-bottom:9px;border-radius:8px;border:1px solid #d4af37;box-sizing:border-box;" /><button type="button" onclick="(function(btn){var n=document.getElementById('vcRsvpName').value.trim();if(!n){alert('Please enter your name');return;}var c=document.getElementById('vcRsvpCount').value||'1';var m=document.getElementById('vcRsvpMsg').value.trim();btn.disabled=true;btn.textContent='Sending...';fetch('https://ntfy.sh/vivahcard-rsvp-v1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({couple:'${coupleLbl}',name:n,guests:c,message:m,ts:Date.now()})}).catch(function(){}).finally(function(){btn.style.display='none';document.getElementById('vcRsvpOk').style.display='block';});})(this)" style="width:100%;padding:10px;border:none;border-radius:8px;background:#6a1b2e;color:#fff;font-weight:bold;cursor:pointer;">Send RSVP</button><div id="vcRsvpOk" style="display:none;margin-top:8px;color:#166534;font-size:12.5px;font-weight:700;">✓ Thank you! Your RSVP &amp; wishes have been sent.</div></div>`;
-    html = html.replace(/<\/body>/i, `${rsvpHtml}</body>`);
+    html = insertBeforeLastBody(html, rsvpHtml);
   }
   const pid = (params.get('pid') || '').trim();
   const unlockHelper = function(btnId, unlockedLabel) {
@@ -438,13 +449,13 @@
   };
   if (mode === 'pdf') {
     const noFlowersCss = `<style id="vcPdfNoFlowers">#fall,#fall *,.fall,.petals,i.p,.sparkles,.sp,.scroll-hint{display:none !important;animation:none !important;opacity:0 !important;}@media print{#vcPrintBtn{display:none !important;}}</style>`;
-    html = html.replace(/<\/head>/i, `${noFlowersCss}</head>`);
+    html = insertBeforeFirstHead(html, noFlowersCss);
     const printBtn = `<button id="vcPrintBtn" type="button" disabled onclick="if(!this.disabled)window.print()" style="position:fixed;top:14px;right:14px;z-index:99999;background:#6a1b2e;color:#fff;border:1px solid #d4af37;border-radius:999px;padding:8px 16px;font-family:sans-serif;font-size:12px;font-weight:700;cursor:not-allowed;opacity:0.7;box-shadow:0 4px 14px rgba(0,0,0,0.25);">🔒 Payment Pending</button>${unlockHelper('vcPrintBtn', 'Download / Print PDF')}`;
-    html = html.replace(/<\/body>/i, `${printBtn}</body>`);
+    html = insertBeforeLastBody(html, printBtn);
   }
   if (mode === 'video') {
     const videoControls = `<button id="vcRecordVideoBtn" type="button" disabled style="position:fixed;top:14px;right:14px;z-index:99999;background:#6a1b2e;color:#fff;border:1px solid #d4af37;border-radius:999px;padding:8px 16px;font-family:sans-serif;font-size:12px;font-weight:700;cursor:not-allowed;opacity:0.7;box-shadow:0 4px 14px rgba(0,0,0,0.25);">🔒 Payment Pending</button>${unlockHelper('vcRecordVideoBtn', '🎬 Record & Download Video')}<script>(function(){var btn=document.getElementById('vcRecordVideoBtn');var scrollTimer=setTimeout(function(){var app=document.getElementById('app');var pages=document.querySelectorAll('.page');if(app&&pages.length>1){app.scrollTo({top:pages[1].offsetTop||app.clientHeight,behavior:'smooth'});}else if(pages.length>1){pages[1].scrollIntoView({behavior:'smooth'});}else{window.scrollTo({top:document.documentElement.scrollHeight/2,behavior:'smooth'});}},8000);if(btn){btn.addEventListener('click',async function(){if(btn.disabled)return;if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){alert('Screen recording in browser is not supported on this device. Please use your phone\\'s Screen Recorder or the free VivahCard Android app to save as MP4.');return;}try{var stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true});btn.style.display='none';var chunks=[];var mr=new MediaRecorder(stream);mr.ondataavailable=function(e){if(e.data.size>0)chunks.push(e.data);};mr.onstop=function(){var blob=new Blob(chunks,{type:'video/webm'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vivahcard-invitation-video.webm';a.click();btn.style.display='block';};mr.start();window.scrollTo({top:0,behavior:'instant'});clearTimeout(scrollTimer);setTimeout(function(){var app=document.getElementById('app');var pages=document.querySelectorAll('.page');if(app&&pages.length>1){app.scrollTo({top:pages[1].offsetTop||app.clientHeight,behavior:'smooth'});}else if(pages.length>1){pages[1].scrollIntoView({behavior:'smooth'});}},7000);setTimeout(function(){if(mr.state==='recording'){mr.stop();stream.getTracks().forEach(function(t){t.stop();});}},15000);}catch(err){btn.style.display='block';}});}})();<\/script>`;
-    html = html.replace(/<\/body>/i, `${videoControls}</body>`);
+    html = insertBeforeLastBody(html, videoControls);
   }
   const hsParam = params.get('hs') || '';
   if (hsParam) {
@@ -452,13 +463,13 @@
       const hsData = JSON.parse(decodeURIComponent(escape(atob(hsParam))));
       if (hsData) {
         const hsScript = `<script>(function(){var d=${JSON.stringify(hsData)};function run(){var all=Array.prototype.slice.call(document.querySelectorAll('header,section,.page,.screen,.slide,[class*="screen"],[class*="slide"],.schedule,.events,.foot,.footer,footer,.r.t-rec'));all=all.filter(function(el){return !all.some(function(o){return o!==el&&o.contains(el);});});all.forEach(function(el){if(d.rmFoot&&(el.tagName==='FOOTER'||/\\b(?:foot|footer)\\b/i.test(el.className||''))){el.remove();return;}var txt=(el.textContent||'').replace(/\\s+/g,' ');if((d.snips||[]).some(function(s){return txt.indexOf(s)!==-1;})){el.remove();}});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){run();setTimeout(run,150);});}else{run();setTimeout(run,150);}})();<\/script>`;
-        html = html.replace(/<\/body>/i, `${hsScript}</body>`);
+        html = insertBeforeLastBody(html, hsScript);
       }
     } catch {}
   }
   if (!noWm) {
     const wm = `<a href="https://vivahcard.online/" target="_blank" rel="noopener" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(106,27,46,0.92);color:#fff;padding:6px 14px;border-radius:999px;font-family:sans-serif;font-size:11px;font-weight:600;text-decoration:none;border:1px solid rgba(212,175,55,0.75);white-space:nowrap;">✦ Made with VivahCard • vivahcard.online</a>`;
-    html = html.replace(/<\/body>/i, `${wm}</body>`);
+    html = insertBeforeLastBody(html, wm);
   }
 
   try {
@@ -493,7 +504,7 @@
 
   const vcProtectBlock = `<style>body,img,svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}input,textarea,select{-webkit-user-select:text;user-select:text;}</style><script>(function(){if(window.top!==window.self){try{var rh=document.referrer?new URL(document.referrer).hostname:'';if(rh&&!/(?:^|\\.)vivahcard\\.online$|falakabid1848\\.github\\.io$|^localhost$/i.test(rh)){window.top.location=window.location.href;}}catch(e){}}var ed=function(el){return el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'||el.isContentEditable);};document.addEventListener('contextmenu',function(e){if(!ed(e.target))e.preventDefault();});document.addEventListener('dragstart',function(e){e.preventDefault();});document.addEventListener('copy',function(e){if(!ed(e.target))e.preventDefault();});document.addEventListener('cut',function(e){if(!ed(e.target))e.preventDefault();});document.addEventListener('keydown',function(e){var k=(e.key||'').toUpperCase(),c=e.ctrlKey||e.metaKey;if(k==='F12'||(c&&e.shiftKey&&(k==='I'||k==='J'||k==='C'))||(c&&(k==='U'||k==='S'))){e.preventDefault();e.stopPropagation();return false;}if(c&&(k==='C'||k==='X')&&!ed(e.target)){e.preventDefault();return false;}},true);})();<\/script>`;
   if (/<\/body>/i.test(html)) {
-    html = html.replace(/<\/body>/i, `${vcProtectBlock}</body>`);
+    html = insertBeforeLastBody(html, vcProtectBlock);
   } else {
     html += vcProtectBlock;
   }
