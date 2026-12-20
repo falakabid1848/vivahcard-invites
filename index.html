@@ -2593,7 +2593,7 @@ async function renderMyWebsitesSection() {
     </div>`;
   }
   if (Array.isArray(created) && created.length) {
-    html += created.map((w, idx) => {
+    const renderSavedCard = (w, idx) => {
       const isVer = verifiedMap[String(w.requestedSlug || '').toLowerCase()] || verifiedMap[w.id];
       const rem = w.isTrial && w.expiresAt ? Number(w.expiresAt) - Date.now() : 0;
       const badge = isVer
@@ -2625,7 +2625,20 @@ async function renderMyWebsitesSection() {
           ${showPay ? `<button type="button" class="theme-chip active" onclick="payForSavedWebsite(${idx})">Pay &amp; Keep Alive</button>` : ''}
         </div>
       </div>`;
-    }).join('');
+    };
+    html += renderSavedCard(created[0], 0);
+    if (created.length > 1) {
+      const rest = created.slice(1);
+      html += `<div style="margin-top:10px;">
+        <button type="button" class="theme-chip" id="btnToggleOtherWebsites" style="width:100%;justify-content:space-between;display:flex;align-items:center;padding:8px 12px;border-radius:10px;background:#f8efe4;border:1px solid #d4af37;color:#4d091d;font-weight:700;" onclick="var m=document.getElementById('otherWebsitesMenu');var open=m.style.display==='block';m.style.display=open?'none':'block';this.querySelector('.ow-arrow').textContent=open?'View ▼':'Hide ▲';">
+          <span>📂 Previous Websites (${rest.length})</span>
+          <span class="ow-arrow" style="font-size:11px;">View ▼</span>
+        </button>
+        <div id="otherWebsitesMenu" style="display:none;margin-top:6px;">
+          ${rest.map((w, i) => renderSavedCard(w, i + 1)).join('')}
+        </div>
+      </div>`;
+    }
   }
   if (getGoogleUser()) {
     setTimeout(() => loadAllLinkClicks(), 50);
