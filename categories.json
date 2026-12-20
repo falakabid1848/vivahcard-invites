@@ -1,43 +1,71 @@
 {
-  "vivah-cards-scrolling-invitation-clean": "Wedding",
-  "398633250-56bd7c2b-2101-44ae-9372-8e4b3d89e675": "Wedding",
-  "6624942-3357095": "Wedding",
-  "6542315-3323198": "Wedding",
-  "6388543-3297335": "Wedding",
-  "peacock-feather-invitation": "Wedding",
-  "blue-peacock-invitation": "Wedding",
-  "south-indian-garland-invitation": "Wedding",
-  "jude-karim-invitation": "Wedding",
-  "youre-invited-mandala-v3": "Wedding",
-  "adam-hawa-wedding-invitation-v3": "Wedding",
-  "love-carlo-wedding-invitation-v3": "Wedding",
-  "rudeus-eris-wedding-invitation-v2": "Wedding",
-  "john-anna-wedding-invitation-v2": "Wedding",
-  "banana-leaf-invitation": "Wedding",
-  "viola-antonio-wedding-invitation": "Wedding",
-  "lydia-s-birthday-party-invitation-1": "Birthday",
-  "birthday-party-invitation": "Birthday",
-  "blush-royale": "Wedding",
-  "mehfil-emerald-royale": "Wedding",
-  "dahlia-vine": "Wedding",
-  "midnight-blossom": "Wedding",
-  "nikah-invitation-website": "Wedding",
-  "kerala-style-invitation": "Wedding",
-  "modern-muslim-wedding-card": "Wedding",
-  "tamil-temple-royal-invitation": "Wedding",
-  "hindu-wedding": "Wedding",
-  "royal-palace-wedding": "Wedding",
-  "royal-palace-night-wedding": "Wedding",
-  "royal-lantern-garden-wedding": "Wedding",
-  "afthab-fazia-nikah": "Wedding",
-  "ameena-irfan-palace-doors": "Wedding",
-  "ameena-irfan-boarding-pass": "Wedding",
-  "velvet-bordeaux-envelope": "Wedding",
-  "starlight-laser-noir": "Wedding",
-  "parchment-wax-envelope": "Wedding",
-  "blossom-oud-wedding": "Wedding",
-  "viktor-paula-ruby-wedding": "Wedding",
-  "shubh-aarambh": "Wedding",
-  "ram-mandir-signature": "Wedding",
-  "vrindavan-raas": "Wedding"
+  "vivah-cards-scrolling-invitation-clean": [],
+  "398633250-56bd7c2b-2101-44ae-9372-8e4b3d89e675": [],
+  "6624942-3357095": [],
+  "6542315-3323198": [],
+  "6388543-3297335": [],
+  "peacock-feather-invitation": [],
+  "blue-peacock-invitation": [],
+  "south-indian-garland-invitation": [
+    "Hindu Wedding"
+  ],
+  "jude-karim-invitation": [],
+  "youre-invited-mandala-v3": [],
+  "adam-hawa-wedding-invitation-v3": [
+    "Muslim Wedding"
+  ],
+  "love-carlo-wedding-invitation-v3": [
+    "Christian Wedding"
+  ],
+  "rudeus-eris-wedding-invitation-v2": [],
+  "john-anna-wedding-invitation-v2": [
+    "Christian Wedding"
+  ],
+  "banana-leaf-invitation": [],
+  "viola-antonio-wedding-invitation": [
+    "Christian Wedding"
+  ],
+  "lydia-s-birthday-party-invitation-1": [],
+  "birthday-party-invitation": [],
+  "blush-royale": [],
+  "mehfil-emerald-royale": [],
+  "dahlia-vine": [],
+  "midnight-blossom": [],
+  "nikah-invitation-website": [
+    "Muslim Wedding"
+  ],
+  "kerala-style-invitation": [],
+  "modern-muslim-wedding-card": [
+    "Muslim Wedding"
+  ],
+  "tamil-temple-royal-invitation": [
+    "Hindu Wedding"
+  ],
+  "hindu-wedding": [
+    "Hindu Wedding"
+  ],
+  "royal-palace-wedding": [],
+  "royal-palace-night-wedding": [],
+  "royal-lantern-garden-wedding": [],
+  "afthab-fazia-nikah": [
+    "Muslim Wedding"
+  ],
+  "ameena-irfan-palace-doors": [],
+  "ameena-irfan-boarding-pass": [],
+  "velvet-bordeaux-envelope": [],
+  "starlight-laser-noir": [],
+  "parchment-wax-envelope": [],
+  "blossom-oud-wedding": [],
+  "viktor-paula-ruby-wedding": [
+    "Christian Wedding"
+  ],
+  "shubh-aarambh": [
+    "Hindu Wedding"
+  ],
+  "ram-mandir-signature": [
+    "Hindu Wedding"
+  ],
+  "vrindavan-raas": [
+    "Hindu Wedding"
+  ]
 }

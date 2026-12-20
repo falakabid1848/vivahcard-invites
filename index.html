@@ -803,7 +803,8 @@
 const OWNER = 'falakabid1848';
 const REPO = 'vivahcard-invites';
 const BASE = 'https://vivahcard.online';
-const CATEGORIES = ['All', 'Favorites', 'Wedding', 'Engagement', 'Birthday', 'House Warming', 'Reception', 'Anniversary', 'Baby Shower', 'Other'];
+const CATEGORIES = ['All', 'Hindu Wedding', 'Muslim Wedding', 'Christian Wedding'];
+const ALLOWED_CATS = ['Hindu Wedding', 'Muslim Wedding', 'Christian Wedding'];
 const FAV_KEY = 'vivahcard_web_favs_v1';
 
 let allCards = [];
@@ -1154,7 +1155,16 @@ async function loadCards() {
       coverUrl: coverMap[slug] || '',
       isFeatured: Array.isArray(featuredList) && featuredList.includes(slug),
       isSvg,
-      category: categoryMap[slug] || 'Wedding'
+      categories: (() => {
+        const raw = categoryMap[slug];
+        const arr = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+        return arr.filter(x => ALLOWED_CATS.includes(x));
+      })(),
+      category: (() => {
+        const raw = categoryMap[slug];
+        const arr = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+        return arr.filter(x => ALLOWED_CATS.includes(x)).join(' • ');
+      })()
     };
   }));
 
@@ -1194,8 +1204,8 @@ function renderGrid() {
   const q = searchQuery.trim().toLowerCase();
   const list = allCards.filter(c => {
     const tabMatch = activeTab === 'pdf' ? true : !c.isSvg;
-    const catMatch = activeCategory === 'All' ? true : activeCategory === 'Favorites' ? favorites.has(c.slug) : c.category.toLowerCase() === activeCategory.toLowerCase();
-    const searchMatch = !q || c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q);
+    const catMatch = activeCategory === 'All' ? true : (c.categories || []).some(cat => cat.toLowerCase() === activeCategory.toLowerCase());
+    const searchMatch = !q || c.title.toLowerCase().includes(q) || (c.categories || []).some(cat => cat.toLowerCase().includes(q));
     return tabMatch && catMatch && searchMatch;
   });
 
@@ -1217,7 +1227,7 @@ function renderGrid() {
         <div class="tpl-overlay">
           <div class="tpl-title">${escapeHtml(c.title)}</div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;">
-            <div class="tpl-cat" style="margin:0;">${escapeHtml(c.category)}</div>
+            ${c.category ? `<div class="tpl-cat" style="margin:0;">${escapeHtml(c.category)}</div>` : ''}
             <a href="${BASE}/view.html?tpl=${encodeURIComponent(c.slug)}" target="_blank" rel="noopener" onclick="event.stopPropagation();" style="padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.92);color:#4d091d;font-size:10.5px;font-weight:800;text-decoration:none;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.22);">👁️ Demo</a>
           </div>
         </div>

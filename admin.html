@@ -224,17 +224,12 @@
           <option value="link">LINK (Invitation Website)</option>
           <option value="pdf">PDF (Invitation Card)</option>
         </select>
-        <label for="categorySelect">Category</label>
-        <select id="categorySelect" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:13px;background:#fff;margin-bottom:8px;">
-          <option value="Wedding">Wedding</option>
-          <option value="Engagement">Engagement</option>
-          <option value="Birthday">Birthday</option>
-          <option value="House Warming">House Warming</option>
-          <option value="Reception">Reception</option>
-          <option value="Anniversary">Anniversary</option>
-          <option value="Baby Shower">Baby Shower</option>
-          <option value="Other">Other</option>
-        </select>
+        <label>Categories (select one or more)</label>
+        <div id="uploadCategoriesGroup" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:#fff;">
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;margin:0;cursor:pointer;font-weight:500;"><input type="checkbox" name="uploadCat" value="Hindu Wedding" /> Hindu Wedding</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;margin:0;cursor:pointer;font-weight:500;"><input type="checkbox" name="uploadCat" value="Muslim Wedding" /> Muslim Wedding</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;margin:0;cursor:pointer;font-weight:500;"><input type="checkbox" name="uploadCat" value="Christian Wedding" /> Christian Wedding</label>
+        </div>
         <label for="slugInput">Unique URL Slug</label>
         <input type="text" id="slugInput" placeholder="e.g. suvaid-meharban" />
         <label for="rawHtml">Or Paste HTML Code</label>
@@ -813,7 +808,7 @@ async function loadPublishedCards() {
       categoryMap = JSON.parse(decodeURIComponent(escape(atob(cd.content.replace(/\n/g, '')))));
     } catch {}
   }
-  const ALL_CATEGORIES = ['Wedding', 'Engagement', 'Birthday', 'House Warming', 'Reception', 'Anniversary', 'Baby Shower', 'Other'];
+  const ALL_CATEGORIES = ['Hindu Wedding', 'Muslim Wedding', 'Christian Wedding'];
 
   let typeMap = {};
   if (typeRes && typeRes.ok) {
@@ -855,8 +850,13 @@ async function loadPublishedCards() {
     const rankIdx = featuredList.indexOf(slug);
     const isFeat = rankIdx >= 0;
     const rankNum = isFeat ? rankIdx + 1 : '';
-    const cat = categoryMap[slug] || 'Wedding';
-    const catOptions = ALL_CATEGORIES.map(c => `<option value="${c}" ${c === cat ? 'selected' : ''}>${c}</option>`).join('');
+    const rawCat = categoryMap[slug];
+    const cats = (Array.isArray(rawCat) ? rawCat : (rawCat ? [rawCat] : [])).filter(x => ALL_CATEGORIES.includes(x));
+    const catCheckboxes = ALL_CATEGORIES.map(c => {
+      const checked = cats.includes(c) ? 'checked' : '';
+      const shortLbl = c.replace(' Wedding', '');
+      return `<label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 7px;border-radius:999px;border:1px solid ${checked ? '#8d3044' : 'var(--border)'};background:${checked ? '#fdf2f4' : '#fff'};color:${checked ? '#8d3044' : 'var(--text)'};cursor:pointer;user-select:none;font-weight:${checked ? '700' : '500'};"><input type="checkbox" data-cat-slug="${safeSlug}" value="${c}" ${checked} onchange="toggleCardCategory('${safeSlug}')" style="margin:0;accent-color:#8d3044;" />${shortLbl}</label>`;
+    }).join('');
     const cardType = (typeMap[slug] || 'auto').toLowerCase();
     const typeOptions = [
       { v: 'auto', l: 'Auto' },
@@ -877,9 +877,9 @@ async function loadPublishedCards() {
               <h3>${safeSlug}</h3>
               <p>${escapeHtml(publicUrl)}</p>
             </div>
-            <div style="display:flex;gap:6px;align-items:center;width:100%;">
-              <select onchange="setCardType('${safeSlug}', this.value)" style="flex:1;padding:5px 7px;border-radius:8px;border:1px solid var(--border);font-size:11.5px;background:#fff;">${typeOptions}</select>
-              <select onchange="setCardCategory('${safeSlug}', this.value)" style="flex:1;padding:5px 7px;border-radius:8px;border:1px solid var(--border);font-size:11.5px;background:#fff;">${catOptions}</select>
+            <div style="display:flex;flex-direction:column;gap:6px;width:100%;">
+              <select onchange="setCardType('${safeSlug}', this.value)" style="width:100%;padding:5px 7px;border-radius:8px;border:1px solid var(--border);font-size:11.5px;background:#fff;">${typeOptions}</select>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">${catCheckboxes}</div>
             </div>
           </div>
         </div>
@@ -928,12 +928,30 @@ async function saveCardType(slug, cardType) {
   await ghPut('card_types.json', toBase64Utf8(JSON.stringify(map, null, 2)), `Set card type for ${slug} to ${cardType}`, sha);
 }
 
-window.setCardCategory = async (slug, category) => {
-  await saveCategory(slug, category);
-  showToast(`Category updated to ${category}`);
+window.toggleCardCategory = async (slug) => {
+  const boxes = [...document.querySelectorAll(`input[data-cat-slug="${slug}"]`)];
+  const selected = boxes.filter(b => b.checked).map(b => b.value);
+  boxes.forEach(b => {
+    const lbl = b.parentElement;
+    if (!lbl) return;
+    lbl.style.borderColor = b.checked ? '#8d3044' : 'var(--border)';
+    lbl.style.background = b.checked ? '#fdf2f4' : '#fff';
+    lbl.style.color = b.checked ? '#8d3044' : 'var(--text)';
+    lbl.style.fontWeight = b.checked ? '700' : '500';
+  });
+  await saveCategory(slug, selected);
+  showToast(selected.length ? `Categories: ${selected.join(', ')}` : 'Categories cleared');
 };
 
-async function saveCategory(slug, category) {
+window.setCardCategory = async (slug, category) => {
+  const arr = Array.isArray(category) ? category : (category ? [category] : []);
+  await saveCategory(slug, arr);
+  showToast(`Categories updated`);
+};
+
+async function saveCategory(slug, categories) {
+  const allowed = ['Hindu Wedding', 'Muslim Wedding', 'Christian Wedding'];
+  const arr = (Array.isArray(categories) ? categories : (categories ? [categories] : [])).filter(c => allowed.includes(c));
   let map = {};
   let sha = null;
   const getCat = await ghGet('categories.json');
@@ -944,8 +962,8 @@ async function saveCategory(slug, category) {
       map = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, '')))));
     } catch {}
   }
-  map[slug] = category || 'Wedding';
-  await ghPut('categories.json', toBase64Utf8(JSON.stringify(map, null, 2)), `Set category for ${slug} to ${map[slug]}`, sha);
+  map[slug] = arr;
+  await ghPut('categories.json', toBase64Utf8(JSON.stringify(map, null, 2)), `Set categories for ${slug}`, sha);
 }
 
 window.toggleFeature = async (slug) => {
@@ -1138,7 +1156,7 @@ async function publishHtml(slug, html) {
 
   const res = await ghPut(cardPath, toBase64Utf8(finalHtml), `Publish ${safeSlug}.html`);
   if (res.ok) {
-    await saveCategory(safeSlug, $('categorySelect').value);
+    await saveCategory(safeSlug, [...document.querySelectorAll('input[name="uploadCat"]:checked')].map(b => b.value));
     const chosenType = $('cardTypeSelect').value;
     if (chosenType && chosenType !== 'auto') {
       await saveCardType(safeSlug, chosenType);
