@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+Allow: /view.html
+Allow: /cards/
+Allow: /covers/
 Disallow: /admin/
 Disallow: /admin.html
 
